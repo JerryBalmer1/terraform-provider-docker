@@ -3,6 +3,8 @@
 
   python reference/verification/verification.py          seed results/, validate, write VERIFICATION.md
   python reference/verification/verification.py --check  same checks, write nothing, exit 1 if anything is stale or invalid
+  python reference/verification/verification.py --record <row id> --status pass --proof "<task + test>" --environment "<what it ran on>" [--note "..."]
+                                                        write one row; checked_at and provider_commit are stamped by the script
 
 Source of truth for status: results/<area>.csv, one row per matrix row, keyed by id.
   status         empty (= unverified) | pass | fail | absent | blocked | not-applicable
@@ -34,6 +36,33 @@ def slug(s, n=70):
 
 def cell(s):
     return str(s).replace("|", "\\|").replace("\n", " ").strip() or " "
+
+# --record: write one row. The time and the commit come from the machine, never from whoever calls this.
+if "--record" in sys.argv:
+    import argparse, subprocess
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--record", metavar="ROW_ID", required=True)
+    ap.add_argument("--status", required=True, choices=sorted(STATUSES - {""}))
+    ap.add_argument("--proof", default="", help="the check that ran: task + test name (the 'check' column)")
+    ap.add_argument("--environment", default="")
+    ap.add_argument("--note", default="")
+    a = ap.parse_args()
+    git = lambda *x: subprocess.run(["git", "-C", ROOT, *x], capture_output=True, text=True).stdout.strip()
+    commit = git("rev-parse", "--short", "HEAD") + ("+dirty" if git("status", "--porcelain", "--", "internal", "main.go", "go.mod") else "")
+    hit = False
+    for name in sorted(os.listdir(RESULTS)):
+        path = os.path.join(RESULTS, name)
+        with open(path, newline="", encoding="utf-8") as f: rs = list(csv.DictReader(f))
+        for d in rs:
+            if d["id"] == a.record:
+                d.update(status=a.status, check=a.proof, environment=a.environment, note=a.note, provider_commit=commit,
+                         checked_at=datetime.now().astimezone().isoformat(timespec="seconds"))
+                hit = True
+        if hit:
+            with open(path, "w", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(f, COLS, lineterminator="\n"); w.writeheader(); w.writerows(rs)
+            break
+    if not hit: sys.exit(f"no row with id {a.record} in results/")
 
 with open(os.path.join(HERE, "capability-matrix.csv"), newline="", encoding="utf-8") as f:
     rows = list(csv.reader(f))[1:]
@@ -69,7 +98,10 @@ for a in areas:
         if st not in STATUSES: errors.append(f"{where}: status '{st}' is not one of pass, fail, absent, blocked, not-applicable"); continue
         if st:
             try:
-                if datetime.fromisoformat(d["checked_at"]).tzinfo is None: raise ValueError
+                t = datetime.fromisoformat(d["checked_at"])
+                if t.tzinfo is None: raise ValueError
+                if (t - datetime.now(t.tzinfo)).total_seconds() > 300:
+                    errors.append(f"{where}: checked_at {d['checked_at']} is in the future; use the real time of the run")
             except ValueError: errors.append(f"{where}: checked_at must be ISO 8601 with an offset")
         if st in ("pass", "fail", "absent"):
             for c in ("check", "environment", "provider_commit"):

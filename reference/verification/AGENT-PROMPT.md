@@ -27,10 +27,13 @@ Rules
 5. A pass needs the real thing: a fake or in-process stand-in for the daemon, registry or proxy is not a pass.
    Record blocked with what real environment is needed and name the stand-in test in the note. If the check fails, record fail with a one-line note of what happened and move on. Do not change provider code in
    internal/provider in this pass.
-6. Fill the row: status (pass | fail | absent | blocked | not-applicable; fail = it is supposed to work and does
-   not, absent = the provider does not have it and the check proves that), check (task + test name), environment (harness node,
-   Engine version, OS), provider_commit (git rev-parse --short HEAD), checked_at (ISO 8601 with offset), note.
-   Edit only results/<LANE>.csv, new test files, and nothing else under reference/.
+6. Record each row with the script, never by editing the CSV (it stamps the time and the commit itself):
+   python reference/verification/verification.py --record <row id> --status <pass|fail|absent|blocked|not-applicable>
+     --proof "<task + test name>" --environment "<harness node, Engine version, OS>" --note "<one line>"
+   fail = it is supposed to work and does not; absent = the provider does not have it and the check proves that.
+   A test for a fail or absent row must leave the TestAcc gate green: assert the current behaviour and name the
+   known issue or the missing feature in the test, so the test turns red on the day the behaviour changes.
+   Touch nothing else under reference/ except new test files' fixtures.
 7. Budget: stop after 12 rows that needed a new test, or when the lane has no empty rows, whichever is first.
 8. Before stopping run Invoke-Build Verification, then Invoke-Build VerificationCheck, and fix any ERR line it prints.
 9. Never commit, push or tag. Stage what you changed (git add) and stop.
