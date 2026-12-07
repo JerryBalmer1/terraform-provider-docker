@@ -7,7 +7,7 @@ when a named check ran against a named environment at a named commit. Everything
 
 | area | rows | pass | fail | absent | blocked | not applicable | unverified | last checked |
 |---|---|---|---|---|---|---|---|---|
-| **all** | 219 | 41 | 3 | 9 | 13 | 0 | 153 | 2026-12-07T15:57:03-07:00 |
+| **all** | 219 | 45 | 4 | 9 | 15 | 0 | 146 | 2026-12-07T16:10:38-07:00 |
 | types/resources | 17 | 0 | 0 | 0 | 0 | 0 | 17 |   |
 | types/data-sources | 54 | 0 | 0 | 0 | 0 | 0 | 54 |   |
 | types/actions | 52 | 0 | 0 | 0 | 0 | 0 | 52 |   |
@@ -21,7 +21,7 @@ when a named check ran against a named environment at a named commit. Everything
 | swarm | 9 | 9 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T15:03:00-07:00 |
 | build | 9 | 4 | 0 | 3 | 2 | 0 | 0 | 2026-12-07T15:41:56-07:00 |
 | compose | 11 | 5 | 3 | 3 | 0 | 0 | 0 | 2026-12-07T15:28:52-07:00 |
-| terraform | 7 | 0 | 0 | 0 | 0 | 0 | 7 |   |
+| terraform | 7 | 4 | 1 | 0 | 2 | 0 | 0 | 2026-12-07T16:10:38-07:00 |
 | not-covered | 5 | 0 | 0 | 0 | 0 | 0 | 5 |   |
 | project | 2 | 0 | 0 | 0 | 0 | 0 | 2 |   |
 
@@ -54,6 +54,9 @@ when a named check ran against a named environment at a named commit. Everything
 | fail | compose | build.ssh entry with a path | Invoke-E2E.ps1 -Run TestAccComposeVerifyBuildSSHPath | known issue compose-build-ssh-project-dropped: project output has no services; the test pins it and fails when it is fixed |
 | fail | compose | pre_start with per_replica | Invoke-E2E.ps1 -Run TestAccComposeVerifyPreStartPerReplica | known issue compose-pre-start-per-replica: compose v5.7.1 rejects per_replica, docker_compose applies it; the test pins it and fails when it is fixed |
 | fail | compose | use_api_socket | Invoke-E2E.ps1 -Run TestAccComposeVerifyUseAPISocket | known issue compose-use-api-socket-config-hash: provider sets DOCKER_CONFIG and a different config-hash than the CLI with no credentials; the test pins it and fails when it is fixed |
+| blocked | terraform | Works on Terraform older than 1.10 | none run | needs a real Terraform 1.9.x binary; ad hoc download+exec was denied, harness-up supports HARNESS_TF_VERSION but is not run here |
+| blocked | terraform | OpenTofu | none run | needs a real OpenTofu binary (TF_ACC_TERRAFORM_PATH); provider is decided Terraform-only |
+| fail | terraform | terraform import for every resource | Invoke-Build Test: TestVerifyTerraform_importEveryResource | docker_tag has no ImportState; the other 16 resources implement it. Update importMissing in verify_terraform_test.go when fixed |
 
 <details>
 <summary><b>types/resources</b>: 0 pass, 0 fail, 0 absent, 0 blocked, 17 unverified of 17</summary>
@@ -365,17 +368,17 @@ when a named check ran against a named environment at a named commit. Everything
 </details>
 
 <details>
-<summary><b>terraform</b>: 0 pass, 0 fail, 0 absent, 0 blocked, 7 unverified of 7</summary>
+<summary><b>terraform</b>: 4 pass, 1 fail, 0 absent, 2 blocked, 0 unverified of 7</summary>
 
 | status | does it do this? | claimed | kreuzwerker | check | environment | commit | checked at | note |
 |---|---|---|---|---|---|---|---|---|
-| unverified | Ephemeral resources (TF 1.10+) | yes | no |   |   |   |   |   |
-| unverified | List resources (TF 1.14+) | yes | no |   |   |   |   |   |
-| unverified | Provider functions | yes | no |   |   |   |   |   |
-| unverified | Works on Terraform older than 1.10 | no | yes |   |   |   |   |   |
-| unverified | OpenTofu | no | yes |   |   |   |   |   |
-| unverified | terraform import for every resource | unverified | unverified |   |   |   |   |   |
-| unverified | Ownership labels on everything it creates | yes | no |   |   |   |   |   |
+| pass | Ephemeral resources (TF 1.10+) | yes | no | Invoke-E2E -Run TestAccExecOutputEphemeral\|RegistryTokenEphemeral\|AuthRegistryLoginEphemeral\|ExecOutputEphemeralStdinP6bV; -SwarmInit TestAccSwarmTokensEphemeral\|SwarmTokensEphemeralNotInState | harness dind Engine 29.9.3 API 1.56, Terraform 1.14.9, Windows 11 | 473b246+dirty | 2026-12-07T16:10:37-07:00 | all 4 ephemeral types exercised on real daemon/registry; swarm tokens confirmed absent from state |
+| pass | List resources (TF 1.14+) | yes | no | Invoke-E2E -SwarmInit -Run TestAccListSecretQuery (terraform query) | harness dind Engine 29.9.3 API 1.56, Terraform 1.14.9, Windows 11, swarm manager | 473b246+dirty | 2026-12-07T16:10:37-07:00 | only docker_secret list resource queried end to end; the other 7 list types not run in this pass |
+| pass | Provider functions | yes | no | go test TestFunctionsTerraform + TestFunctionDefinitions (real terraform binary 1.14.9, no daemon needed) | Terraform 1.14.9, Windows 11 | 473b246+dirty | 2026-12-07T16:10:37-07:00 | all 4 functions called from HCL; invalid port_spec error checked |
+| blocked | Works on Terraform older than 1.10 | no | yes | none run | harness has Terraform 1.14.9 only | 473b246+dirty | 2026-12-07T16:10:38-07:00 | needs a real Terraform 1.9.x binary; ad hoc download+exec was denied, harness-up supports HARNESS_TF_VERSION but is not run here |
+| blocked | OpenTofu | no | yes | none run | no tofu binary on harness or PATH | 473b246+dirty | 2026-12-07T16:10:38-07:00 | needs a real OpenTofu binary (TF_ACC_TERRAFORM_PATH); provider is decided Terraform-only |
+| fail | terraform import for every resource | unverified | unverified | Invoke-Build Test: TestVerifyTerraform_importEveryResource | Go unit test over the registered provider, Windows 11 | 473b246+dirty | 2026-12-07T16:10:38-07:00 | docker_tag has no ImportState; the other 16 resources implement it. Update importMissing in verify_terraform_test.go when fixed |
+| pass | Ownership labels on everything it creates | yes | no | Invoke-E2E -Run TestAccOwnerLabel_singleHost\|OwnerLabel_swarmInit; -SwarmInit TestAccOwnerLabelSwarm_workload | harness dind Engine 29.9.3 API 1.56, Terraform 1.14.9, Windows 11 | 473b246+dirty | 2026-12-07T16:10:38-07:00 | network, volume, container, image build, compose local, swarm init and swarm workload objects carry the owner label |
 
 </details>
 
