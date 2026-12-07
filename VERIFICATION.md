@@ -7,7 +7,7 @@ when a named check ran against a named environment at a named commit. Everything
 
 | area | rows | pass | fail | absent | blocked | not applicable | unverified | last checked |
 |---|---|---|---|---|---|---|---|---|
-| **all** | 219 | 33 | 3 | 6 | 9 | 0 | 168 | 2026-12-07T15:28:52-07:00 |
+| **all** | 219 | 37 | 3 | 9 | 11 | 0 | 159 | 2026-12-07T15:41:56-07:00 |
 | types/resources | 17 | 0 | 0 | 0 | 0 | 0 | 17 |   |
 | types/data-sources | 54 | 0 | 0 | 0 | 0 | 0 | 54 |   |
 | types/actions | 52 | 0 | 0 | 0 | 0 | 0 | 52 |   |
@@ -19,7 +19,7 @@ when a named check ran against a named environment at a named commit. Everything
 | container | 11 | 7 | 0 | 1 | 3 | 0 | 0 | 2026-12-07T14:18:00-07:00 |
 | image | 5 | 4 | 0 | 0 | 1 | 0 | 0 | 2026-12-07T14:44:00-07:00 |
 | swarm | 9 | 9 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T15:03:00-07:00 |
-| build | 9 | 0 | 0 | 0 | 0 | 0 | 9 |   |
+| build | 9 | 4 | 0 | 3 | 2 | 0 | 0 | 2026-12-07T15:41:56-07:00 |
 | compose | 11 | 5 | 3 | 3 | 0 | 0 | 0 | 2026-12-07T15:28:52-07:00 |
 | terraform | 7 | 0 | 0 | 0 | 0 | 0 | 7 |   |
 | not-covered | 5 | 0 | 0 | 0 | 0 | 0 | 5 |   |
@@ -41,6 +41,11 @@ when a named check ran against a named environment at a named commit. Everything
 | absent | connect | Several daemons from one provider config (per-resource daemon) | Invoke-Build Test (unit gate) + new TestConnectVerify_noPerResourceDaemon | No general per-resource daemon: no resource or data source takes host/context/endpoint except docker_swarm_node.host (the joining node, with its own tls/ssh blocks) and docker_buildx_builder.endpoint (a BuildKit address). Several daemons need provider aliases. Test passes by asserting exactly that set. |
 | absent | container | Explicit run state (running / stopped / paused) as desired state | Invoke-E2E.ps1 -Run TestAccContainerVerify_desiredStates (new) | state accepts running, created and exited only: "paused" and "stopped" are rejected at validation. running -> created is an in-place update that leaves a running container running (as the guide says), created -> running likewise; there is no desired stopped or paused state. |
 | blocked | image | Push one platform of a local multi-platform image |   | Needs a containerd-image-store node that reaches the registry under the same name the provider uses; cdnode cannot reach the harness registry at 127.0.0.1:12380 (deferred.d/examples.json registry_image app_arm64). Related, not a pass: TestAccRegistryImagePlatformR and TestAccImageP6a_loadMultiPlatform pass on the harness. |
+| blocked | build | Docker Build Cloud (cloud driver) |   | Needs a live Docker Build Cloud subscription and builder (TF_ACC_BUILD_CLOUD=1, TF_ACC_BUILD_CLOUD_BUILDER, Hub credentials). Stand-ins only: TestBuildxBuilderCloud, TestBKCloud* (fake auth server and BuildKit proxy); live test TestAccBuildxBuilderCloud_live skips. |
+| absent | build | buildx kubernetes driver | Invoke-E2E.ps1 -Run TestAccBuildVerify_kubernetesDriverAbsent (new) | driver = kubernetes is rejected at plan time (only docker-container, remote, cloud); needs k8s.io/client-go. |
+| blocked | build | Remote BuildKit over TCP+TLS |   | Needs a BuildKit daemon reachable over TCP with TLS (buildkitd with certs) on the harness; none exists. Stand-in: unit tests with fake BuildKit in buildx_builder_remote tests. |
+| absent | build | Bake target policy (Rego) evaluated | Invoke-E2E.ps1 -Run TestAccBuildVerify_bakePolicyNotEvaluated (new) | A deny-all Rego policy on a bake target does not stop the build: policy is parsed, not evaluated. |
+| absent | build | Dockerfile labs-only flags (ENV --unset, FROM --reset, LABEL --unset, VOLUME --unset) | Invoke-E2E.ps1 -Run TestAccBuildVerify_dockerfileLabsFlagsRejected (new) | data.docker_dockerfile rejects ENV --unset with 'ENV must have two arguments'; only ENV --unset probed, docker_image builds unaffected per known deferral. |
 | absent | compose | models (Docker Model Runner) | Invoke-E2E.ps1 -Run TestAccComposeVerifyModels | models recorded in the models output; applies, but no model is pulled or run and the binding sets no LLM_URL/LLM_MODEL variable (PARTIAL compose:models) |
 | absent | compose | watch / develop | Invoke-E2E.ps1 -Run TestAccComposeVerifyDevelop | develop.watch accepted and ignored: container runs, nothing syncs files (no watcher). Plan warning text not asserted |
 | absent | compose | publish --app | Invoke-E2E.ps1 -Run TestAccComposeVerifyPublishApp | docker_compose_publish rejects an app argument as unsupported at validate |
@@ -322,19 +327,19 @@ when a named check ran against a named environment at a named commit. Everything
 </details>
 
 <details>
-<summary><b>build</b>: 0 pass, 0 fail, 0 absent, 0 blocked, 9 unverified of 9</summary>
+<summary><b>build</b>: 4 pass, 0 fail, 3 absent, 2 blocked, 0 unverified of 9</summary>
 
 | status | does it do this? | claimed | kreuzwerker | check | environment | commit | checked at | note |
 |---|---|---|---|---|---|---|---|---|
-| unverified | buildx builder resource | yes | yes |   |   |   |   |   |
-| unverified | Docker Build Cloud (cloud driver) | unverified | no |   |   |   |   |   |
-| unverified | buildx kubernetes driver | no | unverified |   |   |   |   |   |
-| unverified | Remote BuildKit over TCP+TLS | unverified | unverified |   |   |   |   |   |
-| unverified | Bake | yes | no |   |   |   |   |   |
-| unverified | Bake target policy (Rego) evaluated | no | no |   |   |   |   |   |
-| unverified | SBOM and provenance attestations | yes | yes |   |   |   |   |   |
-| unverified | Dockerfile parsed into structured data / generated from blocks | yes | no |   |   |   |   |   |
-| unverified | Dockerfile labs-only flags (ENV --unset, FROM --reset, LABEL --unset, VOLUME --unset) | no | n/a |   |   |   |   |   |
+| pass | buildx builder resource | yes | yes | Invoke-E2E.ps1 -Run TestAccBuildxBuilder_basic (existing) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | 561174f+dirty | 2026-12-07T15:41:55-07:00 | docker-container builder created on the daemon, imported with ImportStateVerify, builder container and state volume gone after destroy. |
+| blocked | Docker Build Cloud (cloud driver) | unverified | no |   |   | 561174f+dirty | 2026-12-07T15:41:56-07:00 | Needs a live Docker Build Cloud subscription and builder (TF_ACC_BUILD_CLOUD=1, TF_ACC_BUILD_CLOUD_BUILDER, Hub credentials). Stand-ins only: TestBuildxBuilderCloud, TestBKCloud* (fake auth server and BuildKit proxy); live test TestAccBuildxBuilderCloud_live skips. |
+| absent | buildx kubernetes driver | no | unverified | Invoke-E2E.ps1 -Run TestAccBuildVerify_kubernetesDriverAbsent (new) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | 561174f+dirty | 2026-12-07T15:41:55-07:00 | driver = kubernetes is rejected at plan time (only docker-container, remote, cloud); needs k8s.io/client-go. |
+| blocked | Remote BuildKit over TCP+TLS | unverified | unverified |   |   | 561174f+dirty | 2026-12-07T15:41:56-07:00 | Needs a BuildKit daemon reachable over TCP with TLS (buildkitd with certs) on the harness; none exists. Stand-in: unit tests with fake BuildKit in buildx_builder_remote tests. |
+| pass | Bake | yes | no | Invoke-E2E.ps1 -Run TestAccBuildxBake_basic (existing) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | 561174f+dirty | 2026-12-07T15:41:55-07:00 | docker_buildx_bake action builds, loads the tag, writes result_path; buildx history shows a Completed record. |
+| absent | Bake target policy (Rego) evaluated | no | no | Invoke-E2E.ps1 -Run TestAccBuildVerify_bakePolicyNotEvaluated (new) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | 561174f+dirty | 2026-12-07T15:41:56-07:00 | A deny-all Rego policy on a bake target does not stop the build: policy is parsed, not evaluated. |
+| pass | SBOM and provenance attestations | yes | yes | Invoke-E2E.ps1 -Run TestAccBuildVerify_sbomProvenanceAttestations (new) | harness cdnode (containerd image store) Engine 29.9.3 API 1.56, Windows 11 host | 561174f+dirty | 2026-12-07T15:41:56-07:00 | docker_image build with sbom=true, provenance=max; daemon returns spdx.dev/Document and slsa.dev/provenance/v1 attestations. |
+| pass | Dockerfile parsed into structured data / generated from blocks | yes | no | Invoke-E2E.ps1 -Run TestAccDockerfileDataSource_basic (existing) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | 561174f+dirty | 2026-12-07T15:41:55-07:00 | docker_dockerfile data source renders content, builder-block and image modes. |
+| absent | Dockerfile labs-only flags (ENV --unset, FROM --reset, LABEL --unset, VOLUME --unset) | no | n/a | Invoke-E2E.ps1 -Run TestAccBuildVerify_dockerfileLabsFlagsRejected (new) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | 561174f+dirty | 2026-12-07T15:41:56-07:00 | data.docker_dockerfile rejects ENV --unset with 'ENV must have two arguments'; only ENV --unset probed, docker_image builds unaffected per known deferral. |
 
 </details>
 
