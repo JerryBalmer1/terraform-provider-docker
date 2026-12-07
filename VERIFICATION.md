@@ -7,7 +7,7 @@ when a named check ran against a named environment at a named commit. Everything
 
 | area | rows | pass | fail | absent | blocked | not applicable | unverified | last checked |
 |---|---|---|---|---|---|---|---|---|
-| **all** | 219 | 37 | 3 | 9 | 11 | 0 | 159 | 2026-12-07T15:41:56-07:00 |
+| **all** | 219 | 41 | 3 | 9 | 13 | 0 | 153 | 2026-12-07T15:57:03-07:00 |
 | types/resources | 17 | 0 | 0 | 0 | 0 | 0 | 17 |   |
 | types/data-sources | 54 | 0 | 0 | 0 | 0 | 0 | 54 |   |
 | types/actions | 52 | 0 | 0 | 0 | 0 | 0 | 52 |   |
@@ -15,7 +15,7 @@ when a named check ran against a named environment at a named commit. Everything
 | types/list-resources | 8 | 0 | 0 | 0 | 0 | 0 | 8 |   |
 | types/functions | 4 | 0 | 0 | 0 | 0 | 0 | 4 |   |
 | connect | 15 | 8 | 0 | 2 | 5 | 0 | 0 | 2026-12-07T14:01:00-07:00 |
-| auth | 6 | 0 | 0 | 0 | 0 | 0 | 6 |   |
+| auth | 6 | 4 | 0 | 0 | 2 | 0 | 0 | 2026-12-07T15:57:03-07:00 |
 | container | 11 | 7 | 0 | 1 | 3 | 0 | 0 | 2026-12-07T14:18:00-07:00 |
 | image | 5 | 4 | 0 | 0 | 1 | 0 | 0 | 2026-12-07T14:44:00-07:00 |
 | swarm | 9 | 9 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T15:03:00-07:00 |
@@ -35,6 +35,8 @@ when a named check ran against a named environment at a named commit. Everything
 | blocked | connect | Podman socket (Docker-compatible API) |   | Needs a podman system service socket (podman in WSL or a Linux host); the Ubuntu WSL distro here has no podman and no Docker socket. |
 | blocked | connect | SELinux-enforcing host (bind mounts with :z/:Z) |   | Needs an SELinux-enforcing host (Fedora/Rocky VM) running dockerd; the Windows host and WSL2 kernel have no SELinux enforcement. |
 | blocked | connect | Windows containers (process / hyperv isolation) |   | Needs Docker Desktop switched to Windows containers (or a Windows Server host); the harness and Docker Desktop here run Linux containers only. Switching would take down the harness daemon. |
+| blocked | auth | AWS ECR, Azure ACR, GHCR, Harbor token flows | none | needs real AWS ECR, Azure ACR and GHCR accounts and a Harbor instance, none in the harness; stand-in only: TestRegistryTokenEphemeralBearer (fake token server); TestAccRegistryTokenEphemeral proves only Docker Hub anonymous token flow |
+| blocked | auth | Plain-HTTP remote registry for image config | none | needs a plain-HTTP registry on a non-loopback address reachable from the provider host and listed in the daemon's insecure-registries; harness registries are published on 127.0.0.1 only; known issue registry-image-config-plain-http-remote |
 | blocked | container | GPUs / CDI devices |   | Needs a host with a GPU, the NVIDIA container toolkit or a CDI spec registered with dockerd; the harness has none. Stand-in (error path only, not a pass): TestAccContainerP3_gpusNoDriver passes. |
 | blocked | container | blkio_weight_device, in-place update |   | Needs a daemon whose kernel exposes the block IO weight cgroup file (io.weight on cgroup v2, or cgroup v1 blkio); the harness dockerd fails to start any container with BlkioWeight (runc: openat2 .../io.weight: no such file). TestAccContainerVerify_blkio (new) probes for this and skips. Docs say blkio_weight_device forces replacement, blkio_weight updates in place; neither was exercised. |
 | blocked | container | Container from an interrupted create still lands in state |   | Needs a real interrupt (SIGINT or kill) delivered to a running terraform apply while ContainerCreate/start is in flight; the Windows runner cannot send SIGINT to the child terraform, and a hard kill is not what the row is about. Stand-in (failure path, not a pass): TestAccContainerVerify_failedStartIsTracked passes: a create whose start fails leaves the container in state and destroy removes it. |
@@ -264,16 +266,16 @@ when a named check ran against a named environment at a named commit. Everything
 </details>
 
 <details>
-<summary><b>auth</b>: 0 pass, 0 fail, 0 absent, 0 blocked, 6 unverified of 6</summary>
+<summary><b>auth</b>: 4 pass, 0 fail, 0 absent, 2 blocked, 0 unverified of 6</summary>
 
 | status | does it do this? | claimed | kreuzwerker | check | environment | commit | checked at | note |
 |---|---|---|---|---|---|---|---|---|
-| unverified | Registry credentials from docker config.json | yes | yes |   |   |   |   |   |
-| unverified | Docker credential helpers (credsStore / credHelpers) | yes | unverified |   |   |   |   |   |
-| unverified | Write-only passwords (never in state) | yes | no |   |   |   |   |   |
-| unverified | Ephemeral registry login / token / swarm join tokens | yes | no |   |   |   |   |   |
-| unverified | AWS ECR, Azure ACR, GHCR, Harbor token flows | unverified | unverified |   |   |   |   |   |
-| unverified | Plain-HTTP remote registry for image config | partial | unverified |   |   |   |   |   |
+| pass | Registry credentials from docker config.json | yes | yes | Invoke-E2E -Run TestAccAuthRegistryCredentialsConfigJSON (new) | harness manager dind node, Engine 29.9.3 (API 1.56), Windows 11, Terraform via Invoke-E2E; htpasswd registry:2 started on the manager | 04db66f+dirty | 2026-12-07T15:57:02-07:00 | pull of image from htpasswd registry succeeds with config_file_content, config_file and password_wo; wrong password and auth_disabled are refused by the registry |
+| pass | Docker credential helpers (credsStore / credHelpers) | yes | unverified | Invoke-E2E -Run TestAccAuthCredentialHelperPull (new) | harness manager dind node, Engine 29.9.3 (API 1.56), Windows 11, Terraform via Invoke-E2E; htpasswd registry:2 on the manager | 04db66f+dirty | 2026-12-07T15:57:02-07:00 | credHelpers entry with allow_credential_helpers=true pulls from the htpasswd registry, false is refused with a message naming the attribute; helper is a test-written docker-credential-tfacc script speaking the protocol, wincred/pass themselves not run |
+| pass | Write-only passwords (never in state) | yes | no | Invoke-E2E -SwarmInit -Run TestAccSecretAuthWriteOnlyNotInState (new); TestAccAuthRegistryCredentialsConfigJSON password_wo step | harness manager dind node, Engine 29.9.3 (API 1.56), Windows 11, Terraform via Invoke-E2E; swarm manager | 04db66f+dirty | 2026-12-07T15:57:02-07:00 | docker_secret data_wo creates the secret, data_wo null and neither value nor base64 in state; registry_auth password_wo is a provider argument (never stored by Terraform) and authenticates against a real registry |
+| pass | Ephemeral registry login / token / swarm join tokens | yes | no | Invoke-E2E: TestAccAuthRegistryLoginEphemeral (new), TestAccRegistryLogin, TestAccRegistryTokenEphemeral, TestAccSwarmTokensEphemeral, -SwarmInit TestAccSwarmTokensEphemeralNotInState (new) | harness manager dind node, Engine 29.9.3 (API 1.56), Windows 11, Terraform via Invoke-E2E; swarm manager; Docker Hub for the token | 04db66f+dirty | 2026-12-07T15:57:03-07:00 | login accepted/refused by htpasswd registry; Hub bearer token returned; swarm join token fed into a write-only argument and absent from state (echo provider tests copy values into state on purpose) |
+| blocked | AWS ECR, Azure ACR, GHCR, Harbor token flows | unverified | unverified | none | none | 04db66f+dirty | 2026-12-07T15:57:03-07:00 | needs real AWS ECR, Azure ACR and GHCR accounts and a Harbor instance, none in the harness; stand-in only: TestRegistryTokenEphemeralBearer (fake token server); TestAccRegistryTokenEphemeral proves only Docker Hub anonymous token flow |
+| blocked | Plain-HTTP remote registry for image config | partial | unverified | none | none | 04db66f+dirty | 2026-12-07T15:57:03-07:00 | needs a plain-HTTP registry on a non-loopback address reachable from the provider host and listed in the daemon's insecure-registries; harness registries are published on 127.0.0.1 only; known issue registry-image-config-plain-http-remote |
 
 </details>
 
