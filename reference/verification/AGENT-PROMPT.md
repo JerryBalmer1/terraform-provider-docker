@@ -3,7 +3,7 @@
 One session per lane. Set LANE to one file name in `reference/verification/results/` (without `.csv`).
 
 ```text
-LANE: connect
+LANE: container
 
 You are verifying one lane of reference/verification in C:\__Code\terraform-provider-docker. Read
 reference/verification/README.md and the docstring of reference/verification/verification.py first. Do not read
@@ -19,11 +19,11 @@ Rules
 2. Look for an existing check first: a TestAcc* function, an examples/**/*.tests.ps1, a pairwise config, a
    test/__manual scenario. If one proves the row, run it and cite it. If none does, write the smallest TestAcc (or
    example test) that does, next to the existing ones, following their conventions.
-3. Everything runs through Invoke-Build (Invoke-Build ? lists the tasks; the build file's parameters select one test).
-   Send long output through build/Invoke-Logged.ps1 or the task's own log and read only the summary and the failing
-   lines.
+3. Unit checks run through Invoke-Build Test. Acceptance checks run one test at a time through
+   test/harness/Invoke-E2E.ps1 -Run <name>, wrapped in build/Invoke-Logged.ps1, as CLAUDE.md allows. Read only the
+   summary and the failing lines of any log.
 4. If the row needs an environment the harness does not have (another Engine version, rootless, Podman, SELinux, a
-   real registry account, Windows containers, a proxy), do not fake it: status blocked, note = exactly what is missing.
+   real registry account, Windows containers, a GPU, a dual-stack host), do not fake it: status blocked, note = exactly what is missing.
 5. A pass needs the real thing: a fake or in-process stand-in for the daemon, registry or proxy is not a pass.
    Record blocked with what real environment is needed and name the stand-in test in the note. If the check fails, record fail with a one-line note of what happened and move on. Do not change provider code in
    internal/provider in this pass.

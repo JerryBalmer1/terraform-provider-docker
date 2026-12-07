@@ -7,7 +7,7 @@ when a named check ran against a named environment at a named commit. Everything
 
 | area | rows | pass | fail | absent | blocked | not applicable | unverified | last checked |
 |---|---|---|---|---|---|---|---|---|
-| **all** | 219 | 8 | 0 | 2 | 5 | 0 | 204 | 2026-12-07T14:01:00-07:00 |
+| **all** | 219 | 15 | 0 | 3 | 8 | 0 | 193 | 2026-12-07T15:00:00-07:00 |
 | types/resources | 17 | 0 | 0 | 0 | 0 | 0 | 17 |   |
 | types/data-sources | 54 | 0 | 0 | 0 | 0 | 0 | 54 |   |
 | types/actions | 52 | 0 | 0 | 0 | 0 | 0 | 52 |   |
@@ -16,7 +16,7 @@ when a named check ran against a named environment at a named commit. Everything
 | types/functions | 4 | 0 | 0 | 0 | 0 | 0 | 4 |   |
 | connect | 15 | 8 | 0 | 2 | 5 | 0 | 0 | 2026-12-07T14:01:00-07:00 |
 | auth | 6 | 0 | 0 | 0 | 0 | 0 | 6 |   |
-| container | 11 | 0 | 0 | 0 | 0 | 0 | 11 |   |
+| container | 11 | 7 | 0 | 1 | 3 | 0 | 0 | 2026-12-07T15:00:00-07:00 |
 | image | 5 | 0 | 0 | 0 | 0 | 0 | 5 |   |
 | swarm | 9 | 0 | 0 | 0 | 0 | 0 | 9 |   |
 | build | 9 | 0 | 0 | 0 | 0 | 0 | 9 |   |
@@ -35,7 +35,11 @@ when a named check ran against a named environment at a named commit. Everything
 | blocked | connect | Podman socket (Docker-compatible API) |   | Needs a podman system service socket (podman in WSL or a Linux host); the Ubuntu WSL distro here has no podman and no Docker socket. |
 | blocked | connect | SELinux-enforcing host (bind mounts with :z/:Z) |   | Needs an SELinux-enforcing host (Fedora/Rocky VM) running dockerd; the Windows host and WSL2 kernel have no SELinux enforcement. |
 | blocked | connect | Windows containers (process / hyperv isolation) |   | Needs Docker Desktop switched to Windows containers (or a Windows Server host); the harness and Docker Desktop here run Linux containers only. Switching would take down the harness daemon. |
+| blocked | container | GPUs / CDI devices |   | Needs a host with a GPU, the NVIDIA container toolkit or a CDI spec registered with dockerd; the harness has none. Stand-in (error path only, not a pass): TestAccContainerP3_gpusNoDriver passes. |
+| blocked | container | blkio_weight_device, in-place update |   | Needs a daemon whose kernel exposes the block IO weight cgroup file (io.weight on cgroup v2, or cgroup v1 blkio); the harness dockerd fails to start any container with BlkioWeight (runc: openat2 .../io.weight: no such file). TestAccContainerVerify_blkio (new) probes for this and skips. Docs say blkio_weight_device forces replacement, blkio_weight updates in place; neither was exercised. |
+| blocked | container | Container from an interrupted create still lands in state |   | Needs a real interrupt (SIGINT or kill) delivered to a running terraform apply while ContainerCreate/start is in flight; the Windows runner cannot send SIGINT to the child terraform, and a hard kill is not what the row is about. Stand-in (failure path, not a pass): TestAccContainerVerify_failedStartIsTracked passes: a create whose start fails leaves the container in state and destroy removes it. |
 | absent | connect | Several daemons from one provider config (per-resource daemon) | Invoke-Build Test (unit gate) + new TestConnectVerify_noPerResourceDaemon | No general per-resource daemon: no resource or data source takes host/context/endpoint except docker_swarm_node.host (the joining node, with its own tls/ssh blocks) and docker_buildx_builder.endpoint (a BuildKit address). Several daemons need provider aliases. Test passes by asserting exactly that set. |
+| absent | container | Explicit run state (running / stopped / paused) as desired state | Invoke-E2E.ps1 -Run TestAccContainerVerify_desiredStates (new) | state accepts running, created and exited only: "paused" and "stopped" are rejected at validation. running -> created is an in-place update that leaves a running container running (as the guide says), created -> running likewise; there is no desired stopped or paused state. |
 
 <details>
 <summary><b>types/resources</b>: 0 pass, 0 fail, 0 absent, 0 blocked, 17 unverified of 17</summary>
@@ -262,21 +266,21 @@ when a named check ran against a named environment at a named commit. Everything
 </details>
 
 <details>
-<summary><b>container</b>: 0 pass, 0 fail, 0 absent, 0 blocked, 11 unverified of 11</summary>
+<summary><b>container</b>: 7 pass, 0 fail, 1 absent, 3 blocked, 0 unverified of 11</summary>
 
 | status | does it do this? | claimed | kreuzwerker | check | environment | commit | checked at | note |
 |---|---|---|---|---|---|---|---|---|
-| unverified | Per-network MAC address | yes | partial |   |   |   |   |   |
-| unverified | Static IPv4/IPv6 per network | yes | unverified |   |   |   |   |   |
-| unverified | Dual-stack IPv6 port bindings without a diff on every apply | unverified | no |   |   |   |   |   |
-| unverified | Unset optional fields stay out of the refresh diff | unverified | no |   |   |   |   |   |
-| unverified | GPUs / CDI devices | yes | yes |   |   |   |   |   |
-| unverified | device_cgroup_rules | yes | yes |   |   |   |   |   |
-| unverified | blkio_weight_device, in-place update | yes | no |   |   |   |   |   |
-| unverified | File upload with owner and group | yes | yes |   |   |   |   |   |
-| unverified | oom_score_adj | yes | no |   |   |   |   |   |
-| unverified | Container from an interrupted create still lands in state | unverified | no |   |   |   |   |   |
-| unverified | Explicit run state (running / stopped / paused) as desired state | yes | unverified |   |   |   |   |   |
+| pass | Per-network MAC address | yes | partial | Invoke-E2E.ps1 -Run TestAccContainerVerify_macAddress (new) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | fad7d10 | 2026-12-07T15:00:00-07:00 | 02:42:ac:15:00:42 set under networks.<net>.mac_address is the endpoint MacAddress in inspect; empty post-apply plan. |
+| pass | Static IPv4/IPv6 per network | yes | unverified | Invoke-E2E.ps1 -Run TestAccContainerP3_ipv6Address (existing) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | fad7d10 | 2026-12-07T15:00:00-07:00 | ipv4_address 10.77.0.10 and ipv6_address fd00:77::10 on a dual-subnet network match inspect; import verifies; empty plan. |
+| pass | Dual-stack IPv6 port bindings without a diff on every apply | unverified | no | Invoke-E2E.ps1 -Run TestAccContainerVerify_dualStackPorts (new) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host; daemon published both 0.0.0.0 and :: for the port | fad7d10 | 2026-12-07T15:00:00-07:00 | ports block with an ephemeral host port: inspect showed 0.0.0.0:32768 and :::32768 and the post-apply plan was empty. Only the harness manager daemon was tried. |
+| pass | Unset optional fields stay out of the refresh diff | unverified | no | Invoke-E2E.ps1 -Run TestAccContainerVerify_minimalRefreshClean (new) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | fad7d10 | 2026-12-07T15:00:00-07:00 | name+image only (nginx:alpine): empty plan before and after refresh, a refresh-only step and a plan-only step are all clean. |
+| blocked | GPUs / CDI devices | yes | yes |   |   |   | 2026-12-07T15:00:00-07:00 | Needs a host with a GPU, the NVIDIA container toolkit or a CDI spec registered with dockerd; the harness has none. Stand-in (error path only, not a pass): TestAccContainerP3_gpusNoDriver passes. |
+| pass | device_cgroup_rules | yes | yes | Invoke-E2E.ps1 -Run TestAccContainerVerify_oomAndDeviceCgroupRules (new) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | fad7d10 | 2026-12-07T15:00:00-07:00 | ["c 1:3 mr","a 7:* rmw"] equal HostConfig.DeviceCgroupRules; empty plan. |
+| blocked | blkio_weight_device, in-place update | yes | no |   |   |   | 2026-12-07T15:00:00-07:00 | Needs a daemon whose kernel exposes the block IO weight cgroup file (io.weight on cgroup v2, or cgroup v1 blkio); the harness dockerd fails to start any container with BlkioWeight (runc: openat2 .../io.weight: no such file). TestAccContainerVerify_blkio (new) probes for this and skips. Docs say blkio_weight_device forces replacement, blkio_weight updates in place; neither was exercised. |
+| pass | File upload with owner and group | yes | yes | Invoke-E2E.ps1 -Run TestAccContainerVerify_filesOwner (new) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | fad7d10 | 2026-12-07T15:00:00-07:00 | files block with uid 1234, gid 5678, mode 0640: stat inside the container printed 1234:5678:640. Observed: the parent directory must already exist in the image (/opt/app missing fails with "Could not find the file"). |
+| pass | oom_score_adj | yes | no | Invoke-E2E.ps1 -Run TestAccContainerVerify_oomAndDeviceCgroupRules (new) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | fad7d10 | 2026-12-07T15:00:00-07:00 | oom_score_adj = 300 equals HostConfig.OomScoreAdj; empty plan. |
+| blocked | Container from an interrupted create still lands in state | unverified | no |   |   |   | 2026-12-07T15:00:00-07:00 | Needs a real interrupt (SIGINT or kill) delivered to a running terraform apply while ContainerCreate/start is in flight; the Windows runner cannot send SIGINT to the child terraform, and a hard kill is not what the row is about. Stand-in (failure path, not a pass): TestAccContainerVerify_failedStartIsTracked passes: a create whose start fails leaves the container in state and destroy removes it. |
+| absent | Explicit run state (running / stopped / paused) as desired state | yes | unverified | Invoke-E2E.ps1 -Run TestAccContainerVerify_desiredStates (new) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | fad7d10 | 2026-12-07T15:00:00-07:00 | state accepts running, created and exited only: "paused" and "stopped" are rejected at validation. running -> created is an in-place update that leaves a running container running (as the guide says), created -> running likewise; there is no desired stopped or paused state. |
 
 </details>
 
