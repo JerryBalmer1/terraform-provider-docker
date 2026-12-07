@@ -1,0 +1,6 @@
+id,question,status,check,environment,provider_commit,checked_at,note
+image.name-sha256-digest-exposed-for-stable-pulls,name@sha256 digest exposed for stable pulls,,,,,,
+image.import-an-image-by-name,Import an image by name,,,,,,
+image.several-tags-of-one-image-without-breaking-destroy,Several tags of one image without breaking destroy,,,,,,
+image.multi-platform-manifest-list-as-a-resource,Multi-platform manifest list as a resource,,,,,,
+image.push-one-platform-of-a-local-multi-platform-image,Push one platform of a local multi-platform image,,,,,,

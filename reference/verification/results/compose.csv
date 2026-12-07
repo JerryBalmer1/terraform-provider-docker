@@ -1,0 +1,12 @@
+id,question,status,check,environment,provider_commit,checked_at,note
+compose.compose-project-as-a-resource-no-compose-cli-needed,"Compose project as a resource, no compose CLI needed",,,,,,
+compose.compose-version-it-behaves-like,Compose version it behaves like,,,,,,
+compose.result-diffed-field-by-field-against-the-real-compose-cli,Result diffed field by field against the real compose CLI,,,,,,
+compose.detects-out-of-band-changes-to-the-project,Detects out-of-band changes to the project,,,,,,
+compose.compose-actions-run-exec-build-pull-push-scale-restart,"Compose actions (run, exec, build, pull, push, scale, restart ...)",,,,,,
+compose.models-docker-model-runner,models (Docker Model Runner),,,,,,
+compose.watch-develop,watch / develop,,,,,,
+compose.publish-app,publish --app,,,,,,
+compose.build-ssh-entry-with-a-path,build.ssh entry with a path,,,,,,
+compose.pre-start-with-per-replica,pre_start with per_replica,,,,,,
+compose.use-api-socket,use_api_socket,,,,,,

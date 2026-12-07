@@ -1,0 +1,22 @@
+PR,opened,type,title,what it tells us,mine: handled? (yes/no/n-a),test or note
+1034,2026-12-06,unknown,(title not captured),,,
+1033,2026-11,feat,add per-resource daemon block,Users want one provider config to reach several daemons without aliases,,mine: no per-resource daemon argument found in docs
+1026,2026-11,fix,registry_image: only drop the image from state when the registry returns 404,Transient registry errors must not drop state,,
+1016,2026-11-03,fix,container: record containers from interrupted creates,A create that is interrupted must still land in state,,
+1015,2026-11-01,fix,service: verify task termination during deletion,Service delete should wait for tasks to end,,
+1013,2026-10-30,fix,image: use configured host for buildx docker CLI,Their buildx path can ignore the provider host,,
+1012,2026-10-19,fix,container: apply networks_advanced mac_address,Per-network MAC is documented there but not applied,,
+1006,2026-10-03,feat,support local image and container import readback,Import must read back enough to plan clean,,
+1005,2026-10-03,feat,container: support oom_score_adj,Missing container field there,yes,mine: docs/resources/container.md documents oom_score_adj
+990,2026-08-22,chore,Refine Docker API compatibility agentic workflow,Maintainer tracks new Engine API versions with an AI workflow,n-a,
+963,2026-07-06,fix,add checks for empty values in container read and volume read functions,Fix for unset fields showing in refresh diffs (issue 962),,
+910,2026-04-20,fix,container: normalize port IPs and stabilize port ordering for dual-stack bindings,Dual-stack port diff (issue 909) is still unmerged,,
+846,2026-02-02,feat,provide a full docker image name + sha256 digest for more stable pull operations,Users want name@digest as an output,,
+643,2024-08-24,docs,fix auto-generated documentation formatting,,n-a,
+495,2022-12-22,feat,Support podman,Podman support is an open PR with 6 of 11 tasks done after four years,,
+184,2021-04-24,fix,change docker_image.pull_triggers's ForceNew to false,Re-pull should not force replacement,,
+163,2021-03-29,fix,parse file_mode as 8 based value,Upload file mode must be octal,yes,mine: upload mode is an octal string
+161,2021-03-29,feat,support to import an image with image name,Import an image by name instead of ID,,
+1028,2026-11,deps,update actions/setup-go digest,,n-a,
+1024,2026-11,deps,update dependency goreleaser/goreleaser to v2.20.5,,n-a,
+987,2026-08-19,deps,update dependency golangci/golangci-lint to v2.15.0,,n-a,

@@ -1,0 +1,8 @@
+id,question,status,check,environment,provider_commit,checked_at,note
+terraform.ephemeral-resources-tf-1-10,Ephemeral resources (TF 1.10+),,,,,,
+terraform.list-resources-tf-1-14,List resources (TF 1.14+),,,,,,
+terraform.provider-functions,Provider functions,,,,,,
+terraform.works-on-terraform-older-than-1-10,Works on Terraform older than 1.10,,,,,,
+terraform.opentofu,OpenTofu,,,,,,
+terraform.terraform-import-for-every-resource,terraform import for every resource,,,,,,
+terraform.ownership-labels-on-everything-it-creates,Ownership labels on everything it creates,,,,,,

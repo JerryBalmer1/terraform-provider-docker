@@ -1,0 +1,7 @@
+id,question,status,check,environment,provider_commit,checked_at,note
+auth.registry-credentials-from-docker-config-json,Registry credentials from docker config.json,,,,,,
+auth.docker-credential-helpers-credsstore-credhelpers,Docker credential helpers (credsStore / credHelpers),,,,,,
+auth.write-only-passwords-never-in-state,Write-only passwords (never in state),,,,,,
+auth.ephemeral-registry-login-token-swarm-join-tokens,Ephemeral registry login / token / swarm join tokens,,,,,,
+auth.aws-ecr-azure-acr-ghcr-harbor-token-flows,"AWS ECR, Azure ACR, GHCR, Harbor token flows",,,,,,
+auth.plain-http-remote-registry-for-image-config,Plain-HTTP remote registry for image config,,,,,,

@@ -1,0 +1,3 @@
+id,question,status,check,environment,provider_commit,checked_at,note
+project.maintainers,Maintainers,,,,,,
+project.latest-release-seen,Latest release seen,,,,,,

@@ -1,0 +1,10 @@
+id,question,status,check,environment,provider_commit,checked_at,note
+build.buildx-builder-resource,buildx builder resource,,,,,,
+build.docker-build-cloud-cloud-driver,Docker Build Cloud (cloud driver),,,,,,
+build.buildx-kubernetes-driver,buildx kubernetes driver,,,,,,
+build.remote-buildkit-over-tcp-tls,Remote BuildKit over TCP+TLS,,,,,,
+build.bake,Bake,,,,,,
+build.bake-target-policy-rego-evaluated,Bake target policy (Rego) evaluated,,,,,,
+build.sbom-and-provenance-attestations,SBOM and provenance attestations,,,,,,
+build.dockerfile-parsed-into-structured-data-generated-from-blocks,Dockerfile parsed into structured data / generated from blocks,,,,,,
+build.dockerfile-labs-only-flags-env-unset-from-reset-label-unset-volume-uns,"Dockerfile labs-only flags (ENV --unset, FROM --reset, LABEL --unset, VOLUME --unset)",,,,,,

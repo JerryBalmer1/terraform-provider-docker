@@ -1,0 +1,5 @@
+id,question,status,check,environment,provider_commit,checked_at,note
+types-ephemeral-resources.is-there-a-ephemeral-resource-for-exec-output,Is there a ephemeral resource for exec_output?,,,,,,
+types-ephemeral-resources.is-there-a-ephemeral-resource-for-registry-login,Is there a ephemeral resource for registry_login?,,,,,,
+types-ephemeral-resources.is-there-a-ephemeral-resource-for-registry-token,Is there a ephemeral resource for registry_token?,,,,,,
+types-ephemeral-resources.is-there-a-ephemeral-resource-for-swarm-tokens,Is there a ephemeral resource for swarm_tokens?,,,,,,

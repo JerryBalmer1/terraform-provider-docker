@@ -1,0 +1,10 @@
+id,question,status,check,environment,provider_commit,checked_at,note
+swarm.service-delete-waits-for-tasks-to-end,Service delete waits for tasks to end,,,,,,
+swarm.init-join-leave-a-swarm-from-terraform,Init / join / leave a swarm from Terraform,,,,,,
+swarm.node-labels-availability-promote-demote-drain,"Node labels, availability, promote/demote/drain",,,,,,
+swarm.stack-as-a-resource-docker-stack-deploy,Stack as a resource (docker stack deploy),,,,,,
+swarm.replicatedjob-globaljob-service-modes,ReplicatedJob / GlobalJob service modes,,,,,,
+swarm.service-swap-bytes-memory-swappiness,Service swap_bytes / memory_swappiness,,,,,,
+swarm.cluster-csi-volumes,Cluster (CSI) volumes,,,,,,
+swarm.rotate-ca-join-tokens-unlock-key-autolock,Rotate CA / join tokens / unlock key; autolock,,,,,,
+swarm.service-rollback-force-update-scale-as-actions,Service rollback / force update / scale as actions,,,,,,

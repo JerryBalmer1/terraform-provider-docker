@@ -1,0 +1,6 @@
+id,question,status,check,environment,provider_commit,checked_at,note
+not-covered.docker-hub-repos-teams-tokens,"Docker Hub (repos, teams, tokens)",,,,,,
+not-covered.docker-context-create-update,docker context create/update,,,,,,
+not-covered.content-trust-docker-trust,Content trust (docker trust),,,,,,
+not-covered.checkpoint-restore,Checkpoint / restore,,,,,,
+not-covered.cli-plugins-scout-model-mcp-sandbox-desktop-dhi-offload,"CLI plugins: scout, model, mcp, sandbox, desktop, dhi, offload ...",,,,,,
