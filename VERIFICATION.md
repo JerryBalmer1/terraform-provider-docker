@@ -7,7 +7,7 @@ when a named check ran against a named environment at a named commit. Everything
 
 | area | rows | pass | fail | absent | blocked | not applicable | unverified | last checked |
 |---|---|---|---|---|---|---|---|---|
-| **all** | 219 | 15 | 0 | 3 | 8 | 0 | 193 | 2026-12-07T15:00:00-07:00 |
+| **all** | 219 | 28 | 0 | 3 | 9 | 0 | 179 | 2026-12-07T17:00:00-07:00 |
 | types/resources | 17 | 0 | 0 | 0 | 0 | 0 | 17 |   |
 | types/data-sources | 54 | 0 | 0 | 0 | 0 | 0 | 54 |   |
 | types/actions | 52 | 0 | 0 | 0 | 0 | 0 | 52 |   |
@@ -17,8 +17,8 @@ when a named check ran against a named environment at a named commit. Everything
 | connect | 15 | 8 | 0 | 2 | 5 | 0 | 0 | 2026-12-07T14:01:00-07:00 |
 | auth | 6 | 0 | 0 | 0 | 0 | 0 | 6 |   |
 | container | 11 | 7 | 0 | 1 | 3 | 0 | 0 | 2026-12-07T15:00:00-07:00 |
-| image | 5 | 0 | 0 | 0 | 0 | 0 | 5 |   |
-| swarm | 9 | 0 | 0 | 0 | 0 | 0 | 9 |   |
+| image | 5 | 4 | 0 | 0 | 1 | 0 | 0 | 2026-12-07T15:40:00-07:00 |
+| swarm | 9 | 9 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T17:00:00-07:00 |
 | build | 9 | 0 | 0 | 0 | 0 | 0 | 9 |   |
 | compose | 11 | 0 | 0 | 0 | 0 | 0 | 11 |   |
 | terraform | 7 | 0 | 0 | 0 | 0 | 0 | 7 |   |
@@ -40,6 +40,7 @@ when a named check ran against a named environment at a named commit. Everything
 | blocked | container | Container from an interrupted create still lands in state |   | Needs a real interrupt (SIGINT or kill) delivered to a running terraform apply while ContainerCreate/start is in flight; the Windows runner cannot send SIGINT to the child terraform, and a hard kill is not what the row is about. Stand-in (failure path, not a pass): TestAccContainerVerify_failedStartIsTracked passes: a create whose start fails leaves the container in state and destroy removes it. |
 | absent | connect | Several daemons from one provider config (per-resource daemon) | Invoke-Build Test (unit gate) + new TestConnectVerify_noPerResourceDaemon | No general per-resource daemon: no resource or data source takes host/context/endpoint except docker_swarm_node.host (the joining node, with its own tls/ssh blocks) and docker_buildx_builder.endpoint (a BuildKit address). Several daemons need provider aliases. Test passes by asserting exactly that set. |
 | absent | container | Explicit run state (running / stopped / paused) as desired state | Invoke-E2E.ps1 -Run TestAccContainerVerify_desiredStates (new) | state accepts running, created and exited only: "paused" and "stopped" are rejected at validation. running -> created is an in-place update that leaves a running container running (as the guide says), created -> running likewise; there is no desired stopped or paused state. |
+| blocked | image | Push one platform of a local multi-platform image |   | Needs a containerd-image-store node that reaches the registry under the same name the provider uses; cdnode cannot reach the harness registry at 127.0.0.1:12380 (deferred.d/examples.json registry_image app_arm64). Related, not a pass: TestAccRegistryImagePlatformR and TestAccImageP6a_loadMultiPlatform pass on the harness. |
 
 <details>
 <summary><b>types/resources</b>: 0 pass, 0 fail, 0 absent, 0 blocked, 17 unverified of 17</summary>
@@ -285,32 +286,32 @@ when a named check ran against a named environment at a named commit. Everything
 </details>
 
 <details>
-<summary><b>image</b>: 0 pass, 0 fail, 0 absent, 0 blocked, 5 unverified of 5</summary>
+<summary><b>image</b>: 4 pass, 0 fail, 0 absent, 1 blocked, 0 unverified of 5</summary>
 
 | status | does it do this? | claimed | kreuzwerker | check | environment | commit | checked at | note |
 |---|---|---|---|---|---|---|---|---|
-| unverified | name@sha256 digest exposed for stable pulls | unverified | no |   |   |   |   |   |
-| unverified | Import an image by name | unverified | no |   |   |   |   |   |
-| unverified | Several tags of one image without breaking destroy | unverified | no |   |   |   |   |   |
-| unverified | Multi-platform manifest list as a resource | yes | no |   |   |   |   |   |
-| unverified | Push one platform of a local multi-platform image | partial | unverified |   |   |   |   |   |
+| pass | name@sha256 digest exposed for stable pulls | unverified | no | Invoke-E2E.ps1 -Run TestAccImageVerify_digestOutputs (new) | harness manager (dind) Engine 29.9.3 API 1.56 + registry:2, Windows 11 host | 9767e7b | 2026-12-07T15:40:00-07:00 | docker_image.digest is sha256:<64 hex>, image_digest_ref is repo@digest, and the daemon lists that exact reference in RepoDigests. |
+| pass | Import an image by name | unverified | no | Invoke-E2E.ps1 -Run TestAccImageVerify_importByName (new) | harness manager (dind) Engine 29.9.3 API 1.56 + registry:2, Windows 11 host | 9767e7b | 2026-12-07T15:40:00-07:00 | docker_image imports by name and by image ID; ImportStateVerify matches the applied state (ignoring apply-only arguments and inspect blobs). |
+| pass | Several tags of one image without breaking destroy | unverified | no | Invoke-E2E.ps1 -Run TestAccImageVerify_twoTagsDestroyOne (new) | harness manager (dind) Engine 29.9.3 API 1.56 + registry:2, Windows 11 host | 9767e7b | 2026-12-07T15:40:00-07:00 | Two docker_tag on one image: dropping one untags only it, the other tag and the source image stay, full destroy succeeds. |
+| pass | Multi-platform manifest list as a resource | yes | no | Invoke-E2E.ps1 -Run TestAccRegistryManifestList (existing) | harness manager (dind) Engine 29.9.3 API 1.56 + registry:2, Windows 11 host; real registry:2 | 9767e7b | 2026-12-07T15:40:00-07:00 | docker_registry_manifest_list assembles pushed images into an index in the harness registry. |
+| blocked | Push one platform of a local multi-platform image | partial | unverified |   |   |   | 2026-12-07T15:40:00-07:00 | Needs a containerd-image-store node that reaches the registry under the same name the provider uses; cdnode cannot reach the harness registry at 127.0.0.1:12380 (deferred.d/examples.json registry_image app_arm64). Related, not a pass: TestAccRegistryImagePlatformR and TestAccImageP6a_loadMultiPlatform pass on the harness. |
 
 </details>
 
 <details>
-<summary><b>swarm</b>: 0 pass, 0 fail, 0 absent, 0 blocked, 9 unverified of 9</summary>
+<summary><b>swarm</b>: 9 pass, 0 fail, 0 absent, 0 blocked, 0 unverified of 9</summary>
 
 | status | does it do this? | claimed | kreuzwerker | check | environment | commit | checked at | note |
 |---|---|---|---|---|---|---|---|---|
-| unverified | Service delete waits for tasks to end | unverified | no |   |   |   |   |   |
-| unverified | Init / join / leave a swarm from Terraform | yes | no |   |   |   |   |   |
-| unverified | Node labels, availability, promote/demote/drain | yes | no |   |   |   |   |   |
-| unverified | Stack as a resource (docker stack deploy) | yes | no |   |   |   |   |   |
-| unverified | ReplicatedJob / GlobalJob service modes | yes | no |   |   |   |   |   |
-| unverified | Service swap_bytes / memory_swappiness | yes | no |   |   |   |   |   |
-| unverified | Cluster (CSI) volumes | yes | unverified |   |   |   |   |   |
-| unverified | Rotate CA / join tokens / unlock key; autolock | yes | no |   |   |   |   |   |
-| unverified | Service rollback / force update / scale as actions | yes | no |   |   |   |   |   |
+| pass | Service delete waits for tasks to end | unverified | no | Invoke-E2E.ps1 -SwarmInit -Run TestAccSwarmVerify_serviceDeleteWaitsForTasks (new) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | 9767e7b | 2026-12-07T17:00:00-07:00 | Service whose PID 1 sleep ignores SIGTERM, 8s stop grace: after terraform destroy returned (11.2s) the service was gone and no task container with its service label remained on the manager. Only manager-pinned tasks checked. |
+| pass | Init / join / leave a swarm from Terraform | yes | no | Invoke-E2E.ps1 -Run TestAccSwarmInit_basic; Invoke-E2E.ps1 -SwarmInit -Run TestAccSwarmNode_basic (existing) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host; worker1 | 9767e7b | 2026-12-07T17:00:00-07:00 | docker_swarm_init creates the swarm and destroy leaves it (daemon state inactive); docker_swarm_node joins worker1 via token, import verifies, destroy removes the node. |
+| pass | Node labels, availability, promote/demote/drain | yes | no | Invoke-E2E.ps1 -SwarmInit -Run TestAccSwarmNode_basic, TestAccNodeResource_basic, TestAccActionNodePromoteDemote_basic, TestAccActionNodeDrainActivate_basic (existing) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host; worker1 | 9767e7b | 2026-12-07T17:00:00-07:00 | Labels and availability (active->drain) applied and read back via docker_swarm_node; promote/demote and drain/activate actions change role/availability on the daemon (drain leaves no active tasks). |
+| pass | Stack as a resource (docker stack deploy) | yes | no | Invoke-E2E.ps1 -SwarmInit -Run TestAccStackBasic (existing) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | 9767e7b | 2026-12-07T17:00:00-07:00 | docker_stack deploys services to the swarm and destroys them. |
+| pass | ReplicatedJob / GlobalJob service modes | yes | no | Invoke-E2E.ps1 -SwarmInit -Run TestAccServiceP3_jobModes (existing) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | 9767e7b | 2026-12-07T17:00:00-07:00 | replicated_job (total_completions 2 then 3, in-place update) and global_job (replaces service) complete their tasks on the daemon. |
+| pass | Service swap_bytes / memory_swappiness | yes | no | Invoke-E2E.ps1 -SwarmInit -Run TestAccServiceP6a_swapResources (existing) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | 9767e7b | 2026-12-07T17:00:00-07:00 | swap_bytes and memory_swappiness set and updated; daemon spec TaskTemplate.Resources matches. Engine 29.9.3 only. |
+| pass | Cluster (CSI) volumes | yes | unverified | Invoke-E2E.ps1 -SwarmInit -Run TestAccObjClusterVolume (existing) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | 9767e7b | 2026-12-07T17:00:00-07:00 | docker_volume with cluster_volume_spec on the harness tfacc-csi plugin gets a cluster_volume_id; availability active->drain updates. Test ran, not skipped. |
+| pass | Rotate CA / join tokens / unlock key; autolock | yes | no | Invoke-E2E.ps1 -SwarmInit -Run TestAccActionSwarmRotateTokens_basic, TestAccActionSwarmRotateCA_basic, TestAccActionSwarmUnlockKey_basic; -Run TestAccSwarmInitP3_autolock (existing) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | 9767e7b | 2026-12-07T17:00:00-07:00 | Token rotation changes the join tokens, rotate CA and unlock-key actions run against the daemon, and docker_swarm_init autolock (at create and toggled) applies. |
+| pass | Service rollback / force update / scale as actions | yes | no | Invoke-E2E.ps1 -SwarmInit -Run TestAccActionServiceScaleForceUpdateRollback_basic (existing) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | 9767e7b | 2026-12-07T17:00:00-07:00 | Scale to 2, force update (ForceUpdate=1) and rollback (rollback_completed, ForceUpdate back to 0) confirmed in service inspect. |
 
 </details>
 
