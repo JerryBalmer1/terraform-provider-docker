@@ -7,10 +7,10 @@ when a named check ran against a named environment at a named commit. Everything
 
 | area | rows | pass | fail | absent | blocked | not applicable | unverified | last checked |
 |---|---|---|---|---|---|---|---|---|
-| **all** | 219 | 183 | 5 | 9 | 15 | 0 | 7 | 2026-12-07T17:46:29-07:00 |
+| **all** | 219 | 184 | 4 | 9 | 15 | 0 | 7 | 2026-12-07T18:43:00-07:00 |
 | types/resources | 17 | 17 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:31-07:00 |
 | types/data-sources | 54 | 54 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:23-07:00 |
-| types/actions | 52 | 51 | 1 | 0 | 0 | 0 | 0 | 2026-12-07T17:46:29-07:00 |
+| types/actions | 52 | 52 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T18:43:00-07:00 |
 | types/ephemeral-resources | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:24-07:00 |
 | types/list-resources | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:27-07:00 |
 | types/functions | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:25-07:00 |
@@ -29,7 +29,6 @@ when a named check ran against a named environment at a named commit. Everything
 
 | status | area | does it do this? | check | note |
 |---|---|---|---|---|
-| fail | types/actions | Is there a action for exec? | Invoke-Build ExampleTests -Filter actions/docker_exec,actions/docker_image_commit: examples/actions/docker_exec | Failed again on re-run: apply failed, docker_exec exited 2, psql: FATAL: the database system is shutting down (postgres restart race in the example; log test/harness/.logs/examples/logs-plain-20261207-174424/actions_docker_exec.log) |
 | absent | connect | Honors ~/.ssh/config (Host aliases, IdentityFile) | Invoke-Build Test (unit gate) + new TestConnectVerify_sshConfigAliasNotHonored | A Host alias defined only in ~/.ssh/config does not resolve: the provider never reads ssh_config. Default identity files (~/.ssh/id_*) are honored (TestSSHDefaultIdentityFile) but not IdentityFile from the config. Test passes by asserting the alias is rejected. |
 | blocked | connect | Older Engine versions (24.x 25.x 26.x 27.x 28.x) |   | Needs a matrix of docker:<ver>-dind harness nodes (24.x-28.x); the harness runs one Engine (29.9.3, API 1.56). Note the default min_api_version 1.44 already excludes 24.x. |
 | blocked | connect | Rootless Docker |   | Needs a rootless dockerd (docker:dind-rootless image or a rootless host) in the harness; none exists and the harness is not rootless. |
@@ -147,7 +146,7 @@ when a named check ran against a named environment at a named commit. Everything
 </details>
 
 <details>
-<summary><b>types/actions</b>: 51 pass, 1 fail, 0 absent, 0 blocked, 0 unverified of 52</summary>
+<summary><b>types/actions</b>: 52 pass, 0 fail, 0 absent, 0 blocked, 0 unverified of 52</summary>
 
 | status | does it do this? | claimed | kreuzwerker | check | environment | commit | checked at | note |
 |---|---|---|---|---|---|---|---|---|
@@ -181,7 +180,7 @@ when a named check ran against a named environment at a named commit. Everything
 | pass | Is there a action for container_stop? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_container_stop | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:04-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
 | pass | Is there a action for container_unpause? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_container_unpause | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:05-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
 | pass | Is there a action for container_wait? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_container_wait | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:05-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
-| fail | Is there a action for exec? | yes | yes | Invoke-Build ExampleTests -Filter actions/docker_exec,actions/docker_image_commit: examples/actions/docker_exec | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T17:46:28-07:00 | Failed again on re-run: apply failed, docker_exec exited 2, psql: FATAL: the database system is shutting down (postgres restart race in the example; log test/harness/.logs/examples/logs-plain-20261207-174424/actions_docker_exec.log) |
+| pass | Is there a action for exec? | yes | yes | Invoke-Build ExampleTests -Filter actions/docker_exec -Full (3 of 3 runs passed): examples/actions/docker_exec | dind harness manager, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | 921d2c4 | 2026-12-07T18:43:00-07:00 | applied (action after_create), invoked, empty re-plan, destroyed; example now uses a TCP pg_isready healthcheck plus wait = true, fixing the earlier init-window failure |
 | pass | Is there a action for image_commit? | yes | no | Invoke-Build ExampleTests -Filter actions/docker_exec,actions/docker_image_commit: examples/actions/docker_image_commit | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T17:46:29-07:00 | applied, invoked, empty re-plan, destroyed on re-run (first run failed on a plugin-cache file lock at init) |
 | pass | Is there a action for image_import? | yes | yes | Invoke-Build ExampleTests: examples/actions/docker_image_import | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:06-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
 | pass | Is there a action for image_load? | yes | yes | Invoke-Build ExampleTests: examples/actions/docker_image_load | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:06-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |

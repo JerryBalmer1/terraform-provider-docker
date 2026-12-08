@@ -22,6 +22,21 @@ resource "docker_container" "db" {
   name  = "db"
   image = "postgres:17"
 
+  # The postgres image starts a temporary server on the unix socket to
+  # initialise, stops it, then starts the real one. Checking over TCP only
+  # succeeds for the real server, and wait holds the create until the
+  # container is healthy, so the after_create action never runs in that gap.
+  healthcheck {
+    test           = ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+    interval       = "5s"
+    timeout        = "3s"
+    start_period   = "10s"
+    start_interval = "1s"
+    retries        = 5
+  }
+  wait         = true
+  wait_timeout = "2m"
+
   lifecycle {
     action_trigger {
       events  = [after_create, after_update]
@@ -36,7 +51,7 @@ resource "docker_container" "db" {
 action "docker_exec" "migrate" {
   config {
     container_id = docker_container.db.id
-    command      = ["sh", "-c", "until pg_isready -U postgres; do sleep 1; done; psql -U postgres -v ON_ERROR_STOP=1"]
+    command      = ["psql", "-U", "postgres", "-v", "ON_ERROR_STOP=1"]
     # The SQL script on standard input (`docker exec -i`); psql reads it to
     # end of file. stdin shows in plan output (action arguments cannot be
     # sensitive): pass a secret with stdin_path instead, a local file read at

@@ -243,10 +243,11 @@
     },
     {
       "key": "actions/docker_exec",
-      "hash": "cf5032a627f94762553c3b4591bd4b4489d9a4e7f1334c4d5e3b4d966867ab80",
-      "status": "fail",
-      "commit": "d6d7bdb+dirty",
-      "duration_ms": 19052
+      "hash": "8c5d9784521d9756151da7ad45a76c9dd38500a245d43aedb6a20a03e223ed87",
+      "status": "pass",
+      "passed_at": "2026-12-08T01:42:52Z",
+      "commit": "921d2c4+dirty",
+      "duration_ms": 23336
     },
     {
       "key": "actions/docker_image_commit",
