@@ -1,5 +1,5 @@
 id,question,status,check,environment,provider_commit,checked_at,note
-types-functions.is-there-a-function-for-compose-env,Is there a function for compose_env?,,,,,,
-types-functions.is-there-a-function-for-image-ref,Is there a function for image_ref?,,,,,,
-types-functions.is-there-a-function-for-parse-image-ref,Is there a function for parse_image_ref?,,,,,,
-types-functions.is-there-a-function-for-port-spec,Is there a function for port_spec?,,,,,,
+types-functions.is-there-a-function-for-compose-env,Is there a function for compose_env?,pass,Invoke-Build ExampleTests: examples/functions/compose_env,"dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin",d6d7bdb,2026-12-07T16:45:24-07:00,"function tests ran against real Terraform (fresh this pass, ledger commit d6d7bdb)"
+types-functions.is-there-a-function-for-image-ref,Is there a function for image_ref?,pass,Invoke-Build ExampleTests: examples/functions/image_ref,"dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin",d6d7bdb,2026-12-07T16:45:24-07:00,"function tests ran against real Terraform (fresh this pass, ledger commit d6d7bdb)"
+types-functions.is-there-a-function-for-parse-image-ref,Is there a function for parse_image_ref?,pass,Invoke-Build ExampleTests: examples/functions/parse_image_ref,"dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin",d6d7bdb,2026-12-07T16:45:25-07:00,"function tests ran against real Terraform (fresh this pass, ledger commit d6d7bdb)"
+types-functions.is-there-a-function-for-port-spec,Is there a function for port_spec?,pass,Invoke-Build ExampleTests: examples/functions/port_spec,"dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin",d6d7bdb,2026-12-07T16:45:25-07:00,"function tests ran against real Terraform (fresh this pass, ledger commit d6d7bdb)"

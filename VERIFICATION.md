@@ -7,13 +7,13 @@ when a named check ran against a named environment at a named commit. Everything
 
 | area | rows | pass | fail | absent | blocked | not applicable | unverified | last checked |
 |---|---|---|---|---|---|---|---|---|
-| **all** | 219 | 45 | 4 | 9 | 15 | 0 | 146 | 2026-12-07T16:10:38-07:00 |
-| types/resources | 17 | 0 | 0 | 0 | 0 | 0 | 17 |   |
-| types/data-sources | 54 | 0 | 0 | 0 | 0 | 0 | 54 |   |
-| types/actions | 52 | 0 | 0 | 0 | 0 | 0 | 52 |   |
-| types/ephemeral-resources | 4 | 0 | 0 | 0 | 0 | 0 | 4 |   |
-| types/list-resources | 8 | 0 | 0 | 0 | 0 | 0 | 8 |   |
-| types/functions | 4 | 0 | 0 | 0 | 0 | 0 | 4 |   |
+| **all** | 219 | 183 | 5 | 9 | 15 | 0 | 7 | 2026-12-07T17:46:29-07:00 |
+| types/resources | 17 | 17 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:31-07:00 |
+| types/data-sources | 54 | 54 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:23-07:00 |
+| types/actions | 52 | 51 | 1 | 0 | 0 | 0 | 0 | 2026-12-07T17:46:29-07:00 |
+| types/ephemeral-resources | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:24-07:00 |
+| types/list-resources | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:27-07:00 |
+| types/functions | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:25-07:00 |
 | connect | 15 | 8 | 0 | 2 | 5 | 0 | 0 | 2026-12-07T14:01:00-07:00 |
 | auth | 6 | 4 | 0 | 0 | 2 | 0 | 0 | 2026-12-07T15:57:03-07:00 |
 | container | 11 | 7 | 0 | 1 | 3 | 0 | 0 | 2026-12-07T14:18:00-07:00 |
@@ -29,6 +29,7 @@ when a named check ran against a named environment at a named commit. Everything
 
 | status | area | does it do this? | check | note |
 |---|---|---|---|---|
+| fail | types/actions | Is there a action for exec? | Invoke-Build ExampleTests -Filter actions/docker_exec,actions/docker_image_commit: examples/actions/docker_exec | Failed again on re-run: apply failed, docker_exec exited 2, psql: FATAL: the database system is shutting down (postgres restart race in the example; log test/harness/.logs/examples/logs-plain-20261207-174424/actions_docker_exec.log) |
 | absent | connect | Honors ~/.ssh/config (Host aliases, IdentityFile) | Invoke-Build Test (unit gate) + new TestConnectVerify_sshConfigAliasNotHonored | A Host alias defined only in ~/.ssh/config does not resolve: the provider never reads ssh_config. Default identity files (~/.ssh/id_*) are honored (TestSSHDefaultIdentityFile) but not IdentityFile from the config. Test passes by asserting the alias is rejected. |
 | blocked | connect | Older Engine versions (24.x 25.x 26.x 27.x 28.x) |   | Needs a matrix of docker:<ver>-dind harness nodes (24.x-28.x); the harness runs one Engine (29.9.3, API 1.56). Note the default min_api_version 1.44 already excludes 24.x. |
 | blocked | connect | Rootless Docker |   | Needs a rootless dockerd (docker:dind-rootless image or a rootless host) in the harness; none exists and the harness is not rootless. |
@@ -59,189 +60,189 @@ when a named check ran against a named environment at a named commit. Everything
 | fail | terraform | terraform import for every resource | Invoke-Build Test: TestVerifyTerraform_importEveryResource | docker_tag has no ImportState; the other 16 resources implement it. Update importMissing in verify_terraform_test.go when fixed |
 
 <details>
-<summary><b>types/resources</b>: 0 pass, 0 fail, 0 absent, 0 blocked, 17 unverified of 17</summary>
+<summary><b>types/resources</b>: 17 pass, 0 fail, 0 absent, 0 blocked, 0 unverified of 17</summary>
 
 | status | does it do this? | claimed | kreuzwerker | check | environment | commit | checked at | note |
 |---|---|---|---|---|---|---|---|---|
-| unverified | Is there a resource for buildx_builder? | yes | yes |   |   |   |   |   |
-| unverified | Is there a resource for compose? | yes | yes |   |   |   |   |   |
-| unverified | Is there a resource for config? | yes | yes |   |   |   |   |   |
-| unverified | Is there a resource for container? | yes | yes |   |   |   |   |   |
-| unverified | Is there a resource for image? | yes | yes |   |   |   |   |   |
-| unverified | Is there a resource for network? | yes | yes |   |   |   |   |   |
-| unverified | Is there a resource for node? | yes | no |   |   |   |   |   |
-| unverified | Is there a resource for plugin? | yes | yes |   |   |   |   |   |
-| unverified | Is there a resource for registry_image? | yes | yes |   |   |   |   |   |
-| unverified | Is there a resource for registry_manifest_list? | yes | no |   |   |   |   |   |
-| unverified | Is there a resource for secret? | yes | yes |   |   |   |   |   |
-| unverified | Is there a resource for service? | yes | yes |   |   |   |   |   |
-| unverified | Is there a resource for stack? | yes | no |   |   |   |   |   |
-| unverified | Is there a resource for swarm_init? | yes | no |   |   |   |   |   |
-| unverified | Is there a resource for swarm_node? | yes | no |   |   |   |   |   |
-| unverified | Is there a resource for tag? | yes | yes |   |   |   |   |   |
-| unverified | Is there a resource for volume? | yes | yes |   |   |   |   |   |
+| pass | Is there a resource for buildx_builder? | yes | yes | Invoke-Build ExampleTests: examples/resources/docker_buildx_builder | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:27-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb); part removed/skipped by test: resource.docker_buildx_builder.remote; resource.docker_buildx_builder.cloud and output.cloud_builder |
+| pass | Is there a resource for compose? | yes | yes | Invoke-Build ExampleTests: examples/resources/docker_compose | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:27-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a resource for config? | yes | yes | Invoke-Build ExampleTests: examples/resources/docker_config | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:28-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a resource for container? | yes | yes | Invoke-Build ExampleTests: examples/resources/docker_container | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:28-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb); part removed/skipped by test: docker_container.web blkio_weight |
+| pass | Is there a resource for image? | yes | yes | Invoke-Build ExampleTests: examples/resources/docker_image | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:28-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a resource for network? | yes | yes | Invoke-Build ExampleTests: examples/resources/docker_network | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:28-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a resource for node? | yes | no | Invoke-Build ExampleTests: examples/resources/docker_node | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:28-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a resource for plugin? | yes | yes | Invoke-Build ExampleTests: examples/resources/docker_plugin | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:29-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a resource for registry_image? | yes | yes | Invoke-Build ExampleTests: examples/resources/docker_registry_image | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:29-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb); part removed/skipped by test: resource.docker_registry_image.app_arm64 |
+| pass | Is there a resource for registry_manifest_list? | yes | no | Invoke-Build ExampleTests: examples/resources/docker_registry_manifest_list | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:29-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a resource for secret? | yes | yes | Invoke-Build ExampleTests: examples/resources/docker_secret | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:29-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a resource for service? | yes | yes | Invoke-Build ExampleTests: examples/resources/docker_service | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:30-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a resource for stack? | yes | no | Invoke-Build ExampleTests: examples/resources/docker_stack | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:30-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a resource for swarm_init? | yes | no | Invoke-Build ExampleTests: examples/resources/docker_swarm_init | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:30-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a resource for swarm_node? | yes | no | Invoke-Build ExampleTests: examples/resources/docker_swarm_node | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:30-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a resource for tag? | yes | yes | Invoke-Build ExampleTests: examples/resources/docker_tag | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:30-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a resource for volume? | yes | yes | Invoke-Build ExampleTests: examples/resources/docker_volume | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:31-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
 
 </details>
 
 <details>
-<summary><b>types/data-sources</b>: 0 pass, 0 fail, 0 absent, 0 blocked, 54 unverified of 54</summary>
+<summary><b>types/data-sources</b>: 54 pass, 0 fail, 0 absent, 0 blocked, 0 unverified of 54</summary>
 
 | status | does it do this? | claimed | kreuzwerker | check | environment | commit | checked at | note |
 |---|---|---|---|---|---|---|---|---|
-| unverified | Is there a data source for buildx_builder? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for buildx_builders? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for buildx_disk_usage? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for buildx_history? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for buildx_history_records? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for compose_config? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for compose_containers? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for compose_images? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for compose_logs? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for compose_port? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for compose_projects? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for compose_top? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for compose_volumes? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for config? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for configs? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for container? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for container_changes? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for container_file? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for container_logs? | yes | yes |   |   |   |   |   |
-| unverified | Is there a data source for container_stats? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for container_top? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for containers? | yes | yes |   |   |   |   |   |
-| unverified | Is there a data source for dockerfile? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for image? | yes | yes |   |   |   |   |   |
-| unverified | Is there a data source for image_attestations? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for image_history? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for image_search? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for images? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for info? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for network? | yes | yes |   |   |   |   |   |
-| unverified | Is there a data source for networks? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for node? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for nodes? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for plugin? | yes | yes |   |   |   |   |   |
-| unverified | Is there a data source for plugins? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for registry_image? | yes | yes |   |   |   |   |   |
-| unverified | Is there a data source for registry_image_manifests? | yes | yes |   |   |   |   |   |
-| unverified | Is there a data source for registry_image_tags? | yes | yes |   |   |   |   |   |
-| unverified | Is there a data source for secret? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for secrets? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for service? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for service_logs? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for services? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for stack? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for stacks? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for swarm? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for swarm_tokens? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for system_df? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for task? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for task_logs? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for tasks? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for version? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for volume? | yes | no |   |   |   |   |   |
-| unverified | Is there a data source for volumes? | yes | no |   |   |   |   |   |
+| pass | Is there a data source for buildx_builder? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_buildx_builder | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:12-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for buildx_builders? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_buildx_builders | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:12-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for buildx_disk_usage? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_buildx_disk_usage | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:12-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for buildx_history? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_buildx_history | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:12-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for buildx_history_records? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_buildx_history_records | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:12-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for compose_config? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_compose_config | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:13-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for compose_containers? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_compose_containers | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:13-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for compose_images? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_compose_images | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:13-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for compose_logs? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_compose_logs | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:13-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for compose_port? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_compose_port | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:13-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for compose_projects? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_compose_projects | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:13-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for compose_top? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_compose_top | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:14-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for compose_volumes? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_compose_volumes | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:14-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for config? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_config | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:14-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for configs? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_configs | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:14-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for container? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_container | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:15-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for container_changes? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_container_changes | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:15-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for container_file? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_container_file | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:15-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for container_logs? | yes | yes | Invoke-Build ExampleTests: examples/data-sources/docker_container_logs | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:15-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for container_stats? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_container_stats | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:15-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for container_top? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_container_top | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:16-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for containers? | yes | yes | Invoke-Build ExampleTests: examples/data-sources/docker_containers | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:16-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for dockerfile? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_dockerfile | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:16-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for image? | yes | yes | Invoke-Build ExampleTests: examples/data-sources/docker_image | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:16-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for image_attestations? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_image_attestations | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:16-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for image_history? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_image_history | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:17-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for image_search? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_image_search | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:17-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for images? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_images | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:17-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for info? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_info | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:18-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for network? | yes | yes | Invoke-Build ExampleTests: examples/data-sources/docker_network | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:18-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for networks? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_networks | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:18-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for node? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_node | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:18-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for nodes? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_nodes | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:18-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for plugin? | yes | yes | Invoke-Build ExampleTests: examples/data-sources/docker_plugin | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:19-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for plugins? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_plugins | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:19-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for registry_image? | yes | yes | Invoke-Build ExampleTests: examples/data-sources/docker_registry_image | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:19-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb); part removed/skipped by test: data.docker_registry_image.internal |
+| pass | Is there a data source for registry_image_manifests? | yes | yes | Invoke-Build ExampleTests: examples/data-sources/docker_registry_image_manifests | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:19-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for registry_image_tags? | yes | yes | Invoke-Build ExampleTests: examples/data-sources/docker_registry_image_tags | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:20-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for secret? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_secret | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:20-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for secrets? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_secrets | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:20-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for service? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_service | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:20-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for service_logs? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_service_logs | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:20-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for services? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_services | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:21-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for stack? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_stack | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:21-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for stacks? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_stacks | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:21-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for swarm? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_swarm | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:21-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for swarm_tokens? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_swarm_tokens | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:21-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for system_df? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_system_df | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:22-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for task? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_task | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:22-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for task_logs? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_task_logs | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:22-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for tasks? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_tasks | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:22-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for version? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_version | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:23-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for volume? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_volume | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:23-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a data source for volumes? | yes | no | Invoke-Build ExampleTests: examples/data-sources/docker_volumes | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:23-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
 
 </details>
 
 <details>
-<summary><b>types/actions</b>: 0 pass, 0 fail, 0 absent, 0 blocked, 52 unverified of 52</summary>
+<summary><b>types/actions</b>: 51 pass, 1 fail, 0 absent, 0 blocked, 0 unverified of 52</summary>
 
 | status | does it do this? | claimed | kreuzwerker | check | environment | commit | checked at | note |
 |---|---|---|---|---|---|---|---|---|
-| unverified | Is there a action for builder_prune? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for buildx_bake? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for compose_build? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for compose_commit? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for compose_cp? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for compose_exec? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for compose_export? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for compose_kill? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for compose_pause? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for compose_publish? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for compose_pull? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for compose_push? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for compose_restart? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for compose_run? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for compose_scale? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for compose_start? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for compose_stop? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for compose_unpause? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for compose_wait? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for container_cp? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for container_export? | yes | yes |   |   |   |   |   |
-| unverified | Is there a action for container_kill? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for container_pause? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for container_prune? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for container_restart? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for container_run? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for container_start? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for container_stop? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for container_unpause? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for container_wait? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for exec? | yes | yes |   |   |   |   |   |
-| unverified | Is there a action for image_commit? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for image_import? | yes | yes |   |   |   |   |   |
-| unverified | Is there a action for image_load? | yes | yes |   |   |   |   |   |
-| unverified | Is there a action for image_prune? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for image_save? | yes | yes |   |   |   |   |   |
-| unverified | Is there a action for network_prune? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for node_activate? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for node_demote? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for node_drain? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for node_promote? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for plugin_create? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for plugin_push? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for service_force_update? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for service_rollback? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for service_scale? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for swarm_rotate_ca? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for swarm_rotate_tokens? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for swarm_rotate_unlock_key? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for swarm_unlock? | yes | no |   |   |   |   |   |
-| unverified | Is there a action for system_prune? | yes | yes |   |   |   |   |   |
-| unverified | Is there a action for volume_prune? | yes | no |   |   |   |   |   |
+| pass | Is there a action for builder_prune? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_builder_prune | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:00-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for buildx_bake? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_buildx_bake | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:00-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb); part removed/skipped by test: target _common platforms linux/arm64 |
+| pass | Is there a action for compose_build? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_compose_build | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:00-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for compose_commit? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_compose_commit | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:00-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for compose_cp? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_compose_cp | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:00-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for compose_exec? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_compose_exec | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:01-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for compose_export? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_compose_export | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:01-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for compose_kill? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_compose_kill | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:01-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for compose_pause? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_compose_pause | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:01-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for compose_publish? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_compose_publish | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:01-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for compose_pull? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_compose_pull | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:01-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for compose_push? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_compose_push | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:02-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for compose_restart? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_compose_restart | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:02-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for compose_run? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_compose_run | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:02-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for compose_scale? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_compose_scale | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:02-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for compose_start? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_compose_start | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:02-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for compose_stop? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_compose_stop | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:02-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for compose_unpause? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_compose_unpause | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:03-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for compose_wait? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_compose_wait | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:03-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for container_cp? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_container_cp | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:03-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for container_export? | yes | yes | Invoke-Build ExampleTests: examples/actions/docker_container_export | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:03-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for container_kill? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_container_kill | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:03-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for container_pause? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_container_pause | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:04-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for container_prune? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_container_prune | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:04-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for container_restart? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_container_restart | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:04-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for container_run? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_container_run | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:04-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for container_start? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_container_start | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:04-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for container_stop? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_container_stop | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:04-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for container_unpause? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_container_unpause | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:05-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for container_wait? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_container_wait | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:05-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| fail | Is there a action for exec? | yes | yes | Invoke-Build ExampleTests -Filter actions/docker_exec,actions/docker_image_commit: examples/actions/docker_exec | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T17:46:28-07:00 | Failed again on re-run: apply failed, docker_exec exited 2, psql: FATAL: the database system is shutting down (postgres restart race in the example; log test/harness/.logs/examples/logs-plain-20261207-174424/actions_docker_exec.log) |
+| pass | Is there a action for image_commit? | yes | no | Invoke-Build ExampleTests -Filter actions/docker_exec,actions/docker_image_commit: examples/actions/docker_image_commit | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T17:46:29-07:00 | applied, invoked, empty re-plan, destroyed on re-run (first run failed on a plugin-cache file lock at init) |
+| pass | Is there a action for image_import? | yes | yes | Invoke-Build ExampleTests: examples/actions/docker_image_import | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:06-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for image_load? | yes | yes | Invoke-Build ExampleTests: examples/actions/docker_image_load | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:06-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for image_prune? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_image_prune | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:06-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for image_save? | yes | yes | Invoke-Build ExampleTests: examples/actions/docker_image_save | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:06-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for network_prune? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_network_prune | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:07-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for node_activate? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_node_activate | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:07-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for node_demote? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_node_demote | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:07-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for node_drain? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_node_drain | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:07-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for node_promote? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_node_promote | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:08-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for plugin_create? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_plugin_create | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:08-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for plugin_push? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_plugin_push | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:08-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for service_force_update? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_service_force_update | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:08-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for service_rollback? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_service_rollback | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:08-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for service_scale? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_service_scale | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:09-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for swarm_rotate_ca? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_swarm_rotate_ca | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:10-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for swarm_rotate_tokens? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_swarm_rotate_tokens | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:10-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for swarm_rotate_unlock_key? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_swarm_rotate_unlock_key | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:11-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for swarm_unlock? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_swarm_unlock | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:11-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for system_prune? | yes | yes | Invoke-Build ExampleTests: examples/actions/docker_system_prune | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:11-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a action for volume_prune? | yes | no | Invoke-Build ExampleTests: examples/actions/docker_volume_prune | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:11-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
 
 </details>
 
 <details>
-<summary><b>types/ephemeral-resources</b>: 0 pass, 0 fail, 0 absent, 0 blocked, 4 unverified of 4</summary>
+<summary><b>types/ephemeral-resources</b>: 4 pass, 0 fail, 0 absent, 0 blocked, 0 unverified of 4</summary>
 
 | status | does it do this? | claimed | kreuzwerker | check | environment | commit | checked at | note |
 |---|---|---|---|---|---|---|---|---|
-| unverified | Is there a ephemeral resource for exec_output? | yes | no |   |   |   |   |   |
-| unverified | Is there a ephemeral resource for registry_login? | yes | no |   |   |   |   |   |
-| unverified | Is there a ephemeral resource for registry_token? | yes | no |   |   |   |   |   |
-| unverified | Is there a ephemeral resource for swarm_tokens? | yes | no |   |   |   |   |   |
+| pass | Is there a ephemeral resource for exec_output? | yes | no | Invoke-Build ExampleTests: examples/ephemeral-resources/docker_exec_output | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:23-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a ephemeral resource for registry_login? | yes | no | Invoke-Build ExampleTests: examples/ephemeral-resources/docker_registry_login | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:23-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a ephemeral resource for registry_token? | yes | no | Invoke-Build ExampleTests: examples/ephemeral-resources/docker_registry_token | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:24-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb); part removed/skipped by test: provider "docker" registry_auth for ghcr.io |
+| pass | Is there a ephemeral resource for swarm_tokens? | yes | no | Invoke-Build ExampleTests: examples/ephemeral-resources/docker_swarm_tokens | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:24-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
 
 </details>
 
 <details>
-<summary><b>types/list-resources</b>: 0 pass, 0 fail, 0 absent, 0 blocked, 8 unverified of 8</summary>
+<summary><b>types/list-resources</b>: 8 pass, 0 fail, 0 absent, 0 blocked, 0 unverified of 8</summary>
 
 | status | does it do this? | claimed | kreuzwerker | check | environment | commit | checked at | note |
 |---|---|---|---|---|---|---|---|---|
-| unverified | Is there a list resource for config? | yes | no |   |   |   |   |   |
-| unverified | Is there a list resource for container? | yes | no |   |   |   |   |   |
-| unverified | Is there a list resource for image? | yes | no |   |   |   |   |   |
-| unverified | Is there a list resource for network? | yes | no |   |   |   |   |   |
-| unverified | Is there a list resource for secret? | yes | no |   |   |   |   |   |
-| unverified | Is there a list resource for service? | yes | no |   |   |   |   |   |
-| unverified | Is there a list resource for swarm_node? | yes | no |   |   |   |   |   |
-| unverified | Is there a list resource for volume? | yes | no |   |   |   |   |   |
+| pass | Is there a list resource for config? | yes | no | Invoke-Build ExampleTests: examples/list-resources/docker_config | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:25-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a list resource for container? | yes | no | Invoke-Build ExampleTests: examples/list-resources/docker_container | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:25-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a list resource for image? | yes | no | Invoke-Build ExampleTests: examples/list-resources/docker_image | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:25-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a list resource for network? | yes | no | Invoke-Build ExampleTests: examples/list-resources/docker_network | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:26-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a list resource for secret? | yes | no | Invoke-Build ExampleTests: examples/list-resources/docker_secret | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:26-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a list resource for service? | yes | no | Invoke-Build ExampleTests: examples/list-resources/docker_service | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:26-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a list resource for swarm_node? | yes | no | Invoke-Build ExampleTests: examples/list-resources/docker_swarm_node | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:27-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a list resource for volume? | yes | no | Invoke-Build ExampleTests: examples/list-resources/docker_volume | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:27-07:00 | applied, empty re-plan, destroyed (ran fresh this pass, ledger commit d6d7bdb) |
 
 </details>
 
 <details>
-<summary><b>types/functions</b>: 0 pass, 0 fail, 0 absent, 0 blocked, 4 unverified of 4</summary>
+<summary><b>types/functions</b>: 4 pass, 0 fail, 0 absent, 0 blocked, 0 unverified of 4</summary>
 
 | status | does it do this? | claimed | kreuzwerker | check | environment | commit | checked at | note |
 |---|---|---|---|---|---|---|---|---|
-| unverified | Is there a function for compose_env? | yes | no |   |   |   |   |   |
-| unverified | Is there a function for image_ref? | yes | no |   |   |   |   |   |
-| unverified | Is there a function for parse_image_ref? | yes | no |   |   |   |   |   |
-| unverified | Is there a function for port_spec? | yes | no |   |   |   |   |   |
+| pass | Is there a function for compose_env? | yes | no | Invoke-Build ExampleTests: examples/functions/compose_env | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:24-07:00 | function tests ran against real Terraform (fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a function for image_ref? | yes | no | Invoke-Build ExampleTests: examples/functions/image_ref | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:24-07:00 | function tests ran against real Terraform (fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a function for parse_image_ref? | yes | no | Invoke-Build ExampleTests: examples/functions/parse_image_ref | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:25-07:00 | function tests ran against real Terraform (fresh this pass, ledger commit d6d7bdb) |
+| pass | Is there a function for port_spec? | yes | no | Invoke-Build ExampleTests: examples/functions/port_spec | dind harness manager/cdnode, Engine 29.9.3 API 1.56, Windows 11 host, Terraform from harness .bin | d6d7bdb | 2026-12-07T16:45:25-07:00 | function tests ran against real Terraform (fresh this pass, ledger commit d6d7bdb) |
 
 </details>
 

@@ -1,0 +1,1124 @@
+{
+  "gate": "examples",
+  "rows": [
+    {
+      "key": "actions/docker_builder_prune",
+      "hash": "05aa9c15bca03246e0b787e37f46b7ba182cb89844180bd0abb5b30a278527db",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 5568
+    },
+    {
+      "key": "actions/docker_buildx_bake",
+      "hash": "4bff48cc63d1000be3c01b7e0bd2ec08af3b42be3bcf1b3aa3cce6f8ba5b9a6f",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 6658
+    },
+    {
+      "key": "actions/docker_compose_build",
+      "hash": "89fd25b0d5c1e1f6c47f16989c9c4ae5aabed236c76a97803a1adcdf0b098259",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 10364
+    },
+    {
+      "key": "actions/docker_compose_commit",
+      "hash": "471a2d38a45461614f06dc9b414348ad02091ba316133995cf3c311b091c018d",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 10523
+    },
+    {
+      "key": "actions/docker_compose_cp",
+      "hash": "138d61d66b0eceabeec25fad895a3bb647f6fcb23ff4700f506e0d7d995644b8",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 15938
+    },
+    {
+      "key": "actions/docker_compose_exec",
+      "hash": "6fa9dd8f86fb0f8f1942f7595ea68cc506e35df5343c6cfac4b68741f875e155",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 9868
+    },
+    {
+      "key": "actions/docker_compose_export",
+      "hash": "2d074304ebf6e3069a134bf00b230924240b25d04260d7b7012399c0d94a54da",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 11857
+    },
+    {
+      "key": "actions/docker_compose_kill",
+      "hash": "78971452c3e60603474c51f7347c08d97ec3c7432a0bc13c64ae74903787922b",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 9731
+    },
+    {
+      "key": "actions/docker_compose_pause",
+      "hash": "78ef2784f15f984425cf4ac1bd7931065d5490e7eebd3f3cd41fc459154daca2",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 10082
+    },
+    {
+      "key": "actions/docker_compose_publish",
+      "hash": "748de542577ed1d8926725c5a0195cf76c99475e7c1b5ed4417dbe89a3187d76",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 11353
+    },
+    {
+      "key": "actions/docker_compose_pull",
+      "hash": "cb29956b31b1a34b068a792440f71188dbfd88ed15b963a0a94cf2062065ac87",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 11801
+    },
+    {
+      "key": "actions/docker_compose_push",
+      "hash": "35b67ee28f9c4f4d990be09b4dc4b9b39d510dfdc10831b28dc7b7678f15b28e",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 15743
+    },
+    {
+      "key": "actions/docker_compose_restart",
+      "hash": "7ed8b78b84203df3a77f2928fdb4cf171fcfc4362fbfb1a3af2588bc302b16a1",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 14984
+    },
+    {
+      "key": "actions/docker_compose_run",
+      "hash": "3ba9b07cc0b7e7327590f0c77d3131fdc4b43ae0fd1cda36acb9e121d3d29919",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 10777
+    },
+    {
+      "key": "actions/docker_compose_scale",
+      "hash": "9b9197b519b447d6d7fb036e01c3444fda51f3d3902607bc8ffce31e284c1e60",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 11205
+    },
+    {
+      "key": "actions/docker_compose_start",
+      "hash": "2d3d96868127785e1fb9358f65db2ea8359b65682ab7cb8b6c2bae85ce05f57e",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 9621
+    },
+    {
+      "key": "actions/docker_compose_stop",
+      "hash": "6da57c227544d76a9d5ab855343290dfef649423298fb090d41c5ac527ef3e67",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 21070
+    },
+    {
+      "key": "actions/docker_compose_unpause",
+      "hash": "c5609622f2d165efc06b51044ad9310e84cca5ed3241fa4f1a091258c25445a7",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 13148
+    },
+    {
+      "key": "actions/docker_compose_wait",
+      "hash": "3848d0541742c8b424a5ae0091b1fcee6c48c34ab6fc81db25e469703e6aec1a",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 18420
+    },
+    {
+      "key": "actions/docker_container_cp",
+      "hash": "8ae10afaf6c1bfa959db64eb15818ef0f3400ee3b2ef2799aab18bf1834f3c71",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 11642
+    },
+    {
+      "key": "actions/docker_container_export",
+      "hash": "5abe3ee5671f6695a4b2cfaae821e222d446ce13b5106bf8c5d93b02c55507f6",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 6701
+    },
+    {
+      "key": "actions/docker_container_kill",
+      "hash": "48b908a4f0cf25f86de99275b5de64552722607779189a6de5d95090c220fc0e",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 14434
+    },
+    {
+      "key": "actions/docker_container_pause",
+      "hash": "900413955c0689c68b9d0442eb95efa76541256b4b435f8a5732fc7afbbf20f5",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 9789
+    },
+    {
+      "key": "actions/docker_container_prune",
+      "hash": "2057bf5ef3ee1d22d5f55537a8a1726dd0b04512a25c13379b3b6a8c3d727cfb",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 8628
+    },
+    {
+      "key": "actions/docker_container_restart",
+      "hash": "7cb4967e488cac7cdecaa4f18ff0b83166abc1411366f86248bf0de9f076f58a",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 11014
+    },
+    {
+      "key": "actions/docker_container_run",
+      "hash": "8d71728d2bac55c2e4127b80a25b274f74d64cc624dc69f3bf3e4ac308354196",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 33112
+    },
+    {
+      "key": "actions/docker_container_start",
+      "hash": "a7858b004ae5a6937a0438abf457f255c219c3d69da10fbf5257e1dd07a941bb",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 12651
+    },
+    {
+      "key": "actions/docker_container_stop",
+      "hash": "cdc941728b7a5eca4698b9b004a5b322b3d15043098173e0145b051057119e23",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 19019
+    },
+    {
+      "key": "actions/docker_container_unpause",
+      "hash": "c1a8b7edbb916925135f4f0ac41549497fdeedde26b146e7ae5021473ec48355",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 11583
+    },
+    {
+      "key": "actions/docker_container_wait",
+      "hash": "9265919c1275ee1113c202d55ebb6c636aed8b7a5cfae73f5da7ce1078c7ce32",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 7003
+    },
+    {
+      "key": "actions/docker_exec",
+      "hash": "cf5032a627f94762553c3b4591bd4b4489d9a4e7f1334c4d5e3b4d966867ab80",
+      "status": "fail",
+      "commit": "d6d7bdb+dirty",
+      "duration_ms": 19052
+    },
+    {
+      "key": "actions/docker_image_commit",
+      "hash": "03ddcfa8675242118791c17bc89dba06b216402ae1eed9eb8386b3707b916a15",
+      "status": "pass",
+      "passed_at": "2026-12-08T00:46:19Z",
+      "commit": "d6d7bdb+dirty",
+      "duration_ms": 5833
+    },
+    {
+      "key": "actions/docker_image_import",
+      "hash": "e3babb30701f6cb0cbe4ed97b3ccac9eebb20f3e8198066ca49575c91f3ae935",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 3909
+    },
+    {
+      "key": "actions/docker_image_load",
+      "hash": "66990857636f20e3637b28bce47a8627f8baf6af600e21049f36925858399f4e",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 4338
+    },
+    {
+      "key": "actions/docker_image_prune",
+      "hash": "4533e1db9f24bdcdb5c88b98b826dc0dc084344d862b731485301ce2db3a3742",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 9676
+    },
+    {
+      "key": "actions/docker_image_save",
+      "hash": "391b92bd31bfb846134f61995998a2c0f8b293e875165cdef8667f48f0420e87",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 20310
+    },
+    {
+      "key": "actions/docker_network_prune",
+      "hash": "daf3cdda78631628d9cd096a4169e8be8999936fe3c26c92bd8693323503bfd2",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 5990
+    },
+    {
+      "key": "actions/docker_node_activate",
+      "hash": "f1f29c19c8ae26b766edd29c59b3fe9a288ddb670e93dfaf3a66ec40d717a382",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 3950
+    },
+    {
+      "key": "actions/docker_node_demote",
+      "hash": "144e5c0a47ef89cf7861a0d07f37023e4a2e0a2313cc739f66376c9aae64aed5",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 7408
+    },
+    {
+      "key": "actions/docker_node_drain",
+      "hash": "2bb93a34b0a1dd03a249fc0402e492a695416eda6314fa743b9e8c8082b755d8",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 3218
+    },
+    {
+      "key": "actions/docker_node_promote",
+      "hash": "3ad4c16f3078b602c652c841ba88cb7326b14417477b978c0dc02b1f9edd4b97",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 18468
+    },
+    {
+      "key": "actions/docker_plugin_create",
+      "hash": "096913ee86eaaa067171ac93669a7667668d7362f36ab66e4080aced379f07bf",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 5486
+    },
+    {
+      "key": "actions/docker_plugin_push",
+      "hash": "273f6d12dd1f60c390d34033a2bc7ee4728bff377963c336a5c808d4eb0f3acf",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 9395
+    },
+    {
+      "key": "actions/docker_service_force_update",
+      "hash": "bbd137b1a993a467d1399ddc99adf093cbd9f1fda4a5b8b0aea9f067064bc5d9",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 74779
+    },
+    {
+      "key": "actions/docker_service_rollback",
+      "hash": "0fed0d4ac4b7e9a0a1a12d48ae493e55744b6f241f92046e252a3c0abc3fc754",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 51929
+    },
+    {
+      "key": "actions/docker_service_scale",
+      "hash": "ab84c02f5830c576b90c0071b70244e451d1ee109e298faa5ed3aa38ca5939f6",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 26427
+    },
+    {
+      "key": "actions/docker_swarm_rotate_ca",
+      "hash": "e911a3d407f25a3a92cc5d820e6c4a181b355cb55aa30d6411435f082bb54189",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 6457
+    },
+    {
+      "key": "actions/docker_swarm_rotate_tokens",
+      "hash": "e75a2883fd5a4d5461fa1f77b336882026d395df0915f0346c400496ace64bee",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 5398
+    },
+    {
+      "key": "actions/docker_swarm_rotate_unlock_key",
+      "hash": "06800aba6835c9281171d6291b17017b77f612831dca51352b7905ff85e0ec6d",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 5564
+    },
+    {
+      "key": "actions/docker_swarm_unlock",
+      "hash": "f54f520eed8c4bb51e2bcf71399f675b539e19d03067aeca7070eff3da85b164",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 3008
+    },
+    {
+      "key": "actions/docker_system_prune",
+      "hash": "c93a92575efa0dc149bf5fef99269d1d8285c4fcda46b8dd424eb42f0cb2af52",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 9432
+    },
+    {
+      "key": "actions/docker_volume_prune",
+      "hash": "5ec82bdd8b511f6ca5e851d924b358a01653a425799bdfd44228ed30d123c1c5",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 3861
+    },
+    {
+      "key": "data-sources/docker_buildx_builder",
+      "hash": "1303b6724c5f584e4157e2c1c74cb30e4877462e7a49e1311707b2e93e39d2bc",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 10558
+    },
+    {
+      "key": "data-sources/docker_buildx_builders",
+      "hash": "d3b4b23455b2f31e6ecd58fdac9f70c22a9e94bcc2cb43f7544645b7424ddd21",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 2971
+    },
+    {
+      "key": "data-sources/docker_buildx_disk_usage",
+      "hash": "3724a79b4b5f6ff85ae31b1b898c7a6221fbda55c911f7f21d5e2f0501263da7",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 3025
+    },
+    {
+      "key": "data-sources/docker_buildx_history",
+      "hash": "967e3a20501e8e7cd976114161803ee353e29f7b784f6791f520e8996e4be7e4",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 5769
+    },
+    {
+      "key": "data-sources/docker_buildx_history_records",
+      "hash": "8e90596c02364cde6b40a56d139840dae93fa2b44bed629cb409361108162f36",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 2950
+    },
+    {
+      "key": "data-sources/docker_compose_config",
+      "hash": "c6a21153b5fcbcb81668c0dc2c55a637ff2781e57ba4f8569713f43d2bc3942a",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 2964
+    },
+    {
+      "key": "data-sources/docker_compose_containers",
+      "hash": "caea8587d796df34c1e19623fdb35d888faa4bb205466051b934d90b65bdc796",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 11543
+    },
+    {
+      "key": "data-sources/docker_compose_images",
+      "hash": "572e60a607f248957e8b044df8f70bb0e3310645aa0c4869769bc998d5b9f99c",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 10523
+    },
+    {
+      "key": "data-sources/docker_compose_logs",
+      "hash": "865644b015986ca3e156f764e5ee3040937ee1ed0505b3dc59fee953715ec398",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 10992
+    },
+    {
+      "key": "data-sources/docker_compose_port",
+      "hash": "cbd45d1c15957aef119ad4c931c89fc42c70a787d07c1b6c6e13728caf23bbb1",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 13358
+    },
+    {
+      "key": "data-sources/docker_compose_projects",
+      "hash": "99f5304c1bc69726c42ab14c9c5e0212f2e270843739c116a81264c8e7442ca3",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 10526
+    },
+    {
+      "key": "data-sources/docker_compose_top",
+      "hash": "7be8e5180b28028d65f882400b24d1d0505b5fab1d7e495dcf807a92531d5587",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 10359
+    },
+    {
+      "key": "data-sources/docker_compose_volumes",
+      "hash": "6809bd1d89428b3e95691d139a458b7d0d29f8a73fd22bbb14c8a4aa6bf7d353",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 10429
+    },
+    {
+      "key": "data-sources/docker_config",
+      "hash": "82cff20560408b6d8d2a205fa4932f8b624f4c445f0d840b97234ac867105337",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 4324
+    },
+    {
+      "key": "data-sources/docker_configs",
+      "hash": "1daef1382dfaaca170d6603c0808d58244c2e5f7182bdcdb89339ea9e9be7004",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 4639
+    },
+    {
+      "key": "data-sources/docker_container",
+      "hash": "f5bbfa3598bc3886e455bc44f945ed0ac0f21c3fedfa14904c82bd1890320bc2",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 8960
+    },
+    {
+      "key": "data-sources/docker_container_changes",
+      "hash": "b9821e26aea4415bada70f631d9a455d9be454694d70cc1fa9299278bf277e99",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 8926
+    },
+    {
+      "key": "data-sources/docker_container_file",
+      "hash": "a81a4ec5a684ecbe45c81e834614aaa7d00eb1158434f6d411eaa50a6b1f4d7d",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 6372
+    },
+    {
+      "key": "data-sources/docker_container_logs",
+      "hash": "9f7ea559f6edf37febd03bee79e9ce8c5f56aabaa07367384c783d4164ee42bc",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 7803
+    },
+    {
+      "key": "data-sources/docker_container_stats",
+      "hash": "eab5a277573a1124916c289289f9b67e3ab16c88383b2d31724f4458af091656",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 6171
+    },
+    {
+      "key": "data-sources/docker_container_top",
+      "hash": "3726230dcef43528cb1a31a4a37483ec3b3e1e5485dc048b33e7797c2447c41b",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 10653
+    },
+    {
+      "key": "data-sources/docker_containers",
+      "hash": "26ab5666be7932c7cbcbbdf699e2b477932da06bd128eb998fe434a424b413c2",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 6395
+    },
+    {
+      "key": "data-sources/docker_dockerfile",
+      "hash": "74f4bc80e4d3443770f4b30400b8aaf45098d9b08d82782de66d8cc204a63b46",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 7641
+    },
+    {
+      "key": "data-sources/docker_image",
+      "hash": "747910b199453da8058cacead8c31c04abd60cdfad886437b89ee16f9c2868ba",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 9950
+    },
+    {
+      "key": "data-sources/docker_image_attestations",
+      "hash": "30393bc979ff6126b0efedd2d80f41b884d6f29b0c600c30c0efbfdc68122489",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 10290
+    },
+    {
+      "key": "data-sources/docker_image_history",
+      "hash": "0a0bc61b773bbe69df6e821fa3e1c8601151311a76f85cf9820f0135190a49c4",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 10386
+    },
+    {
+      "key": "data-sources/docker_image_search",
+      "hash": "6bd8f1bc2106cdbcb5dd8428b5738eab039ddfb34ca5b054919d04ff46a242f6",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 3946
+    },
+    {
+      "key": "data-sources/docker_images",
+      "hash": "d6ee10c583bfd1256bcd284c71e8caa13188793881392f6d8d05d34a8516d6ae",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 7080
+    },
+    {
+      "key": "data-sources/docker_info",
+      "hash": "36bd823a85d81341ce6f7b60f63bc657490324a2120ddec21ccc7120859f328f",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 3242
+    },
+    {
+      "key": "data-sources/docker_network",
+      "hash": "87acb9532d126bd670ccf010522a73ea4fd26986cd96b009c01838757454d754",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 3010
+    },
+    {
+      "key": "data-sources/docker_networks",
+      "hash": "00188b3c6dacd82ba1bde3bc31c6047517903f11a9ac522b5b8ae26ac6f9355f",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 5314
+    },
+    {
+      "key": "data-sources/docker_node",
+      "hash": "7d483c18b39263486ec4480c13ba50aeddb28263a22c8976c3ec67b3f5fd0507",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 2628
+    },
+    {
+      "key": "data-sources/docker_nodes",
+      "hash": "8444558441f7d0b812d488ad489d3c81446806da91347079039f4337625fd0e2",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 2583
+    },
+    {
+      "key": "data-sources/docker_plugin",
+      "hash": "fa00ee61b3f5b9a26737b22cb5c32b9d679c489ce9d5560c5badb8ed3c9240de",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 6528
+    },
+    {
+      "key": "data-sources/docker_plugins",
+      "hash": "4c77adde236b63eb30885ddaf6aa6ea372442e58b7b33eccc0180aa14a613904",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 2956
+    },
+    {
+      "key": "data-sources/docker_registry_image",
+      "hash": "f37926b4f47722eefa174bce7655e21ddd569304f650683927099fef26faf0b1",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 6162
+    },
+    {
+      "key": "data-sources/docker_registry_image_manifests",
+      "hash": "c45d70a054d96ce8d3d4563285a727090253dc4cc6454aded25305e4b4fe0e2e",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 34345
+    },
+    {
+      "key": "data-sources/docker_registry_image_tags",
+      "hash": "2d09253138c5b588c9c65e56ea23dcfd6d6049aeeec944b1bffc85bdaaf011a8",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 4299
+    },
+    {
+      "key": "data-sources/docker_secret",
+      "hash": "89b6d69ea1aef37aed78e351495828d8fda580ca7ffd86c45720e854dccc0d95",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 4552
+    },
+    {
+      "key": "data-sources/docker_secrets",
+      "hash": "09f8004cfc3a7d0cc2df74b442c5f574979ce67d55188f67b806e9ac6e3accf8",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 4484
+    },
+    {
+      "key": "data-sources/docker_service",
+      "hash": "f47cbee69e0eca55851369e3e9421ab0ae4e4162de657cfaa89fef80337a31c2",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 12935
+    },
+    {
+      "key": "data-sources/docker_service_logs",
+      "hash": "f537e03935031914b6f6a832a63d193092428e1f45fe6bce4a034b3a85af30fd",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 25568
+    },
+    {
+      "key": "data-sources/docker_services",
+      "hash": "a2005587772d23ee7d53a8ec3b4a9ef8e1d7d2b086a8efe3ef70d614e48c6e0b",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 17462
+    },
+    {
+      "key": "data-sources/docker_stack",
+      "hash": "1fbeec471d9e7339073e2148a4c00bececc2568cd11e2bdb574b9fcc4dd30560",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 22722
+    },
+    {
+      "key": "data-sources/docker_stacks",
+      "hash": "18febc696330d16881c658ddaf380e93eadbf0ccc50f6cfde78375bd514d4bcd",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 23591
+    },
+    {
+      "key": "data-sources/docker_swarm",
+      "hash": "da9554f09cba3c1d9436f1c6363a5bf5957fb0956d01f526dd5b6f79f67939e2",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 3274
+    },
+    {
+      "key": "data-sources/docker_swarm_tokens",
+      "hash": "96978d5b3b17f8fd617936bfca51a7340644ec12ec7276b557a81011d7825bb3",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 18108
+    },
+    {
+      "key": "data-sources/docker_system_df",
+      "hash": "11091fd2561d4d5fc5072e2c47cbb43ded8e29c86b42a075054483a86f1ff9a8",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 2474
+    },
+    {
+      "key": "data-sources/docker_task",
+      "hash": "fb8770d1a3e399580564bd7926af025283a7bfa8c29e364eab01946d8f97419a",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 23025
+    },
+    {
+      "key": "data-sources/docker_task_logs",
+      "hash": "67a98f66deb1824251bfa39e593dcf9e08fdbdcbbb2c3c3a77a5304eea6fd7ca",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 23387
+    },
+    {
+      "key": "data-sources/docker_tasks",
+      "hash": "4e4d00afb8c3b1c7ed6209151fe48550f9c0cac33ff754133f634ab24f5a5a44",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 23220
+    },
+    {
+      "key": "data-sources/docker_version",
+      "hash": "861cce4ac700a60d2d5019b85b8aa8962d09b608de580644ce669802e516bab0",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 2450
+    },
+    {
+      "key": "data-sources/docker_volume",
+      "hash": "da37df195894a24e88cdf7ee5c75e7369e3be5d67e1ba4651e84609a9b71cc47",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 3844
+    },
+    {
+      "key": "data-sources/docker_volumes",
+      "hash": "a60a77aa8699ba073c8b6124bf977cc022479bb084d436050669f7b9dec532b0",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 4360
+    },
+    {
+      "key": "ephemeral-resources/docker_exec_output",
+      "hash": "6d1c1721705abf3ec8b7726ba756fe2c1ebb0fb9131c9769c278691361d0a5e6",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 5149
+    },
+    {
+      "key": "ephemeral-resources/docker_registry_login",
+      "hash": "9cfcf9b7e9c3f0a90384e81e010963664e604869ae12e34c064ad200c09d0cf5",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 2382
+    },
+    {
+      "key": "ephemeral-resources/docker_registry_token",
+      "hash": "9d3135b76456f5996ded787d71dce52fa8e759a0ad6b941deea34ade682d5f50",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 4621
+    },
+    {
+      "key": "ephemeral-resources/docker_swarm_tokens",
+      "hash": "04dc93b938f27db3698e8f06743b4bed61f3037afb6316ea9bfbc2d1c5502e2a",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 2913
+    },
+    {
+      "key": "functions/compose_env",
+      "hash": "0c176294fd036e9ea974874e30e7590f4c3e44f722ce0b6fc0784879f27b64d2",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 3117
+    },
+    {
+      "key": "functions/image_ref",
+      "hash": "dd2587a0659e7b056cefe7e80a6014958e70a391bd0bcb8a79c637a030e64ec3",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 2362
+    },
+    {
+      "key": "functions/parse_image_ref",
+      "hash": "43ffa30f808ed26251faec2e28e48b1587cf9e8b310416b8d0461abbc9c55a94",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 2594
+    },
+    {
+      "key": "functions/port_spec",
+      "hash": "a0408ed454eca4f5ae2f89d844f4bb301236f0b4831265670c9f1039132bc38f",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 2314
+    },
+    {
+      "key": "list-resources/docker_config",
+      "hash": "62a1fdc0c1ee0a77d7379e4ecea17f67a0cdbbb44a9dc6bf4b80fca7ae94d9f0",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 3264
+    },
+    {
+      "key": "list-resources/docker_container",
+      "hash": "e1faae6693596ae910d1b4645af19e849e4772ac5e0953c61b4a7784e901ecd3",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 4004
+    },
+    {
+      "key": "list-resources/docker_image",
+      "hash": "a5bc6cae69d5bdcc9e4479eff89c7a1ba819c948014c901d1b8dda2330b19054",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 4525
+    },
+    {
+      "key": "list-resources/docker_network",
+      "hash": "f45fec00ff56fcb0d0cb0077d86fe3fe4c85f30cb8a9209b5a3943cc0e336ec7",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 3244
+    },
+    {
+      "key": "list-resources/docker_secret",
+      "hash": "38ca4221868372c5ac39ff2cc1e236b467a22f8797465204570e53d26e722f2f",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 3043
+    },
+    {
+      "key": "list-resources/docker_service",
+      "hash": "7578eb5e1c8399e234771b60a348cc3704630aa0ba18c22532a82abbd36ae952",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 17951
+    },
+    {
+      "key": "list-resources/docker_swarm_node",
+      "hash": "75c77f0b37fb53602857ad868001bf34969b59ef004e8ea48a22c2d0b1fb79a4",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 1302
+    },
+    {
+      "key": "list-resources/docker_volume",
+      "hash": "5c3fa7715c63575ffe7620a6bcb8b6ca7ed52a74b8b2c680c0fef8eec33a700c",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 3165
+    },
+    {
+      "key": "provider",
+      "hash": "e005aace8a4d039447f8250bbda08b8a7802f43a26fe24fb147be875ccceff44",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 1896
+    },
+    {
+      "key": "resources/docker_buildx_builder",
+      "hash": "9969d9767f57077aa20973284b8ef4cf23f2946f859c2e74adb9e3a3db4a9355",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 7360
+    },
+    {
+      "key": "resources/docker_compose",
+      "hash": "62dda814fd7edf0b9d9bee05345a3d45b4337df9ca9ce397f237c4663d887028",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 30686
+    },
+    {
+      "key": "resources/docker_config",
+      "hash": "8aa4b6f285e65adfef4fc5fece1dda42f16c7537f1f13383e488dcc209b52209",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 2933
+    },
+    {
+      "key": "resources/docker_container",
+      "hash": "c470ad0e8ffc8aa27ab7899f1f09e9a12c9e3faa95019c2e103f6d67dbb3e275",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 10993
+    },
+    {
+      "key": "resources/docker_image",
+      "hash": "764961d1ef145925cabad3db6c1c7a340dc4d02b3d21583bb885831bc6d03554",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 24739
+    },
+    {
+      "key": "resources/docker_network",
+      "hash": "9b6d0228054d3a1eafd5b4d01dcea39d8d0dd78c6f33ee3c0da241642d8f17fc",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 3193
+    },
+    {
+      "key": "resources/docker_node",
+      "hash": "e3677ee1e7308c3e40e61dee22133682e15d636fe3df47c550c56f233bfa98a2",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 3156
+    },
+    {
+      "key": "resources/docker_plugin",
+      "hash": "b51ea507d316646b6d50ee166bb68c086261566efb92e1c6b81a28378e7207ff",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 3800
+    },
+    {
+      "key": "resources/docker_registry_image",
+      "hash": "840108870fe63a75017cdc06c468cb0a3492d3662367c522bc0b4d9228d4770f",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 3684
+    },
+    {
+      "key": "resources/docker_registry_manifest_list",
+      "hash": "376d7c0e58f70f003193e35171428bb537e44878a492a4cf6cfb20dbd8b01bc0",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 5316
+    },
+    {
+      "key": "resources/docker_secret",
+      "hash": "463e84c8d62e340eba361a48d043c1622db8c81670ce0b2d7de62980861e7740",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 3857
+    },
+    {
+      "key": "resources/docker_service",
+      "hash": "f99f42f870509d768f0f95cea39a9b32a4e27b850d19826ccd711b24fea11800",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 34374
+    },
+    {
+      "key": "resources/docker_stack",
+      "hash": "1beb1d55d2d0b1850a87d28f5d5877716fe2434704c1382a1189611ad7963584",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 18680
+    },
+    {
+      "key": "resources/docker_swarm_init",
+      "hash": "0c5090268ab20d013cc0db6e1b1ab7d3df4d666bac76d2ac4ea6d7c3e6a6ee60",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 4438
+    },
+    {
+      "key": "resources/docker_swarm_node",
+      "hash": "57583bcdfc4b9d0795817926ff7b3e4fb2404c17b7b2c5c7a990a246cb3c26b0",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 18934
+    },
+    {
+      "key": "resources/docker_tag",
+      "hash": "be65759f107b255038c093cfc314c661ce7052bea2884f62e0072bc97df7a5a2",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 6506
+    },
+    {
+      "key": "resources/docker_volume",
+      "hash": "85afe51e68e482ea80c396d226126fe4ddc05f7e6ca694131e374d236af25b13",
+      "status": "pass",
+      "passed_at": "2026-12-07T23:44:34Z",
+      "commit": "d6d7bdb",
+      "duration_ms": 3533
+    }
+  ]
+}
