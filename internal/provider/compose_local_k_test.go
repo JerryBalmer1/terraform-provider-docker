@@ -59,7 +59,6 @@ services:
       - command: ["init"]
       - image: alpine:3.20
         command: ["chown"]
-        per_replica: true
     post_start:
       - command: ["echo", "up"]
         user: root
@@ -74,7 +73,7 @@ services:
 func composeFieldsPlanK(t *testing.T) *composeLocalPlan {
 	t.Helper()
 	d := composeMustLoad(t, composeInputs{Content: composeFieldsYAMLK})
-	plan, err := composeLocalExpand(d.Project)
+	plan, err := composeLocalExpand(d.Project, composeWithCredentials(func() bool { return true })) // the host has registry credentials
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -121,19 +120,19 @@ func TestComposeLocalFieldsK(t *testing.T) {
 	if len(web.Networks) == 0 || web.Networks[0].MacAddress != "02:42:ac:11:00:02" {
 		t.Errorf("mac %+v", web.Networks)
 	}
-	// use_api_socket: socket bind, DOCKER_CONFIG, config.json copy.
+	// use_api_socket (the host has credentials): socket bind, DOCKER_CONFIG, config.json copy (root only).
 	if !slices.Contains(h.Binds, composeAPISocketPath+":"+composeAPISocketPath) {
 		t.Errorf("binds %v", h.Binds)
 	}
 	if !slices.Contains(web.Config.Env, "DOCKER_CONFIG="+composeAPISocketDir) {
 		t.Errorf("env %v", web.Config.Env)
 	}
-	if len(web.Copies) != 1 || !web.Copies[0].APIAuth || web.Copies[0].Path != composeAPISocketConfig {
+	if len(web.Copies) != 1 || !web.Copies[0].APIAuth || web.Copies[0].Path != composeAPISocketConfig || web.Copies[0].Mode != 0o600 {
 		t.Errorf("copies %+v", web.Copies)
 	}
 	// The config-hash is compose's: ServiceHash of the transformed service.
 	d := composeMustLoad(t, composeInputs{Content: composeFieldsYAMLK})
-	want, err := composeServiceConfigHash(composeWithAPISocket(d.Project.Services["web"]))
+	want, err := composeServiceConfigHash(composeWithAPISocket(d.Project.Services["web"], func() bool { return true }))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -164,7 +163,7 @@ func TestComposeLocalFieldsK(t *testing.T) {
 		t.Errorf("refresh 3d: %v %v", r.PullRefresh, r.PullEvery)
 	}
 	// Hooks.
-	if len(web.PreStart) != 2 || web.PreStart[0].PerReplica || !web.PreStart[1].PerReplica {
+	if len(web.PreStart) != 2 {
 		t.Fatalf("pre_start %+v", web.PreStart)
 	}
 	s0, s1 := web.PreStart[0].Container, web.PreStart[1].Container
@@ -491,11 +490,97 @@ func TestComposeFakeHookFailuresK(t *testing.T) {
 				if a := f.byName("hf-a-1"); a == nil || a.Started != 0 {
 					t.Error("the service container must not start")
 				}
-				if f.byName("hf-a-pre_start-1") != nil {
-					t.Error("the step container must be removed")
+				// compose keeps a failed step container for inspection; destroy removes it.
+				if f.byName("hf-a-pre_start-1") == nil {
+					t.Error("the failed step container must be kept")
+				}
+				if err := composeLocalDestroy(ctx, &providerData{Client: c}, "hf", false, plan); err != nil {
+					t.Fatal(err)
+				}
+				if f.byName("hf-a-pre_start-1") != nil || f.byName("hf-a-1") != nil {
+					t.Error("destroy must remove the kept step container and the service container")
 				}
 			}
 		})
+	}
+}
+
+// TestComposeAPISocketCredentialsK: like compose v5.7.1 (apiSocket.go:45-132) use_api_socket always
+// mounts the socket, and adds DOCKER_CONFIG and the config.json (mode 0600) only when the host has
+// registry credentials and the service does not set DOCKER_CONFIG; the credential check is not even
+// made for a service that sets it.
+func TestComposeAPISocketCredentialsK(t *testing.T) {
+	const yamlNoEnv = `name: sock
+services:
+  a:
+    image: busybox:1.36
+    use_api_socket: true
+`
+	const yamlEnv = yamlNoEnv + `    environment: {DOCKER_CONFIG: /cfg}
+`
+	for name, tc := range map[string]struct {
+		yaml       string
+		creds      bool
+		wantConfig bool
+		wantAsked  bool
+	}{
+		"credentials":            {yamlNoEnv, true, true, true},
+		"no credentials":         {yamlNoEnv, false, false, true},
+		"DOCKER_CONFIG set":      {yamlEnv, true, false, false},
+		"DOCKER_CONFIG, no cred": {yamlEnv, false, false, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			d := composeMustLoad(t, composeInputs{Content: tc.yaml})
+			asked := false
+			plan, err := composeLocalExpand(d.Project, composeWithCredentials(func() bool { asked = true; return tc.creds }))
+			if err != nil {
+				t.Fatal(err)
+			}
+			a := composeFindK(t, plan, "sock-a-1")
+			if !slices.Contains(a.Host.Binds, composeAPISocketPath+":"+composeAPISocketPath) {
+				t.Errorf("binds %v", a.Host.Binds)
+			}
+			hasEnv := slices.Contains(a.Config.Env, "DOCKER_CONFIG="+composeAPISocketDir)
+			if hasEnv != tc.wantConfig || (len(a.Copies) == 1) != tc.wantConfig {
+				t.Errorf("DOCKER_CONFIG added %v, copies %+v, want config %v", hasEnv, a.Copies, tc.wantConfig)
+			}
+			if tc.wantConfig && a.Copies[0].Mode != 0o600 {
+				t.Errorf("config.json mode %o, want 600", a.Copies[0].Mode)
+			}
+			if asked != tc.wantAsked {
+				t.Errorf("credentials asked %v, want %v", asked, tc.wantAsked)
+			}
+			want, err := composeServiceConfigHash(composeWithAPISocket(d.Project.Services["a"], func() bool { return tc.creds }))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if a.Config.Labels[composeLabelConfigHash] != want {
+				t.Errorf("config-hash %s, want %s", a.Config.Labels[composeLabelConfigHash], want)
+			}
+		})
+	}
+	// With no credentials the transformation is only the socket mount: the hash differs from the
+	// credentials case (the CLI's would too).
+	d := composeMustLoad(t, composeInputs{Content: yamlNoEnv})
+	with, _ := composeServiceConfigHash(composeWithAPISocket(d.Project.Services["a"], func() bool { return true }))
+	without, _ := composeServiceConfigHash(composeWithAPISocket(d.Project.Services["a"], func() bool { return false }))
+	if with == without {
+		t.Error("config-hash must depend on the credentials")
+	}
+}
+
+// TestComposePreStartPerReplicaRejectedK: compose v5.7.1 rejects per_replica: true.
+func TestComposePreStartPerReplicaRejectedK(t *testing.T) {
+	const head = "name: pr\nservices:\n  a:\n    image: busybox:1.36\n    pre_start:\n"
+	d := composeMustLoad(t, composeInputs{Content: head + "      - command: [\"true\"]\n      - command: [\"true\"]\n        per_replica: true\n"})
+	_, err := composeLocalExpand(d.Project)
+	want := `service a: pre_start[1]: per_replica is not yet supported; remove per_replica or set it to false`
+	if err == nil || !strings.Contains(err.Error(), want) {
+		t.Fatalf("got %v, want %q", err, want)
+	}
+	d = composeMustLoad(t, composeInputs{Content: head + "      - command: [\"true\"]\n        per_replica: false\n"})
+	if _, err := composeLocalExpand(d.Project); err != nil {
+		t.Fatalf("per_replica: false: %v", err)
 	}
 }
 

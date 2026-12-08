@@ -30,8 +30,11 @@ import (
 // composeLocalExisting is what the daemon holds for a project.
 type composeLocalExisting struct {
 	containers map[string]container.Summary // by name (no leading /)
-	networks   map[string]network.Summary   // by name
-	volumes    map[string]*volume.Volume    // by name
+	// oneoff holds one-off containers (kept pre_start step containers, `docker compose run`):
+	// not part of the model, removed by destroy like `docker compose down` does.
+	oneoff   []container.Summary
+	networks map[string]network.Summary // by name
+	volumes  map[string]*volume.Volume  // by name
 }
 
 func composeLocalList(ctx context.Context, pd *providerData, project string) (composeLocalExisting, error) {
@@ -45,7 +48,8 @@ func composeLocalList(ctx context.Context, pd *providerData, project string) (co
 	cs := csRes.Items
 	for _, s := range cs {
 		if strings.EqualFold(s.Labels[composeLabelOneoff], "true") {
-			continue // `docker compose run` containers are not part of the model
+			ex.oneoff = append(ex.oneoff, s) // `docker compose run` containers are not part of the model
+			continue
 		}
 		name := s.ID
 		if len(s.Names) > 0 {
@@ -795,6 +799,11 @@ func composeLocalDestroy(ctx context.Context, pd *providerData, project string, 
 		s := ex.containers[name]
 		if err := composeRunPreStop(ctx, pd, s, hooks[s.Labels[composeLabelService]]); err != nil {
 			errs = append(errs, err)
+		}
+	}
+	for _, s := range ex.oneoff {
+		if _, err := c.ContainerRemove(ctx, s.ID, client.ContainerRemoveOptions{Force: true, RemoveVolumes: true}); err != nil && !isNotFound(err) {
+			errs = append(errs, fmt.Errorf("removing one-off container %s: %w", s.ID, err))
 		}
 	}
 	for _, name := range composeSortedKeys(ex.containers) {

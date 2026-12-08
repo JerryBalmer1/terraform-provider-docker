@@ -8,12 +8,15 @@ package provider
 // Run: pwsh -NoProfile -File test/harness/Invoke-E2E.ps1 -Run 'TestAccComposeVerify' -Timeout 30m
 
 import (
+	"archive/tar"
 	"context"
+	"encoding/base64"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -308,9 +311,8 @@ action "docker_compose_publish" "v" {
 	})
 }
 
-// Row compose.build-ssh-entry-with-a-path. Pins known issue compose-build-ssh-project-dropped: a build.ssh entry with
-// a path makes the structured `project` output fall back to {"name": ...}, so it has no services. Compose keeps them.
-// When the issue is fixed this fails: remove the known issue, then assert compose's behaviour.
+// Row compose.build-ssh-entry-with-a-path. A build.ssh entry with a path keeps the structured `project` output, like
+// compose (docker compose config renders the service): the services are there and the entry is a list item "id=path".
 func TestAccComposeVerifyBuildSSHPath(t *testing.T) {
 	testAccPreCheck(t)
 	hAccTest(t, resource.TestCase{
@@ -329,21 +331,17 @@ data "docker_compose_config" "v" {
   EOT
 }
 `,
-			Check: func(s *terraform.State) error {
-				for k := range s.RootModule().Resources["data.docker_compose_config.v"].Primary.Attributes {
-					if strings.HasPrefix(k, "project.services") {
-						return fmt.Errorf("known issue compose-build-ssh-project-dropped no longer reproduces; remove its row, docs paragraph and changelog bullet, then assert compose's behaviour here")
-					}
-				}
-				return nil
-			},
+			Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckResourceAttr("data.docker_compose_config.v", "project.name", "tfacc-vssh"),
+				resource.TestCheckResourceAttr("data.docker_compose_config.v", "project.services.web.build.ssh.#", "1"),
+				resource.TestCheckResourceAttr("data.docker_compose_config.v", "project.services.web.build.ssh.0", "default=/home/me/.ssh/id_ed25519"),
+			),
 		}},
 	})
 }
 
-// Row compose.pre-start-with-per-replica. Pins known issue compose-pre-start-per-replica: compose rejects pre_start with
-// per_replica: true at up, docker_compose applies it and runs the step per replica. When the provider starts rejecting
-// it this fails: remove the known issue, then assert compose's behaviour (an error).
+// Row compose.pre-start-with-per-replica. compose rejects pre_start with per_replica: true at up ("per_replica is not yet
+// supported; remove per_replica or set it to false"); docker_compose rejects it with the same message and creates nothing.
 func TestAccComposeVerifyPreStartPerReplica(t *testing.T) {
 	testAccPreCheck(t)
 	content := hAccConfig(`services:
@@ -366,69 +364,97 @@ func TestAccComposeVerifyPreStartPerReplica(t *testing.T) {
 	hAccTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		Steps: []resource.TestStep{{
-			Config: fmt.Sprintf("resource \"docker_compose\" \"v\" {\n  name    = \"tfacc-vpsr\"\n  content = <<-EOT\n%sEOT\n}\n", content),
+			Config:      fmt.Sprintf("resource \"docker_compose\" \"v\" {\n  name    = \"tfacc-vpsr\"\n  content = <<-EOT\n%sEOT\n}\n", content),
+			ExpectError: regexp.MustCompile(`(?s)pre_start\[0\]: per_replica\s+is\s+not\s+yet\s+supported;\s+remove\s+per_replica\s+or\s+set\s+it\s+to\s+false`),
 		}},
-		ErrorCheck: func(err error) error {
-			if err == nil {
-				return nil
+		CheckDestroy: func(*terraform.State) error {
+			ids, err := composeVerifyProjectContainers(context.Background(), testAccDockerClient(t), "tfacc-vpsr")
+			if err != nil {
+				return err
 			}
-			return fmt.Errorf("known issue compose-pre-start-per-replica no longer reproduces; remove its row, docs paragraph and changelog bullet, then assert compose's behaviour here: %w", err)
+			if len(ids) != 0 {
+				return fmt.Errorf("containers left by the rejected project: %v", ids)
+			}
+			return nil
 		},
 	})
 }
 
-// Row compose.use-api-socket. Pins known issue compose-use-api-socket-config-hash: with no registry credentials on the
-// host compose adds no DOCKER_CONFIG and no config file, docker_compose always adds DOCKER_CONFIG, so the environment
-// and the com.docker.compose.config-hash label differ. When they match this fails: remove the known issue, then assert
-// compose's behaviour (equal).
+// Row compose.use-api-socket. use_api_socket always mounts the Engine socket; DOCKER_CONFIG and the config file are added
+// only when the host has registry credentials and the service does not set DOCKER_CONFIG. The environment, the config
+// file mode and com.docker.compose.config-hash of docker_compose must equal the compose CLI's in each case (DOCKER_CONFIG
+// points at a temporary directory so the host's own credentials do not matter).
 func TestAccComposeVerifyUseAPISocket(t *testing.T) {
 	testAccPreCheck(t)
 	ctx := context.Background()
-	content := hAccConfig(`services:
-  web:
-    image: busybox:1.36
-    command: ["sleep", "3600"]
-    use_api_socket: true
-`)
-	run := composeVerifyCLI(t, "tfacc-vsock", content)
-	t.Cleanup(func() { composeVerifyRemoveProject(t, "tfacc-vsock") })
-	c := testAccDockerClient(t)
-	inspect := func() (hash string, env []string) {
-		ids, err := composeVerifyProjectContainers(ctx, c, "tfacc-vsock")
-		if err != nil || len(ids) != 1 {
-			t.Fatalf("containers %v %v", ids, err)
-		}
-		insp, err := c.ContainerInspect(ctx, ids[0], client.ContainerInspectOptions{})
-		if err != nil {
-			t.Fatal(err)
-		}
-		return insp.Container.Config.Labels["com.docker.compose.config-hash"], insp.Container.Config.Env
-	}
-	if out, err := run("up", "--detach", "--quiet-pull"); err != nil {
-		_, _ = run("down", "--volumes", "--remove-orphans")
-		t.Skipf("compose up failed, no reference: %v\n%s", err, out)
-	}
-	cliHash, cliEnv := inspect()
-	_, _ = run("down", "--volumes", "--remove-orphans")
-	hAccTest(t, resource.TestCase{
-		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
-		Steps: []resource.TestStep{{
-			Config: fmt.Sprintf("resource \"docker_compose\" \"v\" {\n  name    = \"tfacc-vsock\"\n  content = <<-EOT\n%sEOT\n}\n", content),
-			Check: func(*terraform.State) error {
-				h, env := inspect()
-				has := func(e []string) bool {
-					for _, x := range e {
-						if strings.HasPrefix(x, "DOCKER_CONFIG=") {
-							return true
-						}
+	auths := `{"auths":{"registry.example.test":{"auth":"` + base64.StdEncoding.EncodeToString([]byte("u:p")) + `"}}}`
+	const setEnv = "    environment: {DOCKER_CONFIG: /cfg}\n"
+	for name, tc := range map[string]struct {
+		config, env string
+		wantConfig  bool
+	}{
+		"no credentials":      {`{}`, "", false},
+		"credentials":         {auths, "", true},
+		"DOCKER_CONFIG set":   {auths, setEnv, false},
+		"set, no credentials": {`{}`, setEnv, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			dir := t.TempDir()
+			if err := os.WriteFile(filepath.Join(dir, "config.json"), []byte(tc.config), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			t.Setenv("DOCKER_CONFIG", dir)
+			const project = "tfacc-vsock"
+			content := hAccConfig("services:\n  web:\n    image: busybox:1.36\n    command: [\"sleep\", \"3600\"]\n    use_api_socket: true\n" + tc.env)
+			run := composeVerifyCLI(t, project, content)
+			t.Cleanup(func() { composeVerifyRemoveProject(t, project) })
+			c := testAccDockerClient(t)
+			inspect := func() (hash string, env []string, mode int64) {
+				ids, err := composeVerifyProjectContainers(ctx, c, project)
+				if err != nil || len(ids) != 1 {
+					t.Fatalf("containers %v %v", ids, err)
+				}
+				insp, err := c.ContainerInspect(ctx, ids[0], client.ContainerInspectOptions{})
+				if err != nil {
+					t.Fatal(err)
+				}
+				mode = -1
+				if rc, err := c.CopyFromContainer(ctx, ids[0], client.CopyFromContainerOptions{SourcePath: composeAPISocketConfig}); err == nil {
+					hdr, _ := tar.NewReader(rc.Content).Next()
+					_ = rc.Content.Close()
+					if hdr != nil {
+						mode = hdr.Mode & 0o777
 					}
-					return false
 				}
-				if !has(env) || has(cliEnv) || h == cliHash {
-					return fmt.Errorf("known issue compose-use-api-socket-config-hash no longer reproduces; remove its row, docs paragraph and changelog bullet, then assert compose's behaviour here (DOCKER_CONFIG provider %v, CLI %v; config-hash equal %v)", has(env), has(cliEnv), h == cliHash)
-				}
-				return nil
-			},
-		}},
-	})
+				return insp.Container.Config.Labels["com.docker.compose.config-hash"], insp.Container.Config.Env, mode
+			}
+			if out, err := run("up", "--detach", "--quiet-pull"); err != nil {
+				_, _ = run("down", "--volumes", "--remove-orphans")
+				t.Skipf("compose up failed, no reference: %v\n%s", err, out)
+			}
+			cliHash, cliEnv, cliMode := inspect()
+			_, _ = run("down", "--volumes", "--remove-orphans")
+			has := func(e []string) bool { return slices.Contains(e, "DOCKER_CONFIG="+composeAPISocketDir) }
+			if has(cliEnv) != tc.wantConfig {
+				t.Fatalf("compose CLI: DOCKER_CONFIG=%s present %v, expected %v: the reference changed", composeAPISocketDir, has(cliEnv), tc.wantConfig)
+			}
+			hAccTest(t, resource.TestCase{
+				ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+				Steps: []resource.TestStep{{
+					Config: fmt.Sprintf("resource \"docker_compose\" \"v\" {\n  name    = %q\n  content = <<-EOT\n%sEOT\n}\n", project, content),
+					Check: func(*terraform.State) error {
+						h, env, mode := inspect()
+						if has(env) != has(cliEnv) || h != cliHash || mode != cliMode {
+							return fmt.Errorf("docker_compose differs from the compose CLI: DOCKER_CONFIG %v (CLI %v), config-hash equal %v, config.json mode %o (CLI %o)",
+								has(env), has(cliEnv), h == cliHash, mode, cliMode)
+						}
+						if tc.wantConfig && mode != 0o600 {
+							return fmt.Errorf("config.json mode %o, want 600", mode)
+						}
+						return nil
+					},
+				}},
+			})
+		})
+	}
 }

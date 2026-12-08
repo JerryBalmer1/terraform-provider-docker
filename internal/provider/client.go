@@ -332,6 +332,20 @@ func (pd *providerData) registryAuthConfigFor(imageRef string) (registry.AuthCon
 	return registry.AuthConfig{Username: c.Username, Password: c.Password, IdentityToken: c.IdentityToken, ServerAddress: c.Address}, true, nil
 }
 
+// allRegistryCredentials is every credential the provider can send: the default docker config's
+// (see dockerConfigAuth.all), overridden by the registry_auth entries, keyed by registry address.
+// It is the provider's counterpart of the compose CLI's configFile().GetAllCredentials().
+func (pd *providerData) allRegistryCredentials(ctx context.Context) map[string]registryCredential {
+	if pd == nil {
+		return map[string]registryCredential{}
+	}
+	out := pd.configAuth.all(ctx)
+	for _, c := range pd.RegistryAuth {
+		out[c.Address] = c
+	}
+	return out
+}
+
 // registryCredentialFor returns the credential for a registry host: the
 // matching registry_auth entry, else the default docker config's (when the
 // provider was configured), else none (anonymous).

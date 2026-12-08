@@ -7,7 +7,7 @@ when a named check ran against a named environment at a named commit. Everything
 
 | area | rows | pass | fail | absent | blocked | not applicable | unverified | last checked |
 |---|---|---|---|---|---|---|---|---|
-| **all** | 219 | 184 | 4 | 9 | 15 | 0 | 7 | 2026-12-07T18:43:00-07:00 |
+| **all** | 219 | 188 | 0 | 9 | 15 | 0 | 7 | 2026-12-07T19:37:30-07:00 |
 | types/resources | 17 | 17 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:31-07:00 |
 | types/data-sources | 54 | 54 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:23-07:00 |
 | types/actions | 52 | 52 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T18:43:00-07:00 |
@@ -20,8 +20,8 @@ when a named check ran against a named environment at a named commit. Everything
 | image | 5 | 4 | 0 | 0 | 1 | 0 | 0 | 2026-12-07T14:44:00-07:00 |
 | swarm | 9 | 9 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T15:03:00-07:00 |
 | build | 9 | 4 | 0 | 3 | 2 | 0 | 0 | 2026-12-07T15:41:56-07:00 |
-| compose | 11 | 5 | 3 | 3 | 0 | 0 | 0 | 2026-12-07T15:28:52-07:00 |
-| terraform | 7 | 4 | 1 | 0 | 2 | 0 | 0 | 2026-12-07T16:10:38-07:00 |
+| compose | 11 | 8 | 0 | 3 | 0 | 0 | 0 | 2026-12-07T19:37:30-07:00 |
+| terraform | 7 | 5 | 0 | 0 | 2 | 0 | 0 | 2026-12-07T18:59:04-07:00 |
 | not-covered | 5 | 0 | 0 | 0 | 0 | 0 | 5 |   |
 | project | 2 | 0 | 0 | 0 | 0 | 0 | 2 |   |
 
@@ -51,12 +51,8 @@ when a named check ran against a named environment at a named commit. Everything
 | absent | compose | models (Docker Model Runner) | Invoke-E2E.ps1 -Run TestAccComposeVerifyModels | models recorded in the models output; applies, but no model is pulled or run and the binding sets no LLM_URL/LLM_MODEL variable (PARTIAL compose:models) |
 | absent | compose | watch / develop | Invoke-E2E.ps1 -Run TestAccComposeVerifyDevelop | develop.watch accepted and ignored: container runs, nothing syncs files (no watcher). Plan warning text not asserted |
 | absent | compose | publish --app | Invoke-E2E.ps1 -Run TestAccComposeVerifyPublishApp | docker_compose_publish rejects an app argument as unsupported at validate |
-| fail | compose | build.ssh entry with a path | Invoke-E2E.ps1 -Run TestAccComposeVerifyBuildSSHPath | known issue compose-build-ssh-project-dropped: project output has no services; the test pins it and fails when it is fixed |
-| fail | compose | pre_start with per_replica | Invoke-E2E.ps1 -Run TestAccComposeVerifyPreStartPerReplica | known issue compose-pre-start-per-replica: compose v5.7.1 rejects per_replica, docker_compose applies it; the test pins it and fails when it is fixed |
-| fail | compose | use_api_socket | Invoke-E2E.ps1 -Run TestAccComposeVerifyUseAPISocket | known issue compose-use-api-socket-config-hash: provider sets DOCKER_CONFIG and a different config-hash than the CLI with no credentials; the test pins it and fails when it is fixed |
 | blocked | terraform | Works on Terraform older than 1.10 | none run | needs a real Terraform 1.9.x binary; ad hoc download+exec was denied, harness-up supports HARNESS_TF_VERSION but is not run here |
 | blocked | terraform | OpenTofu | none run | needs a real OpenTofu binary (TF_ACC_TERRAFORM_PATH); provider is decided Terraform-only |
-| fail | terraform | terraform import for every resource | Invoke-Build Test: TestVerifyTerraform_importEveryResource | docker_tag has no ImportState; the other 16 resources implement it. Update importMissing in verify_terraform_test.go when fixed |
 
 <details>
 <summary><b>types/resources</b>: 17 pass, 0 fail, 0 absent, 0 blocked, 0 unverified of 17</summary>
@@ -349,7 +345,7 @@ when a named check ran against a named environment at a named commit. Everything
 </details>
 
 <details>
-<summary><b>compose</b>: 5 pass, 3 fail, 3 absent, 0 blocked, 0 unverified of 11</summary>
+<summary><b>compose</b>: 8 pass, 0 fail, 3 absent, 0 blocked, 0 unverified of 11</summary>
 
 | status | does it do this? | claimed | kreuzwerker | check | environment | commit | checked at | note |
 |---|---|---|---|---|---|---|---|---|
@@ -361,14 +357,14 @@ when a named check ran against a named environment at a named commit. Everything
 | absent | models (Docker Model Runner) | partial | unverified | Invoke-E2E.ps1 -Run TestAccComposeVerifyModels | dind harness manager, Engine 29.9.3 API 1.56, Windows 11 host | f2610c9 | 2026-12-07T15:20:00-07:00 | models recorded in the models output; applies, but no model is pulled or run and the binding sets no LLM_URL/LLM_MODEL variable (PARTIAL compose:models) |
 | absent | watch / develop | no | unverified | Invoke-E2E.ps1 -Run TestAccComposeVerifyDevelop | dind harness manager, Engine 29.9.3 API 1.56, Windows 11 host | f2610c9 | 2026-12-07T15:20:00-07:00 | develop.watch accepted and ignored: container runs, nothing syncs files (no watcher). Plan warning text not asserted |
 | absent | publish --app | no | no | Invoke-E2E.ps1 -Run TestAccComposeVerifyPublishApp | dind harness manager, Engine 29.9.3 API 1.56, Windows 11 host | f2610c9 | 2026-12-07T15:20:00-07:00 | docker_compose_publish rejects an app argument as unsupported at validate |
-| fail | build.ssh entry with a path | partial | unverified | Invoke-E2E.ps1 -Run TestAccComposeVerifyBuildSSHPath | dind harness manager, Engine 29.9.3 API 1.56, Windows 11 host | f2610c9+dirty | 2026-12-07T15:28:52-07:00 | known issue compose-build-ssh-project-dropped: project output has no services; the test pins it and fails when it is fixed |
-| fail | pre_start with per_replica | partial | unverified | Invoke-E2E.ps1 -Run TestAccComposeVerifyPreStartPerReplica | dind harness manager, Engine 29.9.3 API 1.56, Windows 11 host | f2610c9+dirty | 2026-12-07T15:28:52-07:00 | known issue compose-pre-start-per-replica: compose v5.7.1 rejects per_replica, docker_compose applies it; the test pins it and fails when it is fixed |
-| fail | use_api_socket | partial | unverified | Invoke-E2E.ps1 -Run TestAccComposeVerifyUseAPISocket | dind harness manager, Engine 29.9.3 API 1.56, Windows 11 host | f2610c9+dirty | 2026-12-07T15:28:52-07:00 | known issue compose-use-api-socket-config-hash: provider sets DOCKER_CONFIG and a different config-hash than the CLI with no credentials; the test pins it and fails when it is fixed |
+| pass | build.ssh entry with a path | partial | unverified | Invoke-E2E TestAccComposeVerifyBuildSSHPath (project.name, services and build.ssh list kept); TestAccComposeParity (13 fixtures pass); unit TestComposeProjectValueBuildSSH | dind harness manager node, Engine 29.9.3 (API 1.56), Windows 11 | c306193+dirty | 2026-12-07T19:37:30-07:00 | build.ssh entry with a path no longer empties project; encode failure is now an error diagnostic |
+| pass | pre_start with per_replica | partial | unverified | Invoke-E2E TestAccComposeVerifyPreStartPerReplica; TestAccComposeParity (13 fixtures pass); unit TestComposePreStartPerReplicaRejectedK, TestComposeFakeHookFailuresK | dind harness manager node, Engine 29.9.3 (API 1.56), compose CLI v5.7.1, Windows 11 | c306193+dirty | 2026-12-07T19:15:09-07:00 | docker_compose rejects per_replica: true like compose v5.7.1 and keeps a failed step container (destroy removes it) |
+| pass | use_api_socket | partial | unverified | Invoke-E2E TestAccComposeVerifyUseAPISocket (4 cases: no credentials, credentials, DOCKER_CONFIG set, set with no credentials; env, config.json mode and config-hash equal the compose CLI's); TestAccComposeParity (13 fixtures pass); unit TestComposeAPISocketCredentialsK | dind harness manager node, Engine 29.9.3 (API 1.56), compose CLI v5.7.1, Windows 11 | c306193+dirty | 2026-12-07T19:28:06-07:00 | use_api_socket adds DOCKER_CONFIG and config.json (0600) only when compose does; config-hash matches the CLI |
 
 </details>
 
 <details>
-<summary><b>terraform</b>: 4 pass, 1 fail, 0 absent, 2 blocked, 0 unverified of 7</summary>
+<summary><b>terraform</b>: 5 pass, 0 fail, 0 absent, 2 blocked, 0 unverified of 7</summary>
 
 | status | does it do this? | claimed | kreuzwerker | check | environment | commit | checked at | note |
 |---|---|---|---|---|---|---|---|---|
@@ -377,7 +373,7 @@ when a named check ran against a named environment at a named commit. Everything
 | pass | Provider functions | yes | no | go test TestFunctionsTerraform + TestFunctionDefinitions (real terraform binary 1.14.9, no daemon needed) | Terraform 1.14.9, Windows 11 | 473b246+dirty | 2026-12-07T16:10:37-07:00 | all 4 functions called from HCL; invalid port_spec error checked |
 | blocked | Works on Terraform older than 1.10 | no | yes | none run | harness has Terraform 1.14.9 only | 473b246+dirty | 2026-12-07T16:10:38-07:00 | needs a real Terraform 1.9.x binary; ad hoc download+exec was denied, harness-up supports HARNESS_TF_VERSION but is not run here |
 | blocked | OpenTofu | no | yes | none run | no tofu binary on harness or PATH | 473b246+dirty | 2026-12-07T16:10:38-07:00 | needs a real OpenTofu binary (TF_ACC_TERRAFORM_PATH); provider is decided Terraform-only |
-| fail | terraform import for every resource | unverified | unverified | Invoke-Build Test: TestVerifyTerraform_importEveryResource | Go unit test over the registered provider, Windows 11 | 473b246+dirty | 2026-12-07T16:10:38-07:00 | docker_tag has no ImportState; the other 16 resources implement it. Update importMissing in verify_terraform_test.go when fixed |
+| pass | terraform import for every resource | unverified | unverified | Invoke-Build Test: TestVerifyTerraform_importEveryResource; Invoke-E2E TestAccTag_basic (import step) | dind harness manager node, Engine 29.9.3 (API 1.56), Windows 11 | c306193+dirty | 2026-12-07T18:59:04-07:00 | docker_tag now imports by SOURCE_IMAGE,TARGET_IMAGE (or identity); every resource supports import |
 | pass | Ownership labels on everything it creates | yes | no | Invoke-E2E -Run TestAccOwnerLabel_singleHost\|OwnerLabel_swarmInit; -SwarmInit TestAccOwnerLabelSwarm_workload | harness dind Engine 29.9.3 API 1.56, Terraform 1.14.9, Windows 11 | 473b246+dirty | 2026-12-07T16:10:38-07:00 | network, volume, container, image build, compose local, swarm init and swarm workload objects carry the owner label |
 
 </details>

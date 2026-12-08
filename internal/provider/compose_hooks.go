@@ -13,19 +13,22 @@ package provider
 //     container starts (compose-spec 05-services.md "pre_start", Compose
 //     v5.3.0; compose v5.7.1 pkg/compose/pre_start.go:115-147 runPreStart
 //     runs them too, but rejects per_replica: true and keeps a failed step
-//     container for inspection). compose-go v2.16.2 resolves each
+//     container for inspection; so do we). compose-go v2.16.2 resolves each
 //     step's inheritance from the service at load time
 //     (loader/normalize.go:156-197 resolvePreStartHooks), except volumes,
 //     which "inherit at runtime through volumes_from": each step container
 //     is created from its own container specification, with VolumesFrom set
 //     to the service container it runs for, after that container is
-//     created and before it is started. per_replica steps run for every
-//     replica created; the others run once, before the first replica the
-//     apply creates for the service, when no replica of the service is kept
-//     (a kept replica means the steps already succeeded for the current
-//     definition: a change to a step changes the service's config-hash,
-//     which recreates every replica). A step container is removed once it
-//     exits; a non-zero exit fails the service.
+//     created and before it is started. per_replica: true is rejected
+//     (pre_start.go:115-147: "per_replica is not yet supported; remove
+//     per_replica or set it to false"). The steps run once, before the first
+//     replica the apply creates for the service, when no replica of the
+//     service is kept (a kept replica means the steps already succeeded for
+//     the current definition: a change to a step changes the service's
+//     config-hash, which recreates every replica). A step container is
+//     removed once it exits with 0; after a non-zero exit (or a failed start)
+//     it is kept, like compose keeps it, so it can be inspected: the next run
+//     of the step and destroy remove it.
 
 import (
 	"bytes"
@@ -44,8 +47,7 @@ import (
 
 // composeLocalHook is one planned pre_start step.
 type composeLocalHook struct {
-	Index      int
-	PerReplica bool
+	Index int
 	// Container is the step's container, expanded like a service
 	// container (name, labels and restart policy rewritten).
 	Container composeLocalContainer
@@ -58,6 +60,10 @@ const composeHookTimeout = 10 * time.Minute
 func composeLocalPreStart(p *ctypes.Project, plan *composeLocalPlan, svc ctypes.ServiceConfig) ([]composeLocalHook, error) {
 	var out []composeLocalHook
 	for i, h := range svc.PreStart {
+		if h.PerReplica {
+			// compose v5.7.1 pkg/compose/pre_start.go runPreStart (its message starts service "<name>"; the caller adds the service).
+			return nil, fmt.Errorf("pre_start[%d]: per_replica is not yet supported; remove per_replica or set it to false", i)
+		}
 		hs := ctypes.ServiceConfig{Name: svc.Name, ContainerSpec: h.ContainerSpec}
 		if hs.Image == "" {
 			hs.Image = composeImageName(p.Name, svc)
@@ -82,29 +88,24 @@ func composeLocalPreStart(p *ctypes.Project, plan *composeLocalPlan, svc ctypes.
 		c.Config, c.Host = &cfg, &host
 		c.PreStart, c.PostStart, c.PreStop = nil, nil, nil
 		c.DependsOn = nil
-		out = append(out, composeLocalHook{Index: i, PerReplica: h.PerReplica, Container: c})
+		out = append(out, composeLocalHook{Index: i, Container: c})
 	}
 	return out, nil
 }
 
-// composeHookName names a step container: per replica after the replica,
-// otherwise after the service.
+// composeHookName names a step container after the service.
 func composeHookName(project string, dc composeLocalContainer, h composeLocalHook) string {
-	if h.PerReplica {
-		return fmt.Sprintf("%s-pre_start-%d", dc.Name, h.Index+1)
-	}
 	return fmt.Sprintf("%s-%s-pre_start-%d", project, dc.Service, h.Index+1)
 }
 
 // composeRunPreStart runs dc's pre_start steps for the created (not yet
-// started) container id: the per_replica ones always, the others when
-// dc.SharedPreStart is set.
+// started) container id when dc.SharedPreStart is set.
 func composeRunPreStart(ctx context.Context, pd *providerData, dc composeLocalContainer, id string, netIDs map[string]string) error {
+	if !dc.SharedPreStart {
+		return nil
+	}
 	project := dc.Config.Labels[composeLabelProject]
 	for _, h := range dc.PreStart {
-		if !h.PerReplica && !dc.SharedPreStart {
-			continue
-		}
 		step := h.Container
 		host := *step.Host
 		host.VolumesFrom = append([]string{id}, step.Host.VolumesFrom...)
@@ -119,16 +120,18 @@ func composeRunPreStart(ctx context.Context, pd *providerData, dc composeLocalCo
 }
 
 // composeRunStep creates, starts and waits for one init container, then
-// removes it. A leftover container of the same name (an earlier failed
-// run) is removed first.
+// removes it. A step that fails (does not start, or exits non-zero) is kept
+// for inspection like compose keeps it; a leftover container of the same name
+// (an earlier failed run) is removed first.
 func composeRunStep(ctx context.Context, pd *providerData, step composeLocalContainer, netIDs map[string]string) error {
 	c := pd.Client
 	if _, err := c.ContainerRemove(ctx, step.Name, client.ContainerRemoveOptions{Force: true}); err != nil && !isNotFound(err) {
 		return fmt.Errorf("removing leftover %s: %w", step.Name, err)
 	}
 	id, err := composeLocalCreateOnly(ctx, pd, step, netIDs)
+	keep := false
 	defer func() {
-		if id != "" {
+		if id != "" && !keep {
 			rctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), time.Minute)
 			defer cancel()
 			_, _ = c.ContainerRemove(rctx, id, client.ContainerRemoveOptions{Force: true, RemoveVolumes: true})
@@ -141,6 +144,7 @@ func composeRunStep(ctx context.Context, pd *providerData, step composeLocalCont
 	defer cancel()
 	wait := c.ContainerWait(wctx, id, client.ContainerWaitOptions{Condition: container.WaitConditionNextExit})
 	if _, err := c.ContainerStart(ctx, id, client.ContainerStartOptions{}); err != nil {
+		keep = true
 		return fmt.Errorf("starting %s: %w", step.Name, err)
 	}
 	var code int64
@@ -154,7 +158,8 @@ func composeRunStep(ctx context.Context, pd *providerData, step composeLocalCont
 		return fmt.Errorf("waiting for %s: %w", step.Name, err)
 	}
 	if code != 0 {
-		return fmt.Errorf("%s exited with code %d%s", step.Name, code, composeLogTail(ctx, pd, id))
+		keep = true
+		return fmt.Errorf("%s exited with code %d (container kept for inspection)%s", step.Name, code, composeLogTail(ctx, pd, id))
 	}
 	return nil
 }

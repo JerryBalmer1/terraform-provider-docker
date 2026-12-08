@@ -24,10 +24,12 @@ package provider
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 
 	"github.com/docker/cli/cli/config"
@@ -264,6 +266,61 @@ func newDockerConfigAuth(getenv func(string) string, allowHelpers bool) *dockerC
 	return &dockerConfigAuth{getenv: getenv, allowHelpers: allowHelpers, byHost: map[string]*registryCredential{}}
 }
 
+// loadLocked reads the default docker config once (d.mu held).
+func (d *dockerConfigAuth) loadLocked(ctx context.Context) {
+	if d.loaded {
+		return
+	}
+	d.loaded = true
+	if file := defaultDockerConfigFile(d.getenv); file != "" {
+		if _, err := os.Stat(file); err == nil {
+			cf, err := loadDockerConfigFile(file)
+			if err != nil {
+				tflog.Warn(ctx, "cannot read the default docker config for registry credentials",
+					map[string]any{"file": file, "error": err.Error()})
+			}
+			d.cf = cf
+		}
+	}
+}
+
+// all returns every credential the default docker config holds, like the
+// CLI's ConfigFile.GetAllCredentials: the auths entries, and with
+// allow_credential_helpers also what the credential helpers hold. The key is
+// the registry address as the config names it.
+func (d *dockerConfigAuth) all(ctx context.Context) map[string]registryCredential {
+	out := map[string]registryCredential{}
+	if d == nil {
+		return out
+	}
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	d.loadLocked(ctx)
+	if d.cf == nil {
+		return out
+	}
+	if d.allowHelpers {
+		creds, err := d.cf.GetAllCredentials()
+		if err == nil {
+			for host, c := range creds {
+				out[host] = registryCredential{Address: host, Username: c.Username, Password: c.Password, IdentityToken: c.IdentityToken}
+			}
+			return out
+		}
+		tflog.Debug(ctx, "cannot list the credentials of the default docker config's helpers", map[string]any{"reason": err.Error()})
+	}
+	for host, c := range d.cf.AuthConfigs {
+		u, p := c.Username, c.Password
+		if c.Auth != "" && u == "" && p == "" {
+			if b, err := base64.StdEncoding.DecodeString(c.Auth); err == nil {
+				u, p, _ = strings.Cut(string(b), ":")
+			}
+		}
+		out[host] = registryCredential{Address: host, Username: u, Password: p, IdentityToken: c.IdentityToken}
+	}
+	return out
+}
+
 // lookup returns the credential for host, if the default config has one.
 func (d *dockerConfigAuth) lookup(ctx context.Context, host string) (registryCredential, bool) {
 	if d == nil {
@@ -278,19 +335,7 @@ func (d *dockerConfigAuth) lookup(ctx context.Context, host string) (registryCre
 		}
 		return *c, true
 	}
-	if !d.loaded {
-		d.loaded = true
-		if file := defaultDockerConfigFile(d.getenv); file != "" {
-			if _, err := os.Stat(file); err == nil {
-				cf, err := loadDockerConfigFile(file)
-				if err != nil {
-					tflog.Warn(ctx, "cannot read the default docker config for registry credentials",
-						map[string]any{"file": file, "error": err.Error()})
-				}
-				d.cf = cf
-			}
-		}
-	}
+	d.loadLocked(ctx)
 	if d.cf == nil {
 		d.byHost[key] = nil
 		return registryCredential{}, false

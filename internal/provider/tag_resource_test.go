@@ -247,6 +247,17 @@ func TestAccTag_basic(t *testing.T) {
 	testAccPreCheck(t)
 	c := testAccDockerClient(t)
 	target := "tfacc-tag/busybox:acc"
+	cfg := fmt.Sprintf(`
+resource "docker_image" "src" {
+  name         = "busybox:1.36"
+  keep_locally = true
+}
+
+resource "docker_tag" "t" {
+  source_image = docker_image.src.name
+  target_image = %q
+}
+`, target)
 	hAccTest(t, tfresource.TestCase{
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		CheckDestroy: func(*terraform.State) error {
@@ -259,20 +270,17 @@ func TestAccTag_basic(t *testing.T) {
 			return nil
 		},
 		Steps: []tfresource.TestStep{{
-			Config: fmt.Sprintf(`
-resource "docker_image" "src" {
-  name         = "busybox:1.36"
-  keep_locally = true
-}
-
-resource "docker_tag" "t" {
-  source_image = docker_image.src.name
-  target_image = %q
-}
-`, target),
+			Config: cfg,
 			Check: tfresource.ComposeAggregateTestCheckFunc(
 				tfresource.TestCheckResourceAttrPair("docker_tag.t", "source_image_id", "docker_image.src", "id"),
 			),
+		}, {
+			// Import by "SOURCE_IMAGE,TARGET_IMAGE".
+			Config:            cfg,
+			ResourceName:      "docker_tag.t",
+			ImportState:       true,
+			ImportStateVerify: true,
+			ImportStateIdFunc: func(*terraform.State) (string, error) { return hAccImage("busybox:1.36") + "," + target, nil },
 		}},
 	})
 }

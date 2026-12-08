@@ -7,6 +7,7 @@ package provider
 // daemon side is in compose_local_apply.go.
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"path"
@@ -14,6 +15,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	ctypes "github.com/compose-spec/compose-go/v2/types"
@@ -172,15 +174,43 @@ type composeLocalPlan struct {
 	// KeepOrphans is set when remove_orphans is false: containers of the
 	// project whose service is no longer configured are left alone.
 	KeepOrphans bool
+	// apiCreds tells whether the host has registry credentials (use_api_socket
+	// hands them to a service only then); nil means none.
+	apiCreds func() bool
 }
 
 func (p *composeLocalPlan) warnf(format string, args ...any) {
 	p.Warnings = append(p.Warnings, fmt.Sprintf(format, args...))
 }
 
+// composeExpandOpt tunes composeLocalExpand.
+type composeExpandOpt func(*composeLocalPlan)
+
+// composeWithCredentials supplies the host's registry-credential check that
+// use_api_socket needs (compose's configFile().GetAllCredentials()). Without
+// it the host has none.
+func composeWithCredentials(has func() bool) composeExpandOpt {
+	return func(p *composeLocalPlan) { p.apiCreds = has }
+}
+
+// composeProviderCredentials is the check for a configured provider: any
+// credential in the default docker config or registry_auth. Looked up once,
+// and only if a service asks.
+func composeProviderCredentials(ctx context.Context, pd *providerData) composeExpandOpt {
+	var once sync.Once
+	var has bool
+	return composeWithCredentials(func() bool {
+		once.Do(func() { has = len(pd.allRegistryCredentials(ctx)) > 0 })
+		return has
+	})
+}
+
 // composeLocalExpand turns a loaded project into the objects to create.
-func composeLocalExpand(p *ctypes.Project) (*composeLocalPlan, error) {
+func composeLocalExpand(p *ctypes.Project, opts ...composeExpandOpt) (*composeLocalPlan, error) {
 	plan := &composeLocalPlan{Project: p.Name}
+	for _, o := range opts {
+		o(plan)
+	}
 	projLabels := map[string]string{composeLabelProject: p.Name, labelManagedBy: labelManagedByValue}
 
 	for _, key := range composeSortedKeys(p.Networks) {
@@ -306,7 +336,7 @@ func composeLocalService(p *ctypes.Project, plan *composeLocalPlan, svc ctypes.S
 	}
 	// use_api_socket rewrites the service before anything is hashed, like
 	// compose (compose_local_k.go composeWithAPISocket).
-	svc = composeWithAPISocket(svc)
+	svc = composeWithAPISocket(svc, plan.apiCreds)
 	image := composeImageName(p.Name, svc)
 	composeLocalUnsupported(plan, svc)
 	scale := svc.GetScale()
@@ -507,7 +537,8 @@ func composeLocalService(p *ctypes.Project, plan *composeLocalPlan, svc ctypes.S
 	}
 	for _, ref := range svc.Configs {
 		if ref.Source == composeAPISocketSource && svc.UseAPISocket {
-			copies = append(copies, composeCopy{Path: ref.Target, Mode: 0o444, APIAuth: true})
+			// Like the CLI's own file: readable by root only (apiSocket.go:120-127).
+			copies = append(copies, composeCopy{Path: ref.Target, Mode: 0o600, APIAuth: true})
 			continue
 		}
 		obj, ok := p.Configs[ref.Source]

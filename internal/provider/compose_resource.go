@@ -237,7 +237,7 @@ func composeInputsKnown(m *composeResourceModel) bool {
 
 // composeBuildDesired parses and expands the project m describes. An
 // unknown project_name falls back to the file's own name.
-func composeBuildDesired(ctx context.Context, m *composeResourceModel) (*composeDesired, error) {
+func composeBuildDesired(ctx context.Context, pd *providerData, m *composeResourceModel) (*composeDesired, error) {
 	var diags diag.Diagnostics
 	in := composeInputsFrom(ctx, m, &diags)
 	if m.Name.IsUnknown() {
@@ -280,7 +280,7 @@ func composeBuildDesired(ctx context.Context, m *composeResourceModel) (*compose
 			objs = append(objs, obj{"service", s.Name, s.Hash, s.CLIOnly})
 		}
 	} else {
-		if d.Local, err = composeLocalExpand(p); err != nil {
+		if d.Local, err = composeLocalExpand(p, composeProviderCredentials(ctx, pd)); err != nil {
 			return nil, err
 		}
 		d.Local.KeepOrphans = composeKeepOrphans(m)
@@ -392,9 +392,16 @@ func composeFillContract(ctx context.Context, pd *providerData, c *contractCompo
 		c.contractSetNull()
 		return diags
 	}
+	project, err := composeProjectValueErr(p)
+	if err != nil {
+		var diags diag.Diagnostics
+		diags.AddError("Cannot encode the compose project", err.Error())
+		c.contractSetNull()
+		return diags
+	}
 	return c.contractFill(ctx, pd, contractFillInput{
 		Raw:        map[string][]byte{"compose_yaml": yaml},
-		Structured: map[string]any{"project": composeProjectValue(p)},
+		Structured: map[string]any{"project": project},
 	})
 }
 
@@ -444,7 +451,7 @@ func (r *composeResource) ModifyPlan(ctx context.Context, req resource.ModifyPla
 			return
 		}
 	}
-	d, err := composeBuildDesired(ctx, &plan)
+	d, err := composeBuildDesired(ctx, r.pd, &plan)
 	if err != nil {
 		resp.Diagnostics.AddError("Invalid compose project", err.Error())
 		return
@@ -489,7 +496,7 @@ func composeTimeout(m *composeResourceModel) (time.Duration, error) {
 }
 
 func (r *composeResource) apply(ctx context.Context, m *composeResourceModel, create bool, diags *diag.Diagnostics) {
-	d, err := composeBuildDesired(ctx, m)
+	d, err := composeBuildDesired(ctx, r.pd, m)
 	if err != nil {
 		diags.AddError("Invalid compose project", err.Error())
 		return
@@ -555,7 +562,7 @@ func (r *composeResource) refresh(ctx context.Context, m *composeResourceModel, 
 	var d *composeDesired
 	if checkDrift && (!m.Content.IsNull() || !m.Files.IsNull()) {
 		var err error
-		if d, err = composeBuildDesired(ctx, m); err != nil {
+		if d, err = composeBuildDesired(ctx, r.pd, m); err != nil {
 			diags.AddWarning("Cannot check docker_compose drift", fmt.Sprintf("parsing the project failed, so drift is not checked: %v", err))
 			d = nil
 		}
@@ -688,7 +695,7 @@ func (r *composeResource) Delete(ctx context.Context, req resource.DeleteRequest
 		// project that no longer parses is removed without them.
 		var plan *composeLocalPlan
 		if !state.Content.IsNull() || !state.Files.IsNull() {
-			if d, err := composeBuildDesired(ctx, &state); err == nil {
+			if d, err := composeBuildDesired(ctx, r.pd, &state); err == nil {
 				plan = d.Local
 			} else {
 				warn("pre_stop hooks not run", fmt.Sprintf("parsing the project failed: %v", err))

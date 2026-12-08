@@ -416,3 +416,15 @@ Read-Only:
 
 - `layers` (List of String) Upstream `Layers`.
 - `type` (String) Upstream `Type`.
+
+## Import
+
+Import is supported using the following syntax:
+
+The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
+
+```shell
+# Import by "SOURCE_IMAGE,TARGET_IMAGE". Read then checks that the target tag exists and points at the image
+# the source names.
+terraform import docker_tag.release "busybox:1.36,registry.example.com/busybox:release"
+```

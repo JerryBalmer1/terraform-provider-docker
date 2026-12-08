@@ -8,15 +8,18 @@ package provider
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/distribution/reference"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/resource/identityschema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/mapplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/moby/moby/client"
 )
@@ -25,6 +28,8 @@ var (
 	_ resource.Resource                   = (*tagResource)(nil)
 	_ resource.ResourceWithConfigure      = (*tagResource)(nil)
 	_ resource.ResourceWithValidateConfig = (*tagResource)(nil)
+	_ resource.ResourceWithImportState    = (*tagResource)(nil)
+	_ resource.ResourceWithIdentity       = (*tagResource)(nil)
 )
 
 // NewTagResource is the docker_tag constructor.
@@ -103,6 +108,66 @@ func (r *tagResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *
 	}
 }
 
+// IdentitySchema: a tag alias is identified by the pair it was created from
+// (the image ID alone cannot tell two tags of one image apart, and the source
+// reference cannot be recovered from the daemon).
+func (r *tagResource) IdentitySchema(_ context.Context, _ resource.IdentitySchemaRequest, resp *resource.IdentitySchemaResponse) {
+	resp.IdentitySchema = identityschema.Schema{
+		Attributes: map[string]identityschema.Attribute{
+			"source_image": identityschema.StringAttribute{
+				RequiredForImport: true,
+				Description:       "The source_image argument: an existing image name, name:tag, or image ID.",
+			},
+			"target_image": identityschema.StringAttribute{
+				RequiredForImport: true,
+				Description:       "The target_image argument: the tag that was added.",
+			},
+		},
+	}
+}
+
+func tagSetIdentity(ctx context.Context, identity *tfsdk.ResourceIdentity, src, tgt string) diag.Diagnostics {
+	if identity == nil {
+		return nil
+	}
+	var diags diag.Diagnostics
+	diags.Append(identity.SetAttribute(ctx, path.Root("source_image"), src)...)
+	diags.Append(identity.SetAttribute(ctx, path.Root("target_image"), tgt)...)
+	return diags
+}
+
+// ImportState takes "SOURCE_IMAGE,TARGET_IMAGE" (neither reference contains a
+// comma) or an identity with source_image and target_image. Read then checks
+// that target_image exists and points at the image source_image names.
+func (r *tagResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	var src, tgt string
+	if req.ID != "" {
+		var ok bool
+		src, tgt, ok = strings.Cut(req.ID, ",")
+		if !ok || strings.TrimSpace(src) == "" || strings.TrimSpace(tgt) == "" || strings.Contains(tgt, ",") {
+			resp.Diagnostics.AddError("Invalid import ID",
+				fmt.Sprintf("want \"SOURCE_IMAGE,TARGET_IMAGE\" (for example \"alpine:3.20,registry.example.com/alpine:mirror\"), got %q", req.ID))
+			return
+		}
+		src, tgt = strings.TrimSpace(src), strings.TrimSpace(tgt)
+	} else if req.Identity != nil {
+		var s, t types.String
+		resp.Diagnostics.Append(req.Identity.GetAttribute(ctx, path.Root("source_image"), &s)...)
+		resp.Diagnostics.Append(req.Identity.GetAttribute(ctx, path.Root("target_image"), &t)...)
+		if resp.Diagnostics.HasError() {
+			return
+		}
+		src, tgt = s.ValueString(), t.ValueString()
+	}
+	if src == "" || tgt == "" {
+		resp.Diagnostics.AddError("Invalid import ID", "an import ID \"SOURCE_IMAGE,TARGET_IMAGE\" or an identity with source_image and target_image is required")
+		return
+	}
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("source_image"), src)...)
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("target_image"), tgt)...)
+	resp.Diagnostics.Append(tagSetIdentity(ctx, resp.Identity, src, tgt)...)
+}
+
 func (r *tagResource) Configure(_ context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
 	r.pd = providerDataFrom(req.ProviderData, &resp.Diagnostics)
 }
@@ -157,6 +222,7 @@ func (r *tagResource) Create(ctx context.Context, req resource.CreateRequest, re
 	plan.ID = types.StringValue(insp.ID)
 	resp.Diagnostics.Append(tagFillOutputs(ctx, r.pd, &plan)...)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
+	resp.Diagnostics.Append(tagSetIdentity(ctx, resp.Identity, src, tgt)...)
 }
 
 // tagCurrent reports whether target still points at the image source names
@@ -184,7 +250,7 @@ func (r *tagResource) Read(ctx context.Context, req resource.ReadRequest, resp *
 	if resp.Diagnostics.HasError() || r.pd == nil {
 		return
 	}
-	ok, _, err := tagCurrent(ctx, r.pd, state)
+	ok, want, err := tagCurrent(ctx, r.pd, state)
 	if err != nil {
 		resp.Diagnostics.AddError("Cannot inspect images", err.Error())
 		return
@@ -194,11 +260,15 @@ func (r *tagResource) Read(ctx context.Context, req resource.ReadRequest, resp *
 		resp.State.RemoveResource(ctx)
 		return
 	}
+	if state.SourceImageID.ValueString() == "" {
+		state.SourceImageID = types.StringValue(want) // imported: only source_image and target_image were known
+	}
 	if state.ID.ValueString() != state.SourceImageID.ValueString() && state.SourceImageID.ValueString() != "" {
 		state.ID = state.SourceImageID // state written before Pass 5: id was "<image id>.<target>"
 	}
 	resp.Diagnostics.Append(tagFillOutputs(ctx, r.pd, &state)...)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
+	resp.Diagnostics.Append(tagSetIdentity(ctx, resp.Identity, state.SourceImage.ValueString(), state.TargetImage.ValueString())...)
 }
 
 func (r *tagResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
@@ -212,6 +282,7 @@ func (r *tagResource) Update(ctx context.Context, req resource.UpdateRequest, re
 	plan.ID, plan.SourceImageID, plan.ImageRef, plan.RepoDigests = st.ID, st.SourceImageID, st.ImageRef, st.RepoDigests
 	plan.contractEngineTag = st.contractEngineTag
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
+	resp.Diagnostics.Append(tagSetIdentity(ctx, resp.Identity, plan.SourceImage.ValueString(), plan.TargetImage.ValueString())...)
 }
 
 func (r *tagResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {

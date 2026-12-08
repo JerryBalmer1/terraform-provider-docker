@@ -140,7 +140,7 @@ func (a *composeScaleAction) Invoke(ctx context.Context, req action.InvokeReques
 		}
 		p.Services[svcName] = svc
 	}
-	plan, err := composeLocalExpand(p)
+	plan, err := composeLocalExpand(p, composeProviderCredentials(ctx, a.pd))
 	if err != nil {
 		resp.Diagnostics.AddError("docker_compose_scale: invalid project", err.Error())
 		return
@@ -350,7 +350,7 @@ func (a *composeRunAction) Invoke(ctx context.Context, req action.InvokeRequest,
 	svc.DependsOn = nil // the run waits for them below (start_dependencies), not through the plan
 	sub := *p
 	sub.Services = ctypes.Services{svcName: svc}
-	plan, err := composeLocalExpand(&sub)
+	plan, err := composeLocalExpand(&sub, composeProviderCredentials(ctx, a.pd))
 	if err != nil {
 		resp.Diagnostics.AddError("docker_compose_run: invalid project", err.Error())
 		return
@@ -482,7 +482,7 @@ func composeRunStartDeps(ctx context.Context, pd *providerData, p *ctypes.Projec
 	}
 	sub := *sel
 	sub.Services = deps
-	plan, err := composeLocalExpand(&sub)
+	plan, err := composeLocalExpand(&sub, composeProviderCredentials(ctx, pd))
 	if err != nil {
 		return nil, fmt.Errorf("invalid project: %w", err)
 	}

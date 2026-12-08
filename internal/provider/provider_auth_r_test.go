@@ -192,3 +192,36 @@ func TestDockerConfigAuthDefaultR(t *testing.T) {
 		t.Error("nil configAuth must be anonymous")
 	}
 }
+
+// TestAllRegistryCredentials: the credentials use_api_socket hands to a container are the default
+// docker config's auths entries (no helper runs with the gate off) overridden by registry_auth.
+func TestAllRegistryCredentials(t *testing.T) {
+	ctx := context.Background()
+	dir := t.TempDir()
+	cfg := `{"auths":{"file.example":{"auth":"` + base64.StdEncoding.EncodeToString([]byte("fileuser:filepass")) + `"},` +
+		`"both.example":{"auth":"` + base64.StdEncoding.EncodeToString([]byte("old:old")) + `"}},"credsStore":"tfacc-missing"}`
+	if err := os.WriteFile(filepath.Join(dir, "config.json"), []byte(cfg), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	getenv := func(k string) string {
+		if k == "DOCKER_CONFIG" {
+			return dir
+		}
+		return ""
+	}
+	pd := &providerData{
+		configAuth:   newDockerConfigAuth(getenv, false),
+		RegistryAuth: []registryCredential{{Address: "both.example", Username: "new", Password: "new"}, {Address: "only.example", Username: "u", Password: "p"}},
+	}
+	got := pd.allRegistryCredentials(ctx)
+	if len(got) != 3 || got["file.example"].Username != "fileuser" || got["file.example"].Password != "filepass" ||
+		got["both.example"].Username != "new" || got["only.example"].Username != "u" {
+		t.Errorf("credentials %+v", got)
+	}
+	if n := len((&providerData{configAuth: newDockerConfigAuth(func(string) string { return t.TempDir() }, false)}).allRegistryCredentials(ctx)); n != 0 {
+		t.Errorf("no config file: %d credentials", n)
+	}
+	if n := len((*providerData)(nil).allRegistryCredentials(ctx)); n != 0 {
+		t.Errorf("nil provider data: %d credentials", n)
+	}
+}

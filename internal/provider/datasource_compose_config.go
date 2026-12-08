@@ -127,9 +127,14 @@ func (d *composeConfigDataSource) Read(ctx context.Context, req datasource.ReadR
 		images[s.Name] = composeImageName(p.Name, s)
 	}
 	m.ImageRefs = stringMapValue(images, false)
+	project, err := composeProjectValueErr(p)
+	if err != nil {
+		resp.Diagnostics.AddError("Cannot encode the compose project", err.Error())
+		return
+	}
 	resp.Diagnostics.Append(m.contractFill(ctx, d.pd, contractFillInput{
 		Raw:        map[string][]byte{"compose_yaml": yaml},
-		Structured: map[string]any{"project": composeProjectValue(p)},
+		Structured: map[string]any{"project": project},
 	})...)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &m)...)
 }

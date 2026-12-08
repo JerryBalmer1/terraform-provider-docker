@@ -8,26 +8,77 @@ package provider
 
 import (
 	"encoding/json"
+	"fmt"
 	"sort"
 	"strings"
 
 	ctypes "github.com/compose-spec/compose-go/v2/types"
 )
 
-// composeProjectValue returns the project as map[string]any.
+// composeProjectValue returns the project as map[string]any. When the project
+// cannot be encoded it returns just its name; use composeProjectValueErr to
+// get the reason.
 func composeProjectValue(p *ctypes.Project) map[string]any {
-	if p == nil {
-		return nil
-	}
-	b, err := json.Marshal(*p)
+	out, err := composeProjectValueErr(p)
 	if err != nil {
 		return map[string]any{"name": p.Name}
+	}
+	return out
+}
+
+// composeSSHEntry is one build.ssh entry in the compose-spec list form:
+// "id" or "id=path".
+func composeSSHEntry(k ctypes.SSHKey) string {
+	if k.Path == "" {
+		return k.ID
+	}
+	return k.ID + "=" + k.Path
+}
+
+// composeProjectValueErr is composeProjectValue with the encode failure.
+//
+// compose-go v2.16.2 SSHKey.MarshalJSON (types/ssh.go:49-54) writes an entry
+// that has a path as `"id": path`, which is not a JSON value, so json.Marshal
+// of the whole project fails. The entries are taken out of a copy of the
+// services before encoding and put back as list items afterwards.
+func composeProjectValueErr(p *ctypes.Project) (map[string]any, error) {
+	if p == nil {
+		return nil, nil
+	}
+	sshOf := map[string][]any{}
+	enc := *p
+	enc.Services = make(ctypes.Services, len(p.Services))
+	for name, svc := range p.Services {
+		if svc.Build != nil && len(svc.Build.SSH) > 0 {
+			l := make([]any, 0, len(svc.Build.SSH))
+			for _, k := range svc.Build.SSH {
+				l = append(l, composeSSHEntry(k))
+			}
+			sshOf[name] = l
+			b := *svc.Build
+			b.SSH = nil
+			svc.Build = &b
+		}
+		enc.Services[name] = svc
+	}
+	b, err := json.Marshal(enc)
+	if err != nil {
+		return nil, fmt.Errorf("encoding project %q: %w", p.Name, err)
 	}
 	var out map[string]any
 	d := json.NewDecoder(strings.NewReader(string(b)))
 	d.UseNumber()
 	if err := d.Decode(&out); err != nil {
-		return map[string]any{"name": p.Name}
+		return nil, fmt.Errorf("decoding project %q: %w", p.Name, err)
+	}
+	if services, ok := out["services"].(map[string]any); ok {
+		for name, l := range sshOf {
+			if svc, ok := services[name].(map[string]any); ok {
+				if build, ok := svc["build"].(map[string]any); ok {
+					build["ssh"] = l
+				}
+			}
+		}
 	}
 	for _, key := range []string{"services", "jobs"} {
 		if m, ok := out[key].(map[string]any); ok {
@@ -38,7 +89,7 @@ func composeProjectValue(p *ctypes.Project) map[string]any {
 			}
 		}
 	}
-	return out
+	return out, nil
 }
 
 // composeServiceFixups rewrites compose-go JSON shapes to the contract's.

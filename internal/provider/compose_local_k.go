@@ -10,11 +10,10 @@ package provider
 //     (service_containers.go:309-362 getLinks);
 //   - mac_address -> the primary endpoint's MacAddress (create.go:496-516
 //     prepareContainerMACAddress, :698-703);
-//   - use_api_socket -> a bind mount of /var/run/docker.sock, DOCKER_CONFIG
-//     and a config.json with the registry credentials (apiSocket.go:45-132;
-//     compose v5.7.1 differs: it adds DOCKER_CONFIG and the config only when
-//     the host has credentials and the service does not set DOCKER_CONFIG,
-//     with mode 0600);
+//   - use_api_socket -> a bind mount of /var/run/docker.sock and, only when
+//     the host has registry credentials and the service does not set
+//     DOCKER_CONFIG, DOCKER_CONFIG and a config.json (mode 0600) with them
+//     (apiSocket.go:45-132);
 //   - volumes[].volume.labels -> Mount.VolumeOptions.Labels
 //     (create.go:1410-1437 buildMountOptions);
 //   - pull_policy refresh / daily / weekly / every_<d> -> pull when the
@@ -147,50 +146,52 @@ const (
 
 // composeWithAPISocket is compose's useAPISocket transformation of one
 // service (apiSocket.go:45-132), applied before anything is hashed so the
-// config-hash matches the CLI's: a bind mount of the Engine socket, the
-// DOCKER_CONFIG variable (unless the service sets it) and the "#apisocket"
-// config (compose v5.7.1 differs: no DOCKER_CONFIG or config when the host
-// has no credentials or the service sets DOCKER_CONFIG, and mode 0600). The service's slices and maps are copied, never changed.
-func composeWithAPISocket(svc ctypes.ServiceConfig) ctypes.ServiceConfig {
+// config-hash matches the CLI's: a bind mount of the Engine socket and, only
+// when the host has registry credentials (hasCreds, asked lazily, only for a
+// service that does not set DOCKER_CONFIG) and the service does not set
+// DOCKER_CONFIG itself, DOCKER_CONFIG and the "#apisocket" config with mode
+// 0600. The service's slices and maps are copied, never changed.
+func composeWithAPISocket(svc ctypes.ServiceConfig, hasCreds func() bool) ctypes.ServiceConfig {
 	if !svc.UseAPISocket {
 		return svc
 	}
 	svc.Volumes = append(append([]ctypes.ServiceVolumeConfig(nil), svc.Volumes...), ctypes.ServiceVolumeConfig{
 		Type: ctypes.VolumeTypeBind, Source: composeAPISocketPath, Target: composeAPISocketPath,
 	})
+	if _, defined := svc.Environment["DOCKER_CONFIG"]; defined || hasCreds == nil || !hasCreds() {
+		return svc
+	}
 	env := ctypes.MappingWithEquals{}
 	for k, v := range svc.Environment {
 		env[k] = v
 	}
-	if _, ok := env["DOCKER_CONFIG"]; !ok {
-		dir := composeAPISocketDir
-		env["DOCKER_CONFIG"] = &dir
-	}
+	dir := composeAPISocketDir
+	env["DOCKER_CONFIG"] = &dir
 	svc.Environment = env
+	mode := ctypes.FileMode(0o600)
 	svc.Configs = append(append([]ctypes.ServiceConfigObjConfig(nil), svc.Configs...), ctypes.ServiceConfigObjConfig{
-		Source: composeAPISocketSource, Target: composeAPISocketConfig,
+		Source: composeAPISocketSource, Target: composeAPISocketConfig, Mode: &mode,
 	})
 	return svc
 }
 
 // composeAPISocketAuth is the config.json use_api_socket copies into the
-// container: the provider's registry_auth credentials in the docker CLI
-// config file format (compose writes configfile.ConfigFile{AuthConfigs}
-// with every credential the CLI knows, apiSocket.go:68-86).
+// container: every credential the provider knows (the default docker config's
+// and registry_auth, pd.allRegistryCredentials) in the docker CLI config file
+// format (compose writes configfile.ConfigFile{AuthConfigs} with every
+// credential the CLI knows, apiSocket.go:68-86).
 func composeAPISocketAuth(pd *providerData) []byte {
 	type authEntry struct {
 		Auth          string `json:"auth,omitempty"`
 		IdentityToken string `json:"identitytoken,omitempty"`
 	}
 	auths := map[string]authEntry{}
-	if pd != nil {
-		for _, c := range pd.RegistryAuth {
-			e := authEntry{IdentityToken: c.IdentityToken}
-			if c.Username != "" || c.Password != "" {
-				e.Auth = base64.StdEncoding.EncodeToString([]byte(c.Username + ":" + c.Password))
-			}
-			auths[c.Address] = e
+	for host, c := range pd.allRegistryCredentials(context.Background()) {
+		e := authEntry{IdentityToken: c.IdentityToken}
+		if c.Username != "" || c.Password != "" {
+			e.Auth = base64.StdEncoding.EncodeToString([]byte(c.Username + ":" + c.Password))
 		}
+		auths[host] = e
 	}
 	b, _ := json.MarshalIndent(map[string]any{"auths": auths}, "", "\t")
 	return b
