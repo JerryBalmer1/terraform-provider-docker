@@ -695,7 +695,7 @@ list of blocks. Host devices mapped into the container (`HostConfig.Devices`, li
 
 ### `files`
 
-list of blocks. Files written into the container with `PutContainerArchive` after create and before start (like `docker cp`). Each block sets exactly one of `content`, `content_base64` or `source`. The parent directory of `path` must already exist in the image. Files are not read back from the daemon. Changing a file forces a new container, unless the container is stopped and `state = "created"`, in which case the files are copied in place. To copy files into a running container at any time use the `docker_container_cp` action.
+list of blocks. Files written into the container with `PutContainerArchive` after create and before start (like `docker cp`). Each block sets exactly one of `content`, `content_base64` or `source`. Parent directories of `path` that do not exist in the image are created (owned by root, mode `0755`; `uid`, `gid` and `mode` apply to the file only); existing directories are not changed. Files are not read back from the daemon. Changing a file forces a new container, unless the container is stopped and `state = "created"`, in which case the files are copied in place. To copy files into a running container at any time use the `docker_container_cp` action.
 
 | Name | Type | Status | Forces replacement | Sensitive | Description |
 |---|---|---|---|---|---|

@@ -307,6 +307,22 @@ Wait-HarnessDaemon -Name tlsnode -DockerArgs @('-H', $HarnessEnv.TF_ACC_TLS_HOST
     '--tlscacert', $HarnessEnv.TF_ACC_TLS_CA, '--tlscert', $HarnessEnv.TF_ACC_TLS_CERT, '--tlskey', $HarnessEnv.TF_ACC_TLS_KEY)
 Wait-HarnessHttp -Name registry -Url "http://$($HarnessEnv.TF_ACC_REGISTRY)/v2/"
 
+# Stale swarm state: a harness that never reached harness-down keeps its manager-data / worker volumes, and the daemon
+# comes back inside the old swarm. The plain pass and `docker swarm init` (the -SwarmInit pass) both need nodes outside
+# any swarm, so leave it here, once, and say so in one line.
+$staleSwarm = [System.Collections.Generic.List[string]]::new()
+foreach ($n in @(@{ Name = 'manager'; Host = $HarnessEnv.DOCKER_HOST }, @{ Name = 'worker1'; Host = $HarnessEnv.DOCKER_WORKER1_HOST },
+        @{ Name = 'worker2'; Host = $HarnessEnv.DOCKER_WORKER2_HOST }, @{ Name = 'worker3'; Host = $HarnessEnv.DOCKER_WORKER3_HOST },
+        @{ Name = 'worker4'; Host = $HarnessEnv.DOCKER_WORKER4_HOST })) {
+    $swarmState = (& docker -H $n.Host info --format '{{.Swarm.LocalNodeState}}' 2>&1 | Out-String).Trim()
+    if ($LASTEXITCODE -eq 0 -and $swarmState -and $swarmState -ne 'inactive') {
+        $leave = (& docker -H $n.Host swarm leave --force 2>&1 | Out-String).Trim()
+        if ($LASTEXITCODE -ne 0) { throw "harness-up: $($n.Name) is in a stale swarm (state $swarmState) and could not leave it: $leave" }
+        $staleSwarm.Add($n.Name)
+    }
+}
+if ($staleSwarm.Count) { Write-Host "harness-up: reset stale swarm state (a leftover volume kept $($staleSwarm -join ', ') in a swarm): left the swarm on each." }
+
 # Engine version, API version and image store of the swarm manager and of
 # cdnode, from the daemons themselves. TF_ACC_CONTAINERD_HOST is exported
 # only when cdnode really runs the containerd image store; the overlay2

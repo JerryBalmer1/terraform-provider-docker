@@ -120,6 +120,45 @@ resource "docker_container" "c" {
 	})
 }
 
+// TestAccContainerVerify_filesMissingParents: a files block whose parent directories are not in the image creates them
+// (root-owned, 0755), while the file keeps its own uid, gid and mode and an existing directory (/etc) is left alone.
+// Stat inside the container (a one-shot state=exited run) reports each.
+func TestAccContainerVerify_filesMissingParents(t *testing.T) {
+	testAccPreCheck(t)
+	name := acctest.RandomWithPrefix("tfacc-vpar")
+	hAccTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy:             ctrP3CheckDestroy(t),
+		Steps: []resource.TestStep{{
+			Config: fmt.Sprintf(`
+resource "docker_container" "c" {
+  name    = %q
+  image   = "busybox:1.36"
+  command = ["sh", "-c", "stat -c 'F=%%n:%%u:%%g:%%a:%%F' /tfacc-new /tfacc-new/app /tfacc-new/app/x /etc /etc/tfacc.conf"]
+  state   = "exited"
+  files {
+    path    = "/tfacc-new/app/x"
+    content = "hello"
+    mode    = "0640"
+    uid     = 1234
+    gid     = 5678
+  }
+  files {
+    path    = "/etc/tfacc.conf"
+    content = "in an existing directory"
+  }
+}
+`, name),
+			Check: resource.TestMatchResourceAttr("docker_container.c", "logs", regexp.MustCompile(`(?s)`+
+				`F=/tfacc-new:0:0:755:directory.*`+
+				`F=/tfacc-new/app:0:0:755:directory.*`+
+				`F=/tfacc-new/app/x:1234:5678:640:regular file.*`+
+				`F=/etc:0:0:755:directory.*`+
+				`F=/etc/tfacc.conf:0:0:644:regular file`)),
+		}},
+	})
+}
+
 // TestAccContainerVerify_minimalRefreshClean: a container with only name and image has no unset optional field
 // that shows up in a refresh-only plan or a normal plan afterwards.
 func TestAccContainerVerify_minimalRefreshClean(t *testing.T) {

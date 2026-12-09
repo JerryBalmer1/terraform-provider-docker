@@ -302,6 +302,40 @@ function Invoke-TfCli {
     [pscustomobject]@{ ExitCode = $code; Output = $out }
 }
 
+# Synopsis: should a failed terraform init be run again? True only when the output says the provider executable in the
+# plugin cache is held by another process (Windows: antivirus or a terraform of another example still has it open).
+# Any other failure is real and is not retried.
+function Test-TfInitRetryable {
+    [CmdletBinding()]
+    param([int]$ExitCode, [string[]]$Output)
+    if ($ExitCode -eq 0 -or $ExitCode -eq 124) { return $false }
+    [bool](@($Output) -match 'being used by another process')
+}
+
+# Seconds to wait before init retry 1, 2, 3 (the number of entries is the number of retries). Tests shorten them.
+$script:TfInitRetryDelays = @(2, 5, 10)
+
+# Synopsis: Invoke-TfCli for terraform init, run again with a short back-off while Test-TfInitRetryable says the plugin
+# cache file is locked. Never retries past the example deadline. A retry is noted in the log file.
+function Invoke-TfInit {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][string]$WorkingDir,
+        [Parameter(Mandatory)][string[]]$Arguments,
+        [string]$LogFile
+    )
+    $r = Invoke-TfCli -WorkingDir $WorkingDir -Arguments $Arguments -LogFile $LogFile
+    foreach ($delay in $script:TfInitRetryDelays) {
+        if (-not (Test-TfInitRetryable -ExitCode $r.ExitCode -Output $r.Output)) { break }
+        if ($script:TfDeadline -and (Get-Date).AddSeconds($delay) -ge $script:TfDeadline) { break }
+        $note = "# terraform init: the provider file in the plugin cache is in use by another process; retrying in ${delay}s"
+        if ($LogFile) { Add-Content -LiteralPath $LogFile -Value $note }
+        Start-Sleep -Seconds $delay
+        $r = Invoke-TfCli -WorkingDir $WorkingDir -Arguments $Arguments -LogFile $LogFile
+    }
+    $r
+}
+
 # ---------------------------------------------------------------------------- Engine API
 
 function ConvertTo-DockerBaseUri([string]$DockerHost) {
@@ -756,7 +790,7 @@ function Invoke-TfExample {
     $errors = [System.Collections.Generic.List[string]]::new()
     $step = {
         param([string]$Dir, [string]$Label, [string[]]$TfArgs, [int[]]$OkCodes = @(0))
-        $r = Invoke-TfCli -WorkingDir $Dir -Arguments $TfArgs -LogFile $log
+        $r = if ($TfArgs[0] -eq 'init') { Invoke-TfInit -WorkingDir $Dir -Arguments $TfArgs -LogFile $log } else { Invoke-TfCli -WorkingDir $Dir -Arguments $TfArgs -LogFile $log }
         $result.Steps.Add([pscustomobject]@{ Step = $Label; ExitCode = $r.ExitCode })
         if ($r.ExitCode -notin $OkCodes) { throw "$Label failed (exit $($r.ExitCode)): $(Get-ErrorExcerpt $r.Output)" }
         Assert-NoContractDrop -Output $r.Output -Label $Label

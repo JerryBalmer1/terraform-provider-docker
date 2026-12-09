@@ -199,6 +199,25 @@ wait_daemon cdnode -H tcp://127.0.0.1:12383
 wait_daemon tlsnode -H tcp://127.0.0.1:12378 --tlsverify --tlscacert "${TLS_CA}" --tlscert "${TLS_CERT}" --tlskey "${TLS_KEY}"
 wait_http registry http://127.0.0.1:12380/v2/
 
+# Stale swarm state: a harness that never reached harness-down keeps its manager-data / worker volumes, and the daemon
+# comes back inside the old swarm. The plain pass and `docker swarm init` (the -SwarmInit pass) both need nodes outside
+# any swarm, so leave it here, once, and say so in one line.
+stale_swarm=""
+for node in manager:12375 worker1:12376 worker2:12377 worker3:12379 worker4:12381; do
+  node_name="${node%%:*}"; node_port="${node##*:}"
+  swarm_state="$(docker -H "tcp://127.0.0.1:${node_port}" info --format '{{.Swarm.LocalNodeState}}' 2>/dev/null || true)"
+  if [ -n "${swarm_state}" ] && [ "${swarm_state}" != "inactive" ]; then
+    if ! docker -H "tcp://127.0.0.1:${node_port}" swarm leave --force >/dev/null 2>&1; then
+      echo "ERROR: harness-up: ${node_name} is in a stale swarm (state ${swarm_state}) and could not leave it" >&2
+      exit 1
+    fi
+    stale_swarm="${stale_swarm:+${stale_swarm}, }${node_name}"
+  fi
+done
+if [ -n "${stale_swarm}" ]; then
+  echo "harness-up: reset stale swarm state (a leftover volume kept ${stale_swarm} in a swarm): left the swarm on each."
+fi
+
 # Engine version, API version and image store of the swarm manager and of
 # cdnode, from the daemons themselves. TF_ACC_CONTAINERD_HOST is exported
 # only when cdnode really runs the containerd image store.

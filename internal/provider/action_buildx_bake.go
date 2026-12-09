@@ -19,6 +19,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/action"
 	"github.com/hashicorp/terraform-plugin-framework/action/schema"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -137,6 +138,56 @@ func (a *buildxBakeAction) ValidateConfig(ctx context.Context, req action.Valida
 	if c, ok := knownString(m.Content); ok && strings.TrimSpace(c) == "" {
 		resp.Diagnostics.AddAttributeError(path.Root("content"), "Empty content", "content must hold a bake definition when set.")
 	}
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	if names := bakePolicyTargetNames(ctx, &m); len(names) > 0 {
+		resp.Diagnostics.AddWarning("Bake target policy is not evaluated",
+			fmt.Sprintf("Bake target(s) %s carry a `policy`. Policies are parsed but not evaluated by this provider: the build runs as if the target had no policy, and a policy that would deny it does not stop it.",
+				strings.Join(names, ", ")))
+	}
+}
+
+// bakePolicyTargetNames returns the names of the targets this action would
+// build that carry a `policy`, sorted. It reads and parses the bake definition
+// at plan time, and returns nil when that is not possible yet (an unknown
+// input, a file that does not exist yet, a definition that does not parse):
+// Invoke reports those errors itself.
+func bakePolicyTargetNames(ctx context.Context, m *bakeActionModel) []string {
+	for _, unknown := range []bool{m.Files.IsUnknown(), m.Content.IsUnknown(), m.Targets.IsUnknown(), m.Variables.IsUnknown(),
+		m.Set.IsUnknown(), m.WorkingDir.IsUnknown()} {
+		if unknown {
+			return nil
+		}
+	}
+	var scratch diag.Diagnostics // errors here belong to Invoke
+	wd := "."
+	if v, ok := knownString(m.WorkingDir); ok && v != "" {
+		wd = expandHome(v)
+	}
+	if abs, err := filepath.Abs(wd); err == nil {
+		wd = abs
+	}
+	files, err := bakeInputs(stringListFrom(ctx, m.Files, &scratch), m.Content.ValueString(), wd)
+	if err != nil {
+		return nil
+	}
+	def, err := bakeParse(files, stringMapFrom(ctx, m.Variables, &scratch), bakeComposeLoader(ctx, wd))
+	if err != nil {
+		return nil
+	}
+	resolved, err := def.resolve(stringListFrom(ctx, m.Targets, &scratch), stringMapFrom(ctx, m.Set, &scratch))
+	if err != nil || scratch.HasError() {
+		return nil
+	}
+	var names []string
+	for _, t := range resolved.Targets {
+		if len(t.Policy) > 0 {
+			names = append(names, fmt.Sprintf("%q", t.Name))
+		}
+	}
+	sort.Strings(names)
+	return names
 }
 
 // bakeInputs collects the definition files.

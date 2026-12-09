@@ -36,6 +36,17 @@ manager and of `cdnode`, read from the daemons. It warns when the manager is
 on the containerd store, and exports `TF_ACC_CONTAINERD_HOST` only when
 `cdnode` really is on it (tests that need it skip otherwise).
 
+### Stale swarm state
+
+A run that never reached `harness-down` leaves the manager's and workers' data
+volumes behind, and the next `harness-up` brings their daemons back inside the
+old swarm, which breaks the plain pass and makes the `-SwarmInit` pass fail at
+`docker swarm init`. After the daemons answer, `harness-up` (`.ps1` and `.sh`)
+asks each of manager and worker1-4 for its swarm state, runs
+`docker swarm leave --force` on any that is not `inactive`, and prints one line
+(`harness-up: reset stale swarm state ...`) naming them. A clean start prints
+nothing.
+
 ### Docker Hub pull-through cache
 
 Every `harness-up` starts fresh daemons, and every node pulls `nginx`,

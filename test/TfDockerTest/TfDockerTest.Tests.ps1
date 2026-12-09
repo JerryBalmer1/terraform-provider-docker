@@ -154,6 +154,46 @@ Describe 'Invoke-TfCli deadline' {
     }
 }
 
+Describe 'terraform init retry' {
+    It 'retries only when the output says the plugin cache file is in use' {
+        $locked = 'Error: Failed to install provider: open C:\cache\terraform-provider-docker_v0.0.1.exe: The process cannot access the file because it is being used by another process.'
+        Test-TfInitRetryable -ExitCode 1 -Output @('x', $locked) | Should -BeTrue
+        Test-TfInitRetryable -ExitCode 1 -Output @('The file is Being Used By Another Process') | Should -BeTrue
+        Test-TfInitRetryable -ExitCode 1 -Output @('Error: Failed to query available provider packages') | Should -BeFalse
+        Test-TfInitRetryable -ExitCode 1 -Output @() | Should -BeFalse
+        Test-TfInitRetryable -ExitCode 0 -Output @($locked) | Should -BeFalse
+        Test-TfInitRetryable -ExitCode 124 -Output @($locked) | Should -BeFalse
+    }
+    Context 'Invoke-TfInit' {
+        BeforeEach {
+            $script:InitRuns = 0
+            InModuleScope TfDockerTest { $script:TfInitRetryDelays = @(0, 0, 0); $script:TfDeadline = $null }
+        }
+        It 'runs init again after a locked-file failure and returns the first success' {
+            Mock -ModuleName TfDockerTest Invoke-TfCli {
+                $script:InitRuns++
+                if ($script:InitRuns -lt 3) { [pscustomobject]@{ ExitCode = 1; Output = @('being used by another process') } }
+                else { [pscustomobject]@{ ExitCode = 0; Output = @('ok') } }
+            }
+            $r = Invoke-TfInit -WorkingDir $TestDrive -Arguments @('init')
+            $r.ExitCode | Should -Be 0
+            Should -Invoke -ModuleName TfDockerTest Invoke-TfCli -Times 3 -Exactly
+        }
+        It 'gives up after the configured retries' {
+            Mock -ModuleName TfDockerTest Invoke-TfCli { [pscustomobject]@{ ExitCode = 1; Output = @('being used by another process') } }
+            $r = Invoke-TfInit -WorkingDir $TestDrive -Arguments @('init')
+            $r.ExitCode | Should -Be 1
+            Should -Invoke -ModuleName TfDockerTest Invoke-TfCli -Times 4 -Exactly
+        }
+        It 'does not retry any other failure' {
+            Mock -ModuleName TfDockerTest Invoke-TfCli { [pscustomobject]@{ ExitCode = 1; Output = @('Error: checksum mismatch') } }
+            $r = Invoke-TfInit -WorkingDir $TestDrive -Arguments @('init')
+            $r.ExitCode | Should -Be 1
+            Should -Invoke -ModuleName TfDockerTest Invoke-TfCli -Times 1 -Exactly
+        }
+    }
+}
+
 Describe 'Harness safety' {
     BeforeEach { $env:TPD_EXAMPLE_ALLOW_HOST = $null }
     It 'Test-TfHarness is false without TF_ACC' {

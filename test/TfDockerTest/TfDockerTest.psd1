@@ -21,6 +21,8 @@
         'Get-TfPlatform'
         'Get-TfTerraformPath'
         'Invoke-TfCli'
+        'Invoke-TfInit'
+        'Test-TfInitRetryable'
         'Edit-TfExampleText'
         'Remove-HclBlock'
         'Get-TfExampleAllowlist'

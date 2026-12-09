@@ -1,0 +1,1428 @@
+{
+  "gate": "testacc",
+  "rows": [
+    {
+      "key": "TestAccActionContainerExport_basic",
+      "hash": "205cfff847cefabbeb6126c450fbb9d67a96f17346562ccd01ec189424f9d9a0",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3300
+    },
+    {
+      "key": "TestAccActionExec_basic",
+      "hash": "bbb353d2c7f46cb47cf1467f53c4fc99a7b53b248d1a29f612dc24e5902ead90",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 5130
+    },
+    {
+      "key": "TestAccActionImageImport_basic",
+      "hash": "119437f73e8f7f1cb8636d8ff321165c9187bbd14e1bb367efae74c2d134ac7b",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 1810
+    },
+    {
+      "key": "TestAccActionImagePrune_basic",
+      "hash": "928f335af93269dfdfb566ec9db36972d4c0beb06f85aaed3a822e1801669655",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 1600
+    },
+    {
+      "key": "TestAccActionImageSaveLoad_basic",
+      "hash": "5badf76f99bfb30b8937989f90833af182fec03cbba91bb85218534917eafada",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3240
+    },
+    {
+      "key": "TestAccActionNodeDrainActivate_basic",
+      "hash": "662c0da568440b52d00e1fc98c13dcb77a542514776989e95ddb5289684105e8",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 5260
+    },
+    {
+      "key": "TestAccActionNodePromoteDemote_basic",
+      "hash": "3ccf14c6ff95b0159eefcb3d143cdb46439c7f3b526140c140f0d9a7f16ff8fb",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2690
+    },
+    {
+      "key": "TestAccActionServiceScaleForceUpdateRollback_basic",
+      "hash": "9dd5e1bf11aa876e45d507f15999611e85551a8814b066b338235b52f423b610",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 87100
+    },
+    {
+      "key": "TestAccActionSwarmRotateCA_basic",
+      "hash": "41c42b4366f3493e7b5a070f24d4e57098d18a32a07322d09fb5ea00fc6a71fe",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 6040
+    },
+    {
+      "key": "TestAccActionSwarmRotateTokens_basic",
+      "hash": "bcd5b4e9aaa14b93b904ac2f6bdb5fd2fc6d35f27d59afeae881da62c4c3e43b",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2460
+    },
+    {
+      "key": "TestAccActionSwarmUnlockKey_basic",
+      "hash": "41c42b4366f3493e7b5a070f24d4e57098d18a32a07322d09fb5ea00fc6a71fe",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 1570
+    },
+    {
+      "key": "TestAccActionSystemPrune_basic",
+      "hash": "928f335af93269dfdfb566ec9db36972d4c0beb06f85aaed3a822e1801669655",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 1750
+    },
+    {
+      "key": "TestAccAuthCredentialHelperPull",
+      "hash": "f1ac73cbf11d95c784fc60befa3babc6e8b3b6a7badfdea0c38a8797bf1009d1",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3760
+    },
+    {
+      "key": "TestAccAuthRegistryCredentialsConfigJSON",
+      "hash": "f1ac73cbf11d95c784fc60befa3babc6e8b3b6a7badfdea0c38a8797bf1009d1",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 8210
+    },
+    {
+      "key": "TestAccAuthRegistryLoginEphemeral",
+      "hash": "4449fac90fc1c18af27d013c7a80010dab8c7ce6b0ac407d563b5859b6aaf813",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3110
+    },
+    {
+      "key": "TestAccBuildVerify_bakePolicyNotEvaluated",
+      "hash": "758da0c3bada5f4154bf6f6065495730604f44ec34fe218954e64c0f87a6ca8b",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2590
+    },
+    {
+      "key": "TestAccBuildVerify_dockerfileLabsFlagsRejected",
+      "hash": "ec42087ab47f319370a7261b8aa97d19556a3f219abc66cd74c41df87508d3f1",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 560
+    },
+    {
+      "key": "TestAccBuildVerify_kubernetesDriverAbsent",
+      "hash": "65c9064dcb70e4093c6d4dd351b9e17b120b668cbb64fba7442618d03c2b8881",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 570
+    },
+    {
+      "key": "TestAccBuildVerify_sbomProvenanceAttestations",
+      "hash": "56bdc4dbbc293448774f5831ec3549d9f7a17e30b68b9872676fb21cc66219af",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 23330
+    },
+    {
+      "key": "TestAccBuildxBake_basic",
+      "hash": "e705e7234f36936fc015b5ef51805e0faf83555622b4e55f1f9e76e11ee26bf4",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3720
+    },
+    {
+      "key": "TestAccBuildxBuilderCloud_live",
+      "hash": "f904712f14e959d4ac9fd38b8b03a7f20de03f08e9234295130a7df8a581f9af",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 0
+    },
+    {
+      "key": "TestAccBuildxBuilder_basic",
+      "hash": "c42c3c37fcad49d63250e3a1ffa2a0e5919c32d9b9fbed163ac2ddc4adc4ff6e",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 9980
+    },
+    {
+      "key": "TestAccBuildxDataSources_default",
+      "hash": "61c5e6f537a198b7de7cbe1c8620359d0684e1a5e972c8c27b1efc1c54ae0b82",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 1520
+    },
+    {
+      "key": "TestAccBuildxP53_multiPlatform",
+      "hash": "96c627bccf9f177dc5397cf44a31f692a303eaa87a3d7778fa23fe3ab0e41635",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 5180
+    },
+    {
+      "key": "TestAccComposeActions",
+      "hash": "c3d053ee2b5914acbaf6f04f445ca09704900a5fa08ff14a960f130498f89fab",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 9240
+    },
+    {
+      "key": "TestAccComposeDataSources",
+      "hash": "376a6118cede3f90ad7ecd94c4f777b994ef55130fcd43b6262425e3c4fe6d65",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 10950
+    },
+    {
+      "key": "TestAccComposeImageActions",
+      "hash": "32a88d9db5664ef086a835266703009e585b135e8537a9639825b4c0b430b216",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2360
+    },
+    {
+      "key": "TestAccComposeLifecycleK",
+      "hash": "c1968b2e0d1cf752668ccd08bfdfa6121c732894dd291a7e1eb2efe6743bb390",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 23990
+    },
+    {
+      "key": "TestAccComposeLocal",
+      "hash": "cb8bc4306a2692a780cb53e63849ce42511a4104388b45063a30d8889ae0dc47",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 19090
+    },
+    {
+      "key": "TestAccComposeP6cZProjectRoundTrip",
+      "hash": "5f9b452015d0eb08044c996701f02863f2df245b4e33e8f96ae5c9d6655a2972",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3240
+    },
+    {
+      "key": "TestAccComposeParity",
+      "hash": "a813f10aad06009817861e17d18b971c740a97be2f731b218e67c73d7bea3fe5",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 425640
+    },
+    {
+      "key": "TestAccComposePushIgnoreMissingP6bV",
+      "hash": "6cafeb7025b27a05566d47c62e4f3974134687a742d56d5ecdc48b9c41fad904",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2600
+    },
+    {
+      "key": "TestAccComposeRunDepsP6bV",
+      "hash": "8e66b164971c3e434872c69e460d456296c2efa70cb5b7e200f1e3029caa53a8",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 8210
+    },
+    {
+      "key": "TestAccComposeSwarm",
+      "hash": "cb8bc4306a2692a780cb53e63849ce42511a4104388b45063a30d8889ae0dc47",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 10650
+    },
+    {
+      "key": "TestAccComposeSwarmEnvK",
+      "hash": "b521ad491d789532e4f365a7a4644303e8ab330c255c2446a6ef75f23b94d59c",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 23330
+    },
+    {
+      "key": "TestAccComposeVerifyBuildSSHPath",
+      "hash": "fb130c3afe7d6c4a713fa99da942d9362d71e97c7dda3c941e00e3c4b9937478",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2080
+    },
+    {
+      "key": "TestAccComposeVerifyDevelop",
+      "hash": "ea4b825389852ab82fe49237d5d813f602a745de17ad235b4ca4c8a6907f8e56",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 4280
+    },
+    {
+      "key": "TestAccComposeVerifyModels",
+      "hash": "ea4b825389852ab82fe49237d5d813f602a745de17ad235b4ca4c8a6907f8e56",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 4210
+    },
+    {
+      "key": "TestAccComposeVerifyNoCLI",
+      "hash": "ea4b825389852ab82fe49237d5d813f602a745de17ad235b4ca4c8a6907f8e56",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 9080
+    },
+    {
+      "key": "TestAccComposeVerifyOutOfBand",
+      "hash": "ea4b825389852ab82fe49237d5d813f602a745de17ad235b4ca4c8a6907f8e56",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 25370
+    },
+    {
+      "key": "TestAccComposeVerifyPreStartPerReplica",
+      "hash": "a813f10aad06009817861e17d18b971c740a97be2f731b218e67c73d7bea3fe5",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2110
+    },
+    {
+      "key": "TestAccComposeVerifyPublishApp",
+      "hash": "6f1a25325c56f8025311e7496617d69eb25122977d798c7999de46f8096aafaf",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 450
+    },
+    {
+      "key": "TestAccComposeVerifyUseAPISocket",
+      "hash": "a813f10aad06009817861e17d18b971c740a97be2f731b218e67c73d7bea3fe5",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 65240
+    },
+    {
+      "key": "TestAccConnectVerify_apiVersionPin",
+      "hash": "01c0e0ee34848f39de7b177efcf085f1d1a94251a6f576bfec3ec9eb408e6193",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2840
+    },
+    {
+      "key": "TestAccConnectVerify_cliContext",
+      "hash": "f1f92f2ad88a66c72c9be4e02a8d39ef3ce75d58739e46ad17eec87a8f3627e9",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3790
+    },
+    {
+      "key": "TestAccConnectVerify_minAPIVersionFloor",
+      "hash": "01c0e0ee34848f39de7b177efcf085f1d1a94251a6f576bfec3ec9eb408e6193",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2180
+    },
+    {
+      "key": "TestAccContainerP3_capabilities",
+      "hash": "8fff68709f4698d179fc8ed7e83c2f23dcf2b4606f3a689f535b3b14a046d4b9",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3930
+    },
+    {
+      "key": "TestAccContainerP3_gpusNoDriver",
+      "hash": "17d0cdd194025602c90d50bfdbf36f619bccf581db9aea6f9fbe46262ff3db8a",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 1220
+    },
+    {
+      "key": "TestAccContainerP3_imageDefaults",
+      "hash": "8fff68709f4698d179fc8ed7e83c2f23dcf2b4606f3a689f535b3b14a046d4b9",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 4080
+    },
+    {
+      "key": "TestAccContainerP3_ipv6Address",
+      "hash": "4ef7b59a6c89e13f81e9ab22bb27c5aff39b8e5262ce6fa50cb8fb27eafd36d8",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 5120
+    },
+    {
+      "key": "TestAccContainerP3_laneCAttributes",
+      "hash": "8fff68709f4698d179fc8ed7e83c2f23dcf2b4606f3a689f535b3b14a046d4b9",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 4150
+    },
+    {
+      "key": "TestAccContainerP3_mustRunRestart",
+      "hash": "8fff68709f4698d179fc8ed7e83c2f23dcf2b4606f3a689f535b3b14a046d4b9",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 7240
+    },
+    {
+      "key": "TestAccContainerP3_removeLimitsReplaces",
+      "hash": "8fff68709f4698d179fc8ed7e83c2f23dcf2b4606f3a689f535b3b14a046d4b9",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 15380
+    },
+    {
+      "key": "TestAccContainerP53_createdNotStarted",
+      "hash": "0aa1482cbf01138e3558581bf71420b467f1f198db0363c487b1ab98daf1e778",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 4730
+    },
+    {
+      "key": "TestAccContainerP53_exited",
+      "hash": "0aa1482cbf01138e3558581bf71420b467f1f198db0363c487b1ab98daf1e778",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 4970
+    },
+    {
+      "key": "TestAccContainerP53_startStopInspect",
+      "hash": "0aa1482cbf01138e3558581bf71420b467f1f198db0363c487b1ab98daf1e778",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 10660
+    },
+    {
+      "key": "TestAccContainerP5_gapAttributes",
+      "hash": "08626a845b9330b0a7e5f67b94c9133dbb74cfa26593fa28a4f182b8ec610618",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3390
+    },
+    {
+      "key": "TestAccContainerP5_networksInPlace",
+      "hash": "08626a845b9330b0a7e5f67b94c9133dbb74cfa26593fa28a4f182b8ec610618",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 9520
+    },
+    {
+      "key": "TestAccContainerP6a_umask",
+      "hash": "d85125fa9666b60d17e7cfd72814d96e77e5e5c569ee75ba28344c75eee0f616",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3360
+    },
+    {
+      "key": "TestAccContainerRun_basic",
+      "hash": "c623b28da592bc3116e0e72fbb994c95054573e33ef9eec1fd34895adc4b5f12",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2370
+    },
+    {
+      "key": "TestAccContainerVerify_blkio",
+      "hash": "43f3e41205113b4b576ef8fd9e4870cc3d23fc3307f0d7e8368068d42b9ddfc0",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 1750
+    },
+    {
+      "key": "TestAccContainerVerify_desiredStates",
+      "hash": "4884811f5ff72945e61f1885639b89b6e49933dc4d59d2475369e5e602608231",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 8380
+    },
+    {
+      "key": "TestAccContainerVerify_dualStackPorts",
+      "hash": "4884811f5ff72945e61f1885639b89b6e49933dc4d59d2475369e5e602608231",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3300
+    },
+    {
+      "key": "TestAccContainerVerify_failedStartIsTracked",
+      "hash": "d86447cfd452487cd0526b05f66275154a7dff855caa3c3e7c230ea8e4602b4a",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 1590
+    },
+    {
+      "key": "TestAccContainerVerify_filesOwner",
+      "hash": "80275733ebb5b0c624edadda7b1899fe21558f5309e1a16c743a8e52c5444829",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 4560
+    },
+    {
+      "key": "TestAccContainerVerify_macAddress",
+      "hash": "4884811f5ff72945e61f1885639b89b6e49933dc4d59d2475369e5e602608231",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3690
+    },
+    {
+      "key": "TestAccContainerVerify_minimalRefreshClean",
+      "hash": "80275733ebb5b0c624edadda7b1899fe21558f5309e1a16c743a8e52c5444829",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 7990
+    },
+    {
+      "key": "TestAccContainerVerify_oomAndDeviceCgroupRules",
+      "hash": "4884811f5ff72945e61f1885639b89b6e49933dc4d59d2475369e5e602608231",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 4520
+    },
+    {
+      "key": "TestAccContainer_basic",
+      "hash": "dd493ffc04b9524ca634ba61471a25721ac51c98cf938b001f3d985a6c090429",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 11460
+    },
+    {
+      "key": "TestAccCopContainerCp",
+      "hash": "cd12b3a78c7e2e46e4ba87b8171515ed6278787f5c042cc1af9fcf9ca1a8d100",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3160
+    },
+    {
+      "key": "TestAccCopContainerDataSources",
+      "hash": "b46d794cde8fc35f28908f7acc4816bc0a5a36f03e96fc326028791154a698a8",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3910
+    },
+    {
+      "key": "TestAccCopContainerUnpauseNotPaused",
+      "hash": "1b667258d0181a8611027903bea93a007e75539ea446519e42141a656ac9065a",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3400
+    },
+    {
+      "key": "TestAccCopContainerVerbs",
+      "hash": "1b667258d0181a8611027903bea93a007e75539ea446519e42141a656ac9065a",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 10020
+    },
+    {
+      "key": "TestAccCopContainerWait",
+      "hash": "cd12b3a78c7e2e46e4ba87b8171515ed6278787f5c042cc1af9fcf9ca1a8d100",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 1990
+    },
+    {
+      "key": "TestAccDockerConfigBasic",
+      "hash": "bb57c48f298d852b4f1019a65382ace77b0534c94e6471d2ec1118d36c4dfa18",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 18700
+    },
+    {
+      "key": "TestAccDockerConfigP3_importFillsData",
+      "hash": "06076ab2058ff3c84f238ac4cba5041224f174c904d919e744e77d77bf9a9f4e",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 5620
+    },
+    {
+      "key": "TestAccDockerConfigWriteOnly",
+      "hash": "bb57c48f298d852b4f1019a65382ace77b0534c94e6471d2ec1118d36c4dfa18",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 5020
+    },
+    {
+      "key": "TestAccDockerfileDataSource_basic",
+      "hash": "1f28bd65d992a835a7d0d8d34f01c5435c076c3af067762f4941a5b74569ca6a",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2960
+    },
+    {
+      "key": "TestAccE2EImageToService",
+      "hash": "9d23a1872fd6a2210ef352b6cff34c040db36c7c9f3d4c6d1b9c15bfbe2b3ca1",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 32270
+    },
+    {
+      "key": "TestAccE2EOverlayDataPlane",
+      "hash": "ed22f75c1040e2a91c5079399ed3f6e1cf8fc8596eeee7b23184bfd1f45900ff",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 47770
+    },
+    {
+      "key": "TestAccE2ESwarmLeaveStoppedWorker",
+      "hash": "e92b4efb4e2455e25498459a523401e8cf04552ee7c4ead931aa3e8ceff088d6",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 57760
+    },
+    {
+      "key": "TestAccExecOutputEphemeral",
+      "hash": "220e0847579eab5155c3e2eabd15fa411446d93734e9702d961fc991409d2110",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 4110
+    },
+    {
+      "key": "TestAccExecOutputEphemeralStdinP6bV",
+      "hash": "3557378212ed816df0ac9d69be41ec7f2a89bdac97236ce2d11aa9b39ff2797f",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3930
+    },
+    {
+      "key": "TestAccExecStdinP6bV",
+      "hash": "7e057c217ff7cb03f486af46700c6b37245f2221fc4098618192a1a25110ed2d",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3150
+    },
+    {
+      "key": "TestAccImageAttestations",
+      "hash": "c3e24481485d7c1507191c7be5c55a94b68517286c8cbae60d360d03a94043e9",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2360
+    },
+    {
+      "key": "TestAccImageBuild",
+      "hash": "bf5d77ececa06ed583412a9ff86372231b70ac14be1615ecd5eb496ff6338795",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 8330
+    },
+    {
+      "key": "TestAccImageBuildKit",
+      "hash": "060188016f2f3ad8fae8a76e40954703c0232efaa60b48033597e1283d854201",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 5910
+    },
+    {
+      "key": "TestAccImageBuildStages",
+      "hash": "a8c9d1c96c01724e94e719c5050d89f54bc416b57e35ed5020c027645725c764",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3160
+    },
+    {
+      "key": "TestAccImageCommitAction",
+      "hash": "7c06a5e054706cbb2bf3a8351b67db171f34c0eb755c816526b3040442aca28c",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3760
+    },
+    {
+      "key": "TestAccImageCommitActionConfigR",
+      "hash": "4a09e1447e1b642512469efcb5aa8db0f80b44164d8cff167821c54f29b76490",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3720
+    },
+    {
+      "key": "TestAccImageContractOutputs",
+      "hash": "471d42ffd797f91d65836ca56977e26a8e6a484f99e58227fd2f90be7838141a",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2690
+    },
+    {
+      "key": "TestAccImageDataSource",
+      "hash": "b9744973012e51e5c47e96568fcb6da756af8d2386a9c7a42ca4a7c5fa7fa921",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2380
+    },
+    {
+      "key": "TestAccImageLoadQuietR",
+      "hash": "7021cb8231c117bcac1b278d343da67746810a26f95df7c32c47d9702378bec1",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 4130
+    },
+    {
+      "key": "TestAccImageP3_relativeContext",
+      "hash": "cb8bc4306a2692a780cb53e63849ce42511a4104388b45063a30d8889ae0dc47",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 8350
+    },
+    {
+      "key": "TestAccImageP3_unreadableContext",
+      "hash": "cb8bc4306a2692a780cb53e63849ce42511a4104388b45063a30d8889ae0dc47",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 5670
+    },
+    {
+      "key": "TestAccImageP6a_loadMultiPlatform",
+      "hash": "2ee7e1080a8c08041316caf1ef7ef36eb7d76bc0bc19a1e6250a0003d2c63a01",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2750
+    },
+    {
+      "key": "TestAccImagePull",
+      "hash": "00b23617b360ccbaa92fd4f7637b8e4fff9b4c33cd90fc05d666b5371f9285a6",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3490
+    },
+    {
+      "key": "TestAccImageSearch",
+      "hash": "c2db04db88028d623054b34df1ddfe8bc0ae59f96439596578e3c5ec1174c69b",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2670
+    },
+    {
+      "key": "TestAccImageVerify_digestOutputs",
+      "hash": "ee4f3bd15f67908cbba7fa5b1e7eaaa24494e799f177aa46b97f224efc6549bb",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2110
+    },
+    {
+      "key": "TestAccImageVerify_importByName",
+      "hash": "ee4f3bd15f67908cbba7fa5b1e7eaaa24494e799f177aa46b97f224efc6549bb",
+      "status": "fail",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3700
+    },
+    {
+      "key": "TestAccImageVerify_twoTagsDestroyOne",
+      "hash": "e8d6ed8043361bdc1ac816d5a878904486a5227d60d3a8222491b700c8cc2f25",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 4620
+    },
+    {
+      "key": "TestAccListSecretQuery",
+      "hash": "a7f455f20abf8433863fff7a841e115c5fb79915e002bc9e6f2f9ae73795f78e",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2080
+    },
+    {
+      "key": "TestAccMoveFromKreuzwerker",
+      "hash": "515e88ad984644d1b1d20a66b4ba388bfffafda8e32c34caf228801216e0942a",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 17450
+    },
+    {
+      "key": "TestAccNetworkConfigOnlyP6bZ2",
+      "hash": "f9548140734109c8abdd1a242e357b0b7f1b60b2e2c65ff8f6f71d3e4f2c4866",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2050
+    },
+    {
+      "key": "TestAccNetworkDataSource_basic",
+      "hash": "dff585c19343c0aa9c42bf7eb9732a692791e8e810b49c363779ccd4c7dc7780",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2580
+    },
+    {
+      "key": "TestAccNetworkP6bW_ipv4DisabledPool",
+      "hash": "4bb5911db5abc6c062fcbb3d2e7a20f275ecec3ad0aedfe4920908869624f621",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2650
+    },
+    {
+      "key": "TestAccNetwork_basic",
+      "hash": "ad96bf4c96ee5a1e7dfb52c877f4abf5082ebba402dd90c11a495f01926acbcc",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3100
+    },
+    {
+      "key": "TestAccNodeResourceP53_name",
+      "hash": "2deb98eca678cd10faa5493b87f415ea606e47bc3f93c83a7d6698c6e40d6484",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2680
+    },
+    {
+      "key": "TestAccNodeResource_basic",
+      "hash": "1d738dfce5f1b6eb0aa7d01b4cfe51a454976da3ad9f7e40f4040cc0773f1593",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 4820
+    },
+    {
+      "key": "TestAccNpipeSmoke",
+      "hash": "ee00ffb07d3e2708f975f9f18145bfd32a72c305e4730a868e1f228e59456c5c",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 0
+    },
+    {
+      "key": "TestAccObjClusterVolume",
+      "hash": "8a0b44ab3d98e2b588e61aab31be0ddce5de9df32d5ef9dab93724cacf954656",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3150
+    },
+    {
+      "key": "TestAccObjNetworksVolumesDataSources",
+      "hash": "6ab530efa7fbb971210ebb432c4897e496a3abb138209dcf0ba703fb1f636582",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2470
+    },
+    {
+      "key": "TestAccObjPluginCreatePush",
+      "hash": "686a502316c949c9048b260a751aaba87bf945b7f31945d0a80b41b170b03fb7",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3720
+    },
+    {
+      "key": "TestAccObjPluginsDataSource",
+      "hash": "31349bfde5443876e59caa1d7bb66510cd2bde6fd8cfc6cc643b5bfd0f285712",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 1730
+    },
+    {
+      "key": "TestAccObjPruneActions",
+      "hash": "835b8015e80fe68b495e66fa7ddbf68b94a8ba09d7067b9c63dacc188ddae04d",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2520
+    },
+    {
+      "key": "TestAccObjSystemDataSources",
+      "hash": "18f6b83b14526e648060360586898424a1459afb7da4313ecb37c5a3c0c4d23e",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 1800
+    },
+    {
+      "key": "TestAccOwnerLabelSwarm_workload",
+      "hash": "b8bd0cda651c93578926ee733372d848d0af38dc11578bb2a6876b23b8e7500e",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 50900
+    },
+    {
+      "key": "TestAccOwnerLabel_singleHost",
+      "hash": "b86ccae331a9088c0e996004e0562fe3da2f370919777af32697d12e6fbd1e03",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 6800
+    },
+    {
+      "key": "TestAccOwnerLabel_swarmInit",
+      "hash": "028ac3bf739a96f08ea610af3d629ea6de516e19668f82ab9e5805cdfe4a529f",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3220
+    },
+    {
+      "key": "TestAccP3ContainersDataSource",
+      "hash": "ee26e663d7b3a195af17c0efcd3e28dbfcb38c721e6530e28b37bd2d48f3d996",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3480
+    },
+    {
+      "key": "TestAccP3LogsDataSource",
+      "hash": "c98a4425fd64f638ae2cd80e799afd8a52ee519897227ac5a6bb60117cc80ae6",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3370
+    },
+    {
+      "key": "TestAccP3RegistryImageDataSources",
+      "hash": "cc4f9b0326f503a402c0a5fa28b4c22e1e6ee28fbedbfccab38b05b8e89acaa1",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 17230
+    },
+    {
+      "key": "TestAccP3SwarmListDataSources",
+      "hash": "b7aef262d0fc4d8c9bf1bdd9de8a0dd05a454a8df9ecc5eb84aa30601f4ee2d3",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2230
+    },
+    {
+      "key": "TestAccP6cImageDataRoundTrip",
+      "hash": "29b012786fa81b02cafe48e768dace9b042f001ecc81f87166cf01cd9b61d76b",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 5260
+    },
+    {
+      "key": "TestAccP6cSContainerRoundTrip",
+      "hash": "e29a126eb4a3b8d453a0acf867125f07b77d1077a0555ef50058443b2baaf7eb",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 26290
+    },
+    {
+      "key": "TestAccP6cSService",
+      "hash": "578f26fe6853ab4bcd614bc7e83f8ef0ed3729cf40069c9b29edf77138d32bba",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 20
+    },
+    {
+      "key": "TestAccPlugin_basic",
+      "hash": "53ed6dc6978a8fe67a4a0316597052a9a3f87337e6fe48f17d8d4491d5a1cfea",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 5720
+    },
+    {
+      "key": "TestAccProviderP3_TLS",
+      "hash": "1e5d9e0d9db150daca54d34904bc86cccddcc9f2d8e3a3ddb85c7863397e3a7f",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 4230
+    },
+    {
+      "key": "TestAccProviderP3_TLSFromEnv",
+      "hash": "1e5d9e0d9db150daca54d34904bc86cccddcc9f2d8e3a3ddb85c7863397e3a7f",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2270
+    },
+    {
+      "key": "TestAccProviderP3_TLSRequiresClientCert",
+      "hash": "1e5d9e0d9db150daca54d34904bc86cccddcc9f2d8e3a3ddb85c7863397e3a7f",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 1340
+    },
+    {
+      "key": "TestAccRegistryImage",
+      "hash": "02a0dac2eed39a94a0b505667a9ec9068b0a4eddf9bf29aef07f7cc5c92f5d98",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 4220
+    },
+    {
+      "key": "TestAccRegistryImageDataInsecureSkipVerify",
+      "hash": "380208fbc5ec493c213bb03023ae6138131e8d28eb3db10a2526ad8c77d18339",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2260
+    },
+    {
+      "key": "TestAccRegistryImageDataSource",
+      "hash": "3eff6d32b977575a375a6ddcff3bcc27e8f3ef8768809069cdac6c8e061f8a47",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 1910
+    },
+    {
+      "key": "TestAccRegistryImageP3_pushDeleteKeep",
+      "hash": "cb8bc4306a2692a780cb53e63849ce42511a4104388b45063a30d8889ae0dc47",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 6720
+    },
+    {
+      "key": "TestAccRegistryImagePlatformR",
+      "hash": "59943a8d91ebd385b650ddfa44449d00857685fad86e293073f39718f74e4437",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3100
+    },
+    {
+      "key": "TestAccRegistryLogin",
+      "hash": "7a4a114d69ceb47c9ffac10c2f8915cbfd65087a3d4aab0595bc3bea0a5cb0ee",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2080
+    },
+    {
+      "key": "TestAccRegistryManifestList",
+      "hash": "35313142ca4626c3fc5fe2d99b2fa56dbca5fec3275d65d3a3f1adcd59cd202c",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 5100
+    },
+    {
+      "key": "TestAccRegistryTokenEphemeral",
+      "hash": "0c34e164c14c648efc9302d9a7512df10245a732f2c5df4355bbcb20a6c2c538",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3460
+    },
+    {
+      "key": "TestAccSecretAuthWriteOnlyNotInState",
+      "hash": "216ccc84190df3938877f43647e715f42e7d43848d88885984dd67f2eeda80e0",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 1750
+    },
+    {
+      "key": "TestAccSecretBasic",
+      "hash": "0be683d03c7120c34c74c313053d4d25322577a8c611aab585155db7b75260ad",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2200
+    },
+    {
+      "key": "TestAccSecretP53_templating",
+      "hash": "f2e70072d3006d7cc27eac2ba04b2b5a4f72e8c53563baa4263a506e67c1b677",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3110
+    },
+    {
+      "key": "TestAccSecretWriteOnly",
+      "hash": "0be683d03c7120c34c74c313053d4d25322577a8c611aab585155db7b75260ad",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2910
+    },
+    {
+      "key": "TestAccServiceBasic",
+      "hash": "c730b82954488277f563df59484b54b34b4e0f6d303b971f383751e7b604a7fa",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 40720
+    },
+    {
+      "key": "TestAccServiceP3_fileNameDefault",
+      "hash": "d5627a39373ffdc83399e7c2c3d9baa757f8c371d3a49c260c315a5536858532",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 27190
+    },
+    {
+      "key": "TestAccServiceP3_forceUpdate",
+      "hash": "d5627a39373ffdc83399e7c2c3d9baa757f8c371d3a49c260c315a5536858532",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 69880
+    },
+    {
+      "key": "TestAccServiceP3_globalMode",
+      "hash": "d5627a39373ffdc83399e7c2c3d9baa757f8c371d3a49c260c315a5536858532",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 24200
+    },
+    {
+      "key": "TestAccServiceP3_jobModes",
+      "hash": "d5627a39373ffdc83399e7c2c3d9baa757f8c371d3a49c260c315a5536858532",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 27080
+    },
+    {
+      "key": "TestAccServiceP3_laneCAttributes",
+      "hash": "0fb1ea0bc82c6997325b840fa66788506a3066d055c153325f04ea48d3ac7e40",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 99390
+    },
+    {
+      "key": "TestAccServiceP53_containerFields",
+      "hash": "ac3e456d339f002fe46771ff973b6f08667589e237077ab08a0ccc3cf23307e4",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 10700
+    },
+    {
+      "key": "TestAccServiceP53_daemonDropsMountFields",
+      "hash": "ac3e456d339f002fe46771ff973b6f08667589e237077ab08a0ccc3cf23307e4",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 160
+    },
+    {
+      "key": "TestAccServiceP6a_swapResources",
+      "hash": "25be2ccc585c9a92f284fbdac61c9b9666440c4d38328a56a8c86aeaa22d18e8",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 43690
+    },
+    {
+      "key": "TestAccServiceP6cF_globalGenerateConfig",
+      "hash": "06c96487d5b35b9e83c885f187616570aef6687a97c915ea71b5e48bb62f8516",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 4450
+    },
+    {
+      "key": "TestAccStackBasic",
+      "hash": "cb8bc4306a2692a780cb53e63849ce42511a4104388b45063a30d8889ae0dc47",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 13730
+    },
+    {
+      "key": "TestAccStackDataSources",
+      "hash": "f2efb61b3f89293de554c684f641f7ba8f1ae7a12d078deccb0867bec53e7d96",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 8790
+    },
+    {
+      "key": "TestAccStackP3_aliasAndVolumes",
+      "hash": "1c50a0a65ed7b3a95a7dcd35cb77c81d104391778f46b0856e1886299f72c395",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 30040
+    },
+    {
+      "key": "TestAccStackP3_updateResubmits",
+      "hash": "923133cc933c76286690e0f560e5261b5776475b20878514eec04d57b6611866",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 82400
+    },
+    {
+      "key": "TestAccSwarmDataSources",
+      "hash": "d1893d15b481b25de8b3c034b9c041bf364404a40b723d7505d93dccb17ff2e4",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 21260
+    },
+    {
+      "key": "TestAccSwarmInitP3_autolock",
+      "hash": "37735588e3042f203d8427895e905fcce580acb0f7468394d1b0219a19df7bec",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 7710
+    },
+    {
+      "key": "TestAccSwarmInitP3_autolockAtCreate",
+      "hash": "37735588e3042f203d8427895e905fcce580acb0f7468394d1b0219a19df7bec",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3560
+    },
+    {
+      "key": "TestAccSwarmInitP3_lockedManagerTLS",
+      "hash": "37735588e3042f203d8427895e905fcce580acb0f7468394d1b0219a19df7bec",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 12150
+    },
+    {
+      "key": "TestAccSwarmInitP53_spec",
+      "hash": "9095104d6d76dfa1de5fcafdff43ccfe1beaff5c3d60a5bf224c623752383bd8",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 4660
+    },
+    {
+      "key": "TestAccSwarmInitP6a_taskDefaults",
+      "hash": "1ce5391efef97dfeae38bd42c0a6768bc0f81684b1b828171a0036ea2dfd32f1",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 1510
+    },
+    {
+      "key": "TestAccSwarmInit_basic",
+      "hash": "5414190284d7fdfab64b0ef383e9be34f7f80c6dbd489d2d64a5771808691642",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3940
+    },
+    {
+      "key": "TestAccSwarmNodeP3_adoptJoined",
+      "hash": "b67f2f9270c83c5959bbe72479362888eb1213544ef882a4a3c0ceb1a89d99ac",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 23310
+    },
+    {
+      "key": "TestAccSwarmNodeP3_gpuPlacement",
+      "hash": "d9596e8a5df096457d3e4ef7119e82f0579dc3e91003f27798155731356627f9",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 39540
+    },
+    {
+      "key": "TestAccSwarmNodeP3_importThenApply",
+      "hash": "b67f2f9270c83c5959bbe72479362888eb1213544ef882a4a3c0ceb1a89d99ac",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 16650
+    },
+    {
+      "key": "TestAccSwarmNode_basic",
+      "hash": "0c9ca0a5445d5938484ca5dfdd1e76b4f5384052d5099cb3dd7dc95facbbe75c",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 22380
+    },
+    {
+      "key": "TestAccSwarmNode_twoWorkersPromote",
+      "hash": "0c9ca0a5445d5938484ca5dfdd1e76b4f5384052d5099cb3dd7dc95facbbe75c",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 22820
+    },
+    {
+      "key": "TestAccSwarmTokensEphemeral",
+      "hash": "64adfb118d13806c6ee630e7dd56922fce2626dcc58449e4e683442dbd39de36",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2160
+    },
+    {
+      "key": "TestAccSwarmTokensEphemeralNotInState",
+      "hash": "c21b0716b57de6e2f5c0a00623cbca0e294fa589e32cb92f028171f343d8777b",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 2030
+    },
+    {
+      "key": "TestAccSwarmTokens_basic",
+      "hash": "7e211d1ca3c2843d52f8675150abee0dae4ec4ebf4f96b3aef4b8303ee57ddcb",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 10660
+    },
+    {
+      "key": "TestAccSwarmVerify_serviceDeleteWaitsForTasks",
+      "hash": "38024d0bb8e5c1147f520d5430799292c5469cf2faa95747e18885263f16caf5",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 10
+    },
+    {
+      "key": "TestAccTag_basic",
+      "hash": "cb8bc4306a2692a780cb53e63849ce42511a4104388b45063a30d8889ae0dc47",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3060
+    },
+    {
+      "key": "TestAccVolumeDataSource_basic",
+      "hash": "f08ab4957cbd1c42e1106a1a40c33d5b22741e96fe4044babe2bbb26e946bc88",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 8530
+    },
+    {
+      "key": "TestAccVolumeP3_refusesExistingName",
+      "hash": "96e23d14b65c3e79698fe9a0fa87e39aa659f7202ab7028e77b18d8e9c66c4a8",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 870
+    },
+    {
+      "key": "TestAccVolumeP6bW_unnamed",
+      "hash": "0162151afe1eb9624b8bf4bc1962075fe755144245e751942c4f37852c805459",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3820
+    },
+    {
+      "key": "TestAccVolume_basic",
+      "hash": "80c126bb210b7a13935740535184f8ec8b3d71023ed0eb729f72d18a0f9628d5",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 3720
+    },
+    {
+      "key": "TestAccWPluginCreateEnable",
+      "hash": "caef7ad6cb022b024f5c63ffa4e30b34fab895ed83f517eedb4b7a2f74c7f9d9",
+      "status": "pass",
+      "passed_at": "2026-12-09T00:34:35Z",
+      "commit": "a82ffa4+dirty",
+      "duration_ms": 5990
+    }
+  ]
+}

@@ -24,6 +24,7 @@ import (
 	"os"
 	"path"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -60,8 +61,9 @@ func containerUploadBlockSchema() schema.ListNestedBlock {
 	sib := func(name string) fwpath.Expression { return fwpath.MatchRelative().AtParent().AtName(name) }
 	return schema.ListNestedBlock{
 		MarkdownDescription: "Files written into the container with `PutContainerArchive` after create and before start (like `docker cp`). " +
-			"Each block sets exactly one of `content`, `content_base64` or `source`. The parent directory of `path` must already exist " +
-			"in the image. Files are not read back from the daemon. Changing a file forces a new container, unless the container " +
+			"Each block sets exactly one of `content`, `content_base64` or `source`. Parent directories of `path` that do not exist in the image " +
+			"are created (owned by root, mode `0755`; `uid`, `gid` and `mode` apply to the file only); existing directories are not changed. " +
+			"Files are not read back from the daemon. Changing a file forces a new container, unless the container " +
 			"is stopped and `state = \"created\"`, in which case the files are copied in place. " +
 			"To copy files into a running container at any time use the `docker_container_cp` action.",
 		PlanModifiers: []planmodifier.List{containerUploadReplaceIf()},
@@ -142,6 +144,10 @@ type containerUploadItem struct {
 	File string
 	Dir  string
 	Tar  []byte
+	// Hdr and Data are the file entry again, to rebuild the tar with directory entries in front of it when Dir
+	// does not exist in the container.
+	Hdr  tar.Header
+	Data []byte
 }
 
 // containerUploadContent resolves the bytes of one upload.
@@ -222,7 +228,56 @@ func containerUploadTar(u containerUploadModel, now time.Time) (containerUploadI
 	if err := tw.Close(); err != nil {
 		return containerUploadItem{}, err
 	}
-	return containerUploadItem{File: file, Dir: path.Dir(file), Tar: buf.Bytes()}, nil
+	return containerUploadItem{File: file, Dir: path.Dir(file), Tar: buf.Bytes(), Hdr: *hdr, Data: data}, nil
+}
+
+// containerUploadWithDirs builds the tar for an upload whose directory does not exist: the directories in missing (top
+// down, names relative to the existing directory they are extracted into) as root-owned 0755 entries, then the file
+// with its path relative to the same directory.
+func containerUploadWithDirs(it containerUploadItem, missing []string) ([]byte, error) {
+	var buf bytes.Buffer
+	tw := tar.NewWriter(&buf)
+	rel := ""
+	for _, d := range missing {
+		rel += d + "/"
+		if err := tw.WriteHeader(&tar.Header{Typeflag: tar.TypeDir, Name: rel, Mode: 0o755, ModTime: it.Hdr.ModTime, Format: tar.FormatPAX}); err != nil {
+			return nil, err
+		}
+	}
+	hdr := it.Hdr
+	hdr.Name = rel + path.Base(it.File)
+	if err := tw.WriteHeader(&hdr); err != nil {
+		return nil, err
+	}
+	if _, err := tw.Write(it.Data); err != nil {
+		return nil, err
+	}
+	if err := tw.Close(); err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), nil
+}
+
+// containerUploadMissing walks up from dir to the nearest directory that exists in the container and returns it with
+// the missing directory names below it, top down. An ancestor that exists but is not a directory is an error.
+func containerUploadMissing(ctx context.Context, pd *providerData, id, dir string) (string, []string, error) {
+	var missing []string
+	for cur := dir; cur != "/" && cur != "." && cur != ""; cur = path.Dir(cur) {
+		st, err := pd.Client.ContainerStatPath(ctx, id, client.ContainerStatPathOptions{Path: cur})
+		if err == nil {
+			if !st.Stat.Mode.IsDir() && st.Stat.Mode&os.ModeSymlink == 0 {
+				return "", nil, fmt.Errorf("%s exists in the container and is not a directory", cur)
+			}
+			slices.Reverse(missing)
+			return cur, missing, nil
+		}
+		if !isNotFound(err) {
+			return "", nil, err
+		}
+		missing = append(missing, path.Base(cur))
+	}
+	slices.Reverse(missing)
+	return "/", missing, nil
 }
 
 // containerPrepareUploads builds every upload's tar before anything is sent,
@@ -240,11 +295,33 @@ func containerPrepareUploads(in []containerUploadModel) ([]containerUploadItem, 
 	return out, nil
 }
 
-// containerApplyUploads copies each prepared file into the container.
+// containerApplyUploads copies each prepared file into the container. The Engine refuses a destination directory that
+// does not exist ("Could not find the file"), so on a not-found answer the missing parent directories are created as
+// part of the upload (root-owned, 0755), extracted into the nearest existing ancestor. Directories that exist are
+// never part of the tar, so their owner and mode stay as the image has them.
 func containerApplyUploads(ctx context.Context, pd *providerData, id string, items []containerUploadItem) error {
 	for _, it := range items {
-		if _, err := pd.Client.CopyToContainer(ctx, id, client.CopyToContainerOptions{DestinationPath: it.Dir, Content: bytes.NewReader(it.Tar)}); err != nil {
+		_, err := pd.Client.CopyToContainer(ctx, id, client.CopyToContainerOptions{DestinationPath: it.Dir, Content: bytes.NewReader(it.Tar)})
+		if err == nil {
+			continue
+		}
+		if !isNotFound(err) {
 			return fmt.Errorf("%s: %w", it.File, err)
+		}
+		base, missing, merr := containerUploadMissing(ctx, pd, id, it.Dir)
+		if merr != nil || len(missing) == 0 {
+			// Not a missing directory after all (for example the container is gone): the first error stands.
+			if merr != nil && !isNotFound(merr) {
+				return fmt.Errorf("%s: %w", it.File, merr)
+			}
+			return fmt.Errorf("%s: %w", it.File, err)
+		}
+		tarBytes, terr := containerUploadWithDirs(it, missing)
+		if terr != nil {
+			return fmt.Errorf("%s: %w", it.File, terr)
+		}
+		if _, err := pd.Client.CopyToContainer(ctx, id, client.CopyToContainerOptions{DestinationPath: base, Content: bytes.NewReader(tarBytes)}); err != nil {
+			return fmt.Errorf("%s: creating missing parent directories under %s: %w", it.File, base, err)
 		}
 	}
 	return nil

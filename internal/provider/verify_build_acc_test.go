@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
@@ -34,7 +35,8 @@ resource "docker_buildx_builder" "k" {
 
 // TestAccBuildVerify_bakePolicyNotEvaluated: a deny-everything Rego policy on a bake target does not stop the build,
 // because policies are parsed and reported, never evaluated (partial_marker buildx:bake). The day Rego is evaluated this
-// build fails: change the test to expect the denial and move the row to pass.
+// build fails: change the test to expect the denial and move the row to pass. The plan-time warning that says so is
+// asserted on the same definition through ValidateConfig (the acceptance framework cannot read plan warnings).
 func TestAccBuildVerify_bakePolicyNotEvaluated(t *testing.T) {
 	testAccPreCheck(t)
 	dir := t.TempDir()
@@ -43,6 +45,18 @@ func TestAccBuildVerify_bakePolicyNotEvaluated(t *testing.T) {
 		t.Fatal(err)
 	}
 	out := filepath.ToSlash(filepath.Join(dir, "result.json"))
+	bake := fmt.Sprintf(`target "default" {
+  dockerfile-inline = "FROM %s\nRUN echo policy > /p"
+  tags              = ["tfacc-bake-policy:latest"]
+  policy            = [{ filename = %q }]
+}
+`, actAccImage, rego)
+	// At plan time the action warns, naming the target.
+	resp := bakeValidate(t, map[string]tftypes.Value{"content": actTfStr(bake)})
+	if ws := resp.Diagnostics.Warnings(); resp.Diagnostics.HasError() || len(ws) != 1 ||
+		!strings.Contains(ws[0].Detail(), `"default"`) || !strings.Contains(ws[0].Detail(), "not evaluated") {
+		t.Fatalf("plan-time policy warning: %v", resp.Diagnostics)
+	}
 	hAccTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		TerraformVersionChecks:   actAccVersionChecks,
@@ -61,17 +75,12 @@ resource "terraform_data" "t" {
 action "docker_buildx_bake" "b" {
   config {
     content = <<-EOT
-      target "default" {
-        dockerfile-inline = "FROM %s\nRUN echo policy > /p"
-        tags              = ["tfacc-bake-policy:latest"]
-        policy            = [{ filename = %q }]
-      }
-    EOT
+%s    EOT
     load        = true
     result_path = %q
   }
 }
-`, actAccImage, rego, out),
+`, bake, out),
 			Check: func(*terraform.State) error {
 				b, err := os.ReadFile(out)
 				if err != nil {
