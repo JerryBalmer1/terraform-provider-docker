@@ -749,6 +749,9 @@ function Invoke-TfExample {
         [scriptblock]$Setup,
         # Run after the example is destroyed (also on failure), before the prerequisite is destroyed.
         [scriptblock]$Cleanup,
+        # Run after the apply (and the -Invoke steps) and before the second plan, while everything still exists; gets
+        # the context object. A throw fails the example (use it to look at what the apply left outside Terraform's state).
+        [scriptblock]$Verify,
         # Action addresses to run with terraform apply -invoke after the apply (action.<type>.<name>).
         [string[]]$Invoke,
         # Run terraform query (list resources) instead of apply / plan / destroy; QueryExpect regexes must appear in its output.
@@ -875,6 +878,7 @@ function Invoke-TfExample {
         foreach ($a in @($Invoke | Where-Object { $_ })) {
             $null = & $step $work "invoke $a" (@('apply', '-auto-approve', '-input=false', '-no-color', "-invoke=$a") + $varArgs)
         }
+        if ($Verify) { $null = & $Verify $ctx }
         if ($PlanCheck -ne 'Skip') {
             $planFile = Join-Path $root 'second.tfplan'
             $p = & $step $work 'second plan' (@('plan', '-detailed-exitcode', '-input=false', '-no-color', "-out=$planFile") + $varArgs) @(0, 2)

@@ -3,7 +3,7 @@
   "totals": {
     "acceptance": 2,
     "diagnostic": 3,
-    "example": 7,
+    "example": 5,
     "field_partial": 7,
     "field_skip": 92,
     "inventory_skip": 82,
@@ -1166,20 +1166,8 @@
     },
     {
       "kind": "example",
-      "id": "resources/docker_buildx_builder (resource.docker_buildx_builder.remote)",
-      "reason": "Needs a BuildKit daemon reachable from the provider process over TCP with TLS; the harness has none (a docker-container builder's port is only published inside the dind manager).",
-      "source": "reference/_gen/deferred.d/examples.json"
-    },
-    {
-      "kind": "example",
       "id": "resources/docker_container (docker_container.web blkio_weight)",
       "reason": "The dind harness nodes run on a cgroup v2 hierarchy without io.weight, so runc fails to start a container with a block-IO weight; the test comments the argument out. Unit tests cover the update path.",
-      "source": "reference/_gen/deferred.d/examples.json"
-    },
-    {
-      "kind": "example",
-      "id": "resources/docker_registry_image (resource.docker_registry_image.app_arm64)",
-      "reason": "Pushing one variant of a local multi-platform image needs the containerd image store and a registry the node and the provider reach under the same name; cdnode (containerd store) cannot reach the harness registry at 127.0.0.1:12380.",
       "source": "reference/_gen/deferred.d/examples.json"
     },
     {
@@ -1191,7 +1179,7 @@
     {
       "kind": "diagnostic",
       "id": "tls-through-http-proxy",
-      "reason": "With HTTPS_PROXY set, http.Transport runs the TLS handshake itself after CONNECT and never calls DialTLSContext, so a certificate or handshake failure behind a proxy is not annotated. The Configure preflight still classifies it from the error text; later operations show the raw error.",
+      "reason": "With HTTPS_PROXY set, http.Transport runs the TLS handshake itself after CONNECT and never calls DialTLSContext, so a certificate or handshake failure behind a proxy is not annotated. The Configure preflight still classifies it from the error text; later operations show the raw error. Exercised through a real squid proxy and pinned by TestAccConnectVerify_httpsProxy (the proxied operation error stays raw, the same failure without the proxy carries the diagnostic); remove this row and flip that assertion when the proxied path is covered.",
       "source": "internal/provider/client.go"
     },
     {

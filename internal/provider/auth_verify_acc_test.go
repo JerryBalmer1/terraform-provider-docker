@@ -4,16 +4,14 @@ package provider
 // credentials, write-only arguments and ephemeral resources against a real
 // registry that requires a login.
 //
-// The harness registries are open, so these tests start a registry:2 with
-// htpasswd on the manager daemon itself, in the manager's network namespace
-// (host networking inside the dind node). The daemon talks to it as
-// 127.0.0.1:<port>, which docker treats as insecure, like the harness registry.
-// Nothing is faked: the daemon sends the credentials the provider resolved and
-// the registry accepts or refuses them.
+// The harness registries at TF_ACC_REGISTRY are open, so these tests use the
+// harness's standing htpasswd registry (compose service authregistry,
+// TF_ACC_AUTH_REGISTRY, user tfacc), which runs in the manager's network
+// namespace: the daemon talks to it as 127.0.0.1:12384, which docker treats as
+// insecure, like the harness registry. Nothing is faked: the daemon sends the
+// credentials the provider resolved and the registry accepts or refuses them.
 
 import (
-	"archive/tar"
-	"bytes"
 	"context"
 	"encoding/base64"
 	"encoding/json"
@@ -29,9 +27,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
-	"github.com/moby/moby/api/types/container"
 	"github.com/moby/moby/client"
-	"golang.org/x/crypto/bcrypt"
 )
 
 const (
@@ -40,66 +36,20 @@ const (
 	authVerifyDeny = `(?is)unauthorized|authentication required|denied|incorrect username or password|no basic auth`
 )
 
-// authVerifyRegistry starts a registry:2 that requires authVerifyUser /
-// authVerifyPass on the manager daemon, seeds repo tfacc/seed with tags 1, 2 and
-// 3, and returns its address. The container and the seeded images are removed
-// when the test ends.
-func authVerifyRegistry(t *testing.T, port int) string {
+// authVerifyRegistry returns the address of the harness's standing registry that requires a login (compose service
+// authregistry, htpasswd file test/harness/auth/htpasswd, TF_ACC_AUTH_REGISTRY), and seeds its repo tfacc/seed with tags
+// 1, 2 and 3 through the manager daemon. The registry runs in the manager's network namespace, so the daemon and the
+// provider both name it 127.0.0.1:12384, which docker treats as insecure. The seeded local tags are removed when the
+// test ends; the registry keeps its content for the harness's lifetime.
+func authVerifyRegistry(t *testing.T) string {
 	t.Helper()
 	testAccPreCheck(t)
+	addr := os.Getenv("TF_ACC_AUTH_REGISTRY")
+	if addr == "" {
+		t.Skip("TF_ACC_AUTH_REGISTRY not set (test/harness authregistry); skipping")
+	}
 	c := testAccDockerClient(t)
 	ctx := context.Background()
-	addr := fmt.Sprintf("127.0.0.1:%d", port)
-	name := fmt.Sprintf("tfacc-auth-reg-%d", port)
-
-	pull, err := c.ImagePull(ctx, "registry:2", client.ImagePullOptions{})
-	if err != nil {
-		t.Skipf("cannot pull registry:2 on the daemon: %v", err)
-	}
-	if err := pull.Wait(ctx); err != nil {
-		t.Skipf("cannot pull registry:2 on the daemon: %v", err)
-	}
-
-	hash, err := bcrypt.GenerateFromPassword([]byte(authVerifyPass), bcrypt.MinCost)
-	if err != nil {
-		t.Fatal(err)
-	}
-	htpasswd := fmt.Sprintf("%s:%s\n", authVerifyUser, hash)
-	var tarBuf bytes.Buffer
-	tw := tar.NewWriter(&tarBuf)
-	_ = tw.WriteHeader(&tar.Header{Name: "auth/", Typeflag: tar.TypeDir, Mode: 0o755})
-	_ = tw.WriteHeader(&tar.Header{Name: "auth/htpasswd", Typeflag: tar.TypeReg, Mode: 0o644, Size: int64(len(htpasswd))})
-	_, _ = tw.Write([]byte(htpasswd))
-	if err := tw.Close(); err != nil {
-		t.Fatal(err)
-	}
-
-	_, _ = c.ContainerRemove(ctx, name, client.ContainerRemoveOptions{Force: true})
-	created, err := c.ContainerCreate(ctx, client.ContainerCreateOptions{
-		Name: name,
-		Config: &container.Config{
-			Image: "registry:2",
-			Env: []string{
-				"REGISTRY_HTTP_ADDR=" + addr,
-				"REGISTRY_AUTH=htpasswd",
-				"REGISTRY_AUTH_HTPASSWD_REALM=tfacc",
-				"REGISTRY_AUTH_HTPASSWD_PATH=/auth/htpasswd",
-			},
-		},
-		HostConfig: &container.HostConfig{NetworkMode: "host"},
-	})
-	if err != nil {
-		t.Fatalf("creating the registry container: %v", err)
-	}
-	t.Cleanup(func() {
-		_, _ = c.ContainerRemove(context.Background(), created.ID, client.ContainerRemoveOptions{Force: true})
-	})
-	if _, err := c.CopyToContainer(ctx, created.ID, client.CopyToContainerOptions{DestinationPath: "/", Content: &tarBuf}); err != nil {
-		t.Fatalf("copying htpasswd: %v", err)
-	}
-	if _, err := c.ContainerStart(ctx, created.ID, client.ContainerStartOptions{}); err != nil {
-		t.Fatalf("starting the registry: %v", err)
-	}
 
 	authJSON, _ := json.Marshal(map[string]string{"username": authVerifyUser, "password": authVerifyPass, "serveraddress": addr})
 	regAuth := base64.URLEncoding.EncodeToString(authJSON)
@@ -154,7 +104,7 @@ func authVerifyConfigJSON(addr, user, pass string) string {
 // config.json (config_file_content, then config_file) or password_wo; the same pull
 // with wrong credentials, and with none, is refused by the registry.
 func TestAccAuthRegistryCredentialsConfigJSON(t *testing.T) {
-	addr := authVerifyRegistry(t, 12391)
+	addr := authVerifyRegistry(t)
 	cfgFile := filepath.Join(t.TempDir(), "config.json")
 	body, _ := json.Marshal(map[string]any{"auths": map[string]any{addr: map[string]string{
 		"auth": base64.StdEncoding.EncodeToString([]byte(authVerifyUser + ":" + authVerifyPass))}}})
@@ -208,7 +158,7 @@ func removeLocalForAuth(t *testing.T, addr string) func() {
 // docker credential-helper protocol) for a credHelpers entry and the registry accepts the
 // credentials it returns; with the default false the same configuration is refused.
 func TestAccAuthCredentialHelperPull(t *testing.T) {
-	addr := authVerifyRegistry(t, 12392)
+	addr := authVerifyRegistry(t)
 	dir := t.TempDir()
 	out := fmt.Sprintf(`{"ServerURL":%q,"Username":%q,"Secret":%q}`, addr, authVerifyUser, authVerifyPass)
 	var name, script string
@@ -250,7 +200,7 @@ func TestAccAuthCredentialHelperPull(t *testing.T) {
 // Row auth.ephemeral-registry-login-token-swarm-join-tokens (login): the ephemeral resource
 // asks the daemon to log in to a registry that requires it: right password succeeds, wrong fails.
 func TestAccAuthRegistryLoginEphemeral(t *testing.T) {
-	addr := authVerifyRegistry(t, 12393)
+	addr := authVerifyRegistry(t)
 	cfg := func(pass string) string {
 		return fmt.Sprintf(`
 ephemeral "docker_registry_login" "r" {

@@ -9,7 +9,7 @@
     {
       "id": "tls-through-http-proxy",
       "file": "internal/provider/client.go",
-      "reason": "With HTTPS_PROXY set, http.Transport runs the TLS handshake itself after CONNECT and never calls DialTLSContext, so a certificate or handshake failure behind a proxy is not annotated. The Configure preflight still classifies it from the error text; later operations show the raw error."
+      "reason": "With HTTPS_PROXY set, http.Transport runs the TLS handshake itself after CONNECT and never calls DialTLSContext, so a certificate or handshake failure behind a proxy is not annotated. The Configure preflight still classifies it from the error text; later operations show the raw error. Exercised through a real squid proxy and pinned by TestAccConnectVerify_httpsProxy (the proxied operation error stays raw, the same failure without the proxy carries the diagnostic); remove this row and flip that assertion when the proxied path is covered."
     },
     {
       "id": "tls13-client-certificate-rejected",

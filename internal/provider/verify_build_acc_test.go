@@ -149,3 +149,45 @@ data "docker_image_attestations" "prov" {
 		}},
 	})
 }
+
+// TestAccBuildVerify_remoteBuildkitTLS: the `remote` driver against the harness's buildkit service (buildkitd over TCP with
+// mutual TLS, TF_ACC_BUILDKIT_TLS_ADDR; the harness server certificate has SAN localhost). With the harness CA and client
+// certificate the builder lists BuildKit's workers and reports its version; without the client certificate, or with a
+// server name the certificate does not carry, creating it fails at the TLS handshake.
+func TestAccBuildVerify_remoteBuildkitTLS(t *testing.T) {
+	testAccPreCheck(t)
+	addr, ca, cert, key := os.Getenv("TF_ACC_BUILDKIT_TLS_ADDR"), os.Getenv("TF_ACC_TLS_CA"), os.Getenv("TF_ACC_TLS_CERT"), os.Getenv("TF_ACC_TLS_KEY")
+	if addr == "" || ca == "" || cert == "" || key == "" {
+		t.Skip("TF_ACC_BUILDKIT_TLS_ADDR / TF_ACC_TLS_* not set (test/harness buildkit service); skipping")
+	}
+	cfg := func(name, remote string) string {
+		return fmt.Sprintf(`
+resource "docker_buildx_builder" "r" {
+  name     = %q
+  driver   = "remote"
+  endpoint = %q
+  remote {
+%s
+  }
+}
+`, name, addr, remote)
+	}
+	good := fmt.Sprintf("    cacert     = %q\n    cert       = %q\n    key        = %q\n    servername = \"localhost\"", ca, cert, key)
+	noClientCert := fmt.Sprintf("    cacert     = %q\n    servername = \"localhost\"", ca)
+	wrongName := fmt.Sprintf("    cacert     = %q\n    cert       = %q\n    key        = %q\n    servername = \"buildkit.invalid\"", ca, cert, key)
+	hAccTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{Config: cfg("tfacc-remote-nocert", noClientCert), ExpectError: regexp.MustCompile(`(?is)Cannot reach the remote BuildKit`)},
+			{Config: cfg("tfacc-remote-badname", wrongName), ExpectError: regexp.MustCompile(`(?is)Cannot reach the remote BuildKit`)},
+			{
+				Config: cfg("tfacc-remote", good),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("docker_buildx_builder.r", "id", addr),
+					resource.TestMatchResourceAttr("docker_buildx_builder.r", "buildkit_version", regexp.MustCompile(`^v\d+\.\d+\.\d+`)),
+					resource.TestCheckResourceAttrSet("docker_buildx_builder.r", "platforms.0"),
+				),
+			},
+		},
+	})
+}

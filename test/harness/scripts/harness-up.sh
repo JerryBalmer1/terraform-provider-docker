@@ -153,6 +153,31 @@ fi
 # it survives harness-down (`compose down -v` leaves external volumes alone).
 docker volume inspect tfdocker-e2e-mirror-cache >/dev/null 2>&1 || docker volume create tfdocker-e2e-mirror-cache >/dev/null
 
+# The plain-HTTP registry (service plainregistry) must sit on a non-loopback address the host (the provider) and the
+# dind daemons both reach, and every daemon lists it as an insecure registry (compose reads these two variables).
+# Preference: HARNESS_PLAIN_HTTP_HOST_IP, else docker0 (a bridge address, not on the LAN), else the first address
+# `hostname -I` lists that is not loopback or link-local; on Windows (Git Bash) ask PowerShell, as harness-up.ps1 does.
+PLAIN_IP="${HARNESS_PLAIN_HTTP_HOST_IP:-}"
+if [ -z "${PLAIN_IP}" ] && command -v ip >/dev/null 2>&1; then
+  PLAIN_IP="$(ip -4 -o addr show docker0 2>/dev/null | sed -n 's/.* inet \([0-9.]*\)\/.*//p' | head -n 1)"
+fi
+if [ -z "${PLAIN_IP}" ] && command -v hostname >/dev/null 2>&1; then
+  PLAIN_IP="$(hostname -I 2>/dev/null | tr ' ' '
+' | grep -v -e '^127\.' -e '^169\.254\.' -e ':' | head -n 1 || true)"
+fi
+if [ -z "${PLAIN_IP}" ] && command -v pwsh >/dev/null 2>&1; then
+  PLAIN_IP="$(pwsh -NoProfile -Command '$c = foreach ($ni in [System.Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces()) { if ($ni.OperationalStatus -ne "Up" -or $ni.NetworkInterfaceType -eq "Loopback") { continue }; foreach ($ua in $ni.GetIPProperties().UnicastAddresses) { $ip = $ua.Address.ToString(); if ($ua.Address.AddressFamily -eq "InterNetwork" -and $ip -notlike "127.*" -and $ip -notlike "169.254.*") { [pscustomobject]@{ Ip = $ip; V = ($ni.Name -match "^(vEthernet|docker0|br-|virbr)") } } }}; (@($c | Where-Object V) + @($c) | Where-Object { $_ } | Select-Object -First 1).Ip' 2>/dev/null | tr -d '' || true)"
+fi
+PLAIN_REGISTRY=""
+if [ -n "${PLAIN_IP}" ]; then
+  export HARNESS_PLAIN_HTTP_HOST_IP="${PLAIN_IP}"
+  export HARNESS_PLAIN_HTTP_ADDR="${PLAIN_IP}:12385"
+  PLAIN_REGISTRY="${HARNESS_PLAIN_HTTP_ADDR}"
+  echo "plainregistry: plain-HTTP registry published on non-loopback address ${PLAIN_REGISTRY}."
+else
+  echo "WARNING: no non-loopback IPv4 address found for the plain-HTTP registry; it stays on 127.0.0.1 and TestAccAuthRegistryImagePlainHTTPRemote skips." >&2
+fi
+
 docker compose -f "${COMPOSE_FILE}" up -d --wait
 
 # --wait relies on the healthchecks; additionally confirm each published
@@ -198,6 +223,38 @@ wait_daemon worker4 -H tcp://127.0.0.1:12381
 wait_daemon cdnode -H tcp://127.0.0.1:12383
 wait_daemon tlsnode -H tcp://127.0.0.1:12378 --tlsverify --tlscacert "${TLS_CA}" --tlscert "${TLS_CERT}" --tlskey "${TLS_KEY}"
 wait_http registry http://127.0.0.1:12380/v2/
+# authregistry answers 401 (login required) on /v2/ until the request carries credentials.
+wait_http_status() {
+  local name="$1" url="$2" want="$3" i code
+  for i in $(seq 1 60); do
+    code="$(curl -s -o /dev/null -w '%{http_code}' "${url}" 2>/dev/null || true)"
+    if [ "${code}" = "${want}" ]; then
+      echo "${name} ready at ${url}"
+      return 0
+    fi
+    sleep 2
+  done
+  echo "ERROR: ${name} did not answer ${want} at ${url} within 120s" >&2
+  docker compose -f "${COMPOSE_FILE}" logs --tail=50 "${name}" >&2 || true
+  return 1
+}
+wait_tcp() {
+  local name="$1" host="$2" port="$3" i
+  for i in $(seq 1 60); do
+    if (exec 3<>"/dev/tcp/${host}/${port}") 2>/dev/null; then
+      echo "${name} ready at ${host}:${port}"
+      return 0
+    fi
+    sleep 2
+  done
+  echo "ERROR: ${name} did not accept TCP at ${host}:${port} within 120s" >&2
+  docker compose -f "${COMPOSE_FILE}" logs --tail=50 "${name}" >&2 || true
+  return 1
+}
+wait_http_status authregistry http://127.0.0.1:12384/v2/ 401
+wait_http_status plainregistry "http://${PLAIN_REGISTRY:-127.0.0.1:12385}/v2/" 200
+wait_tcp buildkit 127.0.0.1 12386
+wait_tcp proxy 127.0.0.1 12387
 
 # Stale swarm state: a harness that never reached harness-down keeps its manager-data / worker volumes, and the daemon
 # comes back inside the old swarm. The plain pass and `docker swarm init` (the -SwarmInit pass) both need nodes outside
@@ -269,6 +326,17 @@ while IFS= read -r ref || [ -n "${ref}" ]; do
   mgr rmi "${copy}" "${ref}" >/dev/null 2>&1 || true
 done < "${SEED_FILE}"
 echo "Seeded $(printf '%s' "${SEEDED}" | awk -F, '{print (NF ? NF : 0)}')/${total} images into the harness registry as ${REGISTRY_NODES}/<ref>."
+# cdnode must reach the harness registry under the name the provider uses (127.0.0.1:12380), through the
+# cdnode-registry-bridge sidecar; probe it with a real pull of a seeded image (best effort, warns).
+if [ -n "${SEEDED}" ] && [ -n "${CONTAINERD_HOST}" ]; then
+  probe="${REGISTRY}/${SEEDED%%,*}"
+  if out="$(docker -H "${CONTAINERD_HOST}" pull --quiet "${probe}" 2>&1)"; then
+    echo "cdnode reaches the harness registry as ${REGISTRY} (pulled ${probe})."
+    docker -H "${CONTAINERD_HOST}" rmi "${probe}" >/dev/null 2>&1 || true
+  else
+    echo "WARNING: cdnode cannot pull ${probe}; the tests that push from cdnode to ${REGISTRY} will fail. ${out}" >&2
+  fi
+fi
 
 # tfacc plugin fixtures: one static linux binary, two plugin directories
 # (config.json + rootfs/); the docker CLI uploads the directory to the manager.
@@ -333,6 +401,11 @@ fi
   echo "export TF_ACC_TLS_KEY=\"${TLS_KEY}\""
   echo "export TF_ACC_TLS_CERT_PATH=\"$(native_path "${TLS_DIR}")\""
   if [ -n "${TLS_REGISTRY}" ]; then echo "export TF_ACC_TLS_REGISTRY=\"${TLS_REGISTRY}\""; fi
+  echo "export TF_ACC_AUTH_REGISTRY=\"127.0.0.1:12384\""
+  echo "export TF_ACC_BUILDKIT_TLS_ADDR=\"tcp://127.0.0.1:12386\""
+  echo "export TF_ACC_HTTPS_PROXY=\"http://127.0.0.1:12387\""
+  echo "export TF_ACC_TLS_HOST_BEHIND_PROXY=\"tcp://tlsnode:2376\""
+  if [ -n "${PLAIN_REGISTRY}" ]; then echo "export TF_ACC_PLAIN_HTTP_REGISTRY=\"${PLAIN_REGISTRY}\""; fi
   echo "export TF_ACC_GPU_NODE_LABEL=\"gpu=nvidia\""
   echo "export TF_ACC_HARNESS_COMPOSE=\"$(native_path "${COMPOSE_FILE}")\""
   echo "export TF_ACC_COMPOSE_CLI=\"${COMPOSE_CLI}\""

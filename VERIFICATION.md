@@ -7,19 +7,19 @@ when a named check ran against a named environment at a named commit. Everything
 
 | area | rows | pass | fail | absent | blocked | not applicable | unverified | last checked |
 |---|---|---|---|---|---|---|---|---|
-| **all** | 219 | 188 | 0 | 9 | 15 | 0 | 7 | 2026-12-08T17:48:13-07:00 |
+| **all** | 219 | 190 | 1 | 9 | 12 | 0 | 7 | 2026-12-08T18:51:20-07:00 |
 | types/resources | 17 | 17 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:31-07:00 |
 | types/data-sources | 54 | 54 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:23-07:00 |
 | types/actions | 52 | 52 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T18:43:00-07:00 |
 | types/ephemeral-resources | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:24-07:00 |
 | types/list-resources | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:27-07:00 |
 | types/functions | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:25-07:00 |
-| connect | 15 | 8 | 0 | 2 | 5 | 0 | 0 | 2026-12-07T14:01:00-07:00 |
-| auth | 6 | 4 | 0 | 0 | 2 | 0 | 0 | 2026-12-07T15:57:03-07:00 |
+| connect | 15 | 8 | 0 | 2 | 5 | 0 | 0 | 2026-12-08T18:51:20-07:00 |
+| auth | 6 | 4 | 1 | 0 | 1 | 0 | 0 | 2026-12-08T18:39:56-07:00 |
 | container | 11 | 7 | 0 | 1 | 3 | 0 | 0 | 2026-12-08T17:48:13-07:00 |
-| image | 5 | 4 | 0 | 0 | 1 | 0 | 0 | 2026-12-07T14:44:00-07:00 |
+| image | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 2026-12-08T18:30:36-07:00 |
 | swarm | 9 | 9 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T15:03:00-07:00 |
-| build | 9 | 4 | 0 | 3 | 2 | 0 | 0 | 2026-12-08T17:42:25-07:00 |
+| build | 9 | 5 | 0 | 3 | 1 | 0 | 0 | 2026-12-08T18:46:28-07:00 |
 | compose | 11 | 8 | 0 | 3 | 0 | 0 | 0 | 2026-12-07T19:37:30-07:00 |
 | terraform | 7 | 5 | 0 | 0 | 2 | 0 | 0 | 2026-12-07T18:59:04-07:00 |
 | not-covered | 5 | 0 | 0 | 0 | 0 | 0 | 5 |   |
@@ -36,16 +36,14 @@ when a named check ran against a named environment at a named commit. Everything
 | blocked | connect | SELinux-enforcing host (bind mounts with :z/:Z) |   | Needs an SELinux-enforcing host (Fedora/Rocky VM) running dockerd; the Windows host and WSL2 kernel have no SELinux enforcement. |
 | blocked | connect | Windows containers (process / hyperv isolation) |   | Needs Docker Desktop switched to Windows containers (or a Windows Server host); the harness and Docker Desktop here run Linux containers only. Switching would take down the harness daemon. |
 | blocked | auth | AWS ECR, Azure ACR, GHCR, Harbor token flows | none | needs real AWS ECR, Azure ACR and GHCR accounts and a Harbor instance, none in the harness; stand-in only: TestRegistryTokenEphemeralBearer (fake token server); TestAccRegistryTokenEphemeral proves only Docker Hub anonymous token flow |
-| blocked | auth | Plain-HTTP remote registry for image config | none | needs a plain-HTTP registry on a non-loopback address reachable from the provider host and listed in the daemon's insecure-registries; harness registries are published on 127.0.0.1 only; known issue registry-image-config-plain-http-remote |
+| fail | auth | Plain-HTTP remote registry for image config | Invoke-E2E.ps1 -Run TestAccAuthRegistryImagePlainHTTPRemote (new) | Known issue registry-image-config-plain-http-remote reproduces: digest read, but config/labels/created stay null (the provider falls back to plain HTTP only for loopback), and insecure_skip_verify=true makes the read fail (HTTPS to an HTTP port). Not fixed in this pass. |
 | blocked | container | GPUs / CDI devices |   | Needs a host with a GPU, the NVIDIA container toolkit or a CDI spec registered with dockerd; the harness has none. Stand-in (error path only, not a pass): TestAccContainerP3_gpusNoDriver passes. |
 | blocked | container | blkio_weight_device, in-place update |   | Needs a daemon whose kernel exposes the block IO weight cgroup file (io.weight on cgroup v2, or cgroup v1 blkio); the harness dockerd fails to start any container with BlkioWeight (runc: openat2 .../io.weight: no such file). TestAccContainerVerify_blkio (new) probes for this and skips. Docs say blkio_weight_device forces replacement, blkio_weight updates in place; neither was exercised. |
 | blocked | container | Container from an interrupted create still lands in state |   | Needs a real interrupt (SIGINT or kill) delivered to a running terraform apply while ContainerCreate/start is in flight; the Windows runner cannot send SIGINT to the child terraform, and a hard kill is not what the row is about. Stand-in (failure path, not a pass): TestAccContainerVerify_failedStartIsTracked passes: a create whose start fails leaves the container in state and destroy removes it. |
 | absent | connect | Several daemons from one provider config (per-resource daemon) | Invoke-Build Test (unit gate) + new TestConnectVerify_noPerResourceDaemon | No general per-resource daemon: no resource or data source takes host/context/endpoint except docker_swarm_node.host (the joining node, with its own tls/ssh blocks) and docker_buildx_builder.endpoint (a BuildKit address). Several daemons need provider aliases. Test passes by asserting exactly that set. |
 | absent | container | Explicit run state (running / stopped / paused) as desired state | Invoke-E2E.ps1 -Run TestAccContainerVerify_desiredStates (new) | state accepts running, created and exited only: "paused" and "stopped" are rejected at validation. running -> created is an in-place update that leaves a running container running (as the guide says), created -> running likewise; there is no desired stopped or paused state. |
-| blocked | image | Push one platform of a local multi-platform image |   | Needs a containerd-image-store node that reaches the registry under the same name the provider uses; cdnode cannot reach the harness registry at 127.0.0.1:12380 (deferred.d/examples.json registry_image app_arm64). Related, not a pass: TestAccRegistryImagePlatformR and TestAccImageP6a_loadMultiPlatform pass on the harness. |
 | blocked | build | Docker Build Cloud (cloud driver) |   | Needs a live Docker Build Cloud subscription and builder (TF_ACC_BUILD_CLOUD=1, TF_ACC_BUILD_CLOUD_BUILDER, Hub credentials). Stand-ins only: TestBuildxBuilderCloud, TestBKCloud* (fake auth server and BuildKit proxy); live test TestAccBuildxBuilderCloud_live skips. |
 | absent | build | buildx kubernetes driver | Invoke-E2E.ps1 -Run TestAccBuildVerify_kubernetesDriverAbsent (new) | driver = kubernetes is rejected at plan time (only docker-container, remote, cloud); needs k8s.io/client-go. |
-| blocked | build | Remote BuildKit over TCP+TLS |   | Needs a BuildKit daemon reachable over TCP with TLS (buildkitd with certs) on the harness; none exists. Stand-in: unit tests with fake BuildKit in buildx_builder_remote tests. |
 | absent | build | Bake target policy (Rego) evaluated | Invoke-E2E.ps1 -Run TestAccBuildVerify_bakePolicyNotEvaluated (updated) + TestBuildxBakePolicyWarning (Invoke-Build Test) | A deny-all Rego policy on a bake target does not stop the build: policy is parsed, not evaluated. docker_buildx_bake now warns at plan time ("Bake target policy is not evaluated") naming each selected target with a policy. |
 | absent | build | Dockerfile labs-only flags (ENV --unset, FROM --reset, LABEL --unset, VOLUME --unset) | Invoke-E2E.ps1 -Run TestAccBuildVerify_dockerfileLabsFlagsRejected (new) | data.docker_dockerfile rejects ENV --unset with 'ENV must have two arguments'; only ENV --unset probed, docker_image builds unaffected per known deferral. |
 | absent | compose | models (Docker Model Runner) | Invoke-E2E.ps1 -Run TestAccComposeVerifyModels | models recorded in the models output; applies, but no model is pulled or run and the binding sets no LLM_URL/LLM_MODEL variable (PARTIAL compose:models) |
@@ -254,7 +252,7 @@ when a named check ran against a named environment at a named commit. Everything
 | pass | Windows named pipe (Docker Desktop) | partial | unverified | TF_ACC=1 TF_ACC_NPIPE=1 go test -run TestAccNpipeSmoke (Invoke-Logged connect-npipe; documented exception in CLAUDE.md, not an Invoke-Build task) | Docker Desktop 29.5.3 (Linux containers) over npipe:////./pipe/docker_engine, Windows 11 | fad7d10 | 2026-12-07T14:01:00-07:00 | Network, volume and container created and destroyed over the pipe; opt-in, outside every gate (still the case). |
 | pass | Docker CLI contexts | yes | yes | Invoke-E2E.ps1 -Run TestAccConnectVerify_cliContext (new; Invoke-Logged connect-new) | harness manager dind Engine 29.9.3 API 1.56 + tlsnode (mutual TLS), Windows 11 host, Terraform 1.14.9; DOCKER_HOST empty, context only in DOCKER_CONFIG | fad7d10 | 2026-12-07T14:01:00-07:00 | Reaches the daemon through the provider context argument, then through currentContext in config.json. |
 | pass | Pin or floor the Engine API version | yes | no | Invoke-E2E.ps1 -Run TestAccConnectVerify_apiVersionPin\|TestAccConnectVerify_minAPIVersionFloor (new) + Invoke-Build Test TestConfigure*APIVersion* (existing) | harness manager dind Engine 29.9.3 API 1.56 + tlsnode (mutual TLS), Windows 11 host, Terraform 1.14.9 | fad7d10 | 2026-12-07T14:01:00-07:00 | api_version = 1.44 works against API 1.56 with an empty second plan; min_api_version = 9.99 is an error naming it, the default floor is accepted. |
-| pass | Works behind HTTPS_PROXY | partial | unverified | Invoke-Build Test (unit gate) + new TestConnectVerify_httpsProxy | Windows 11 host, go test in-process (no daemon), unit gate; in-process CONNECT proxy, TLS fake Engine, child process with HTTPS_PROXY | fad7d10 | 2026-12-07T14:01:00-07:00 | The TLS Engine connection tunnels through the proxy (unroutable host name, so no direct path). Not squid; the tls-through-http-proxy diagnostic gap in deferred.json was not exercised. |
+| pass | Works behind HTTPS_PROXY | partial | unverified | Invoke-E2E.ps1 -Run TestAccConnectVerify_httpsProxy (acceptance, replaces the in-process TestConnectVerify_httpsProxy) | harness proxy service (ubuntu/squid 6.13) in front of tlsnode (dind Engine 29.9.3 API 1.56, mutual TLS), Windows 11 host | 93a3d26+dirty | 2026-12-08T18:51:20-07:00 | docker_volume created and destroyed on tcp://tlsnode:2376 (resolvable only inside the harness network) through squid; its access log shows TCP_TUNNEL/200 CONNECT tlsnode:2376. A wrong CA behind the proxy fails with the raw x509 error (tls-through-http-proxy gap exercised and pinned); the Configure preflight still classifies it. |
 | blocked | Older Engine versions (24.x 25.x 26.x 27.x 28.x) | unverified | unverified |   |   |   | 2026-12-07T14:01:00-07:00 | Needs a matrix of docker:<ver>-dind harness nodes (24.x-28.x); the harness runs one Engine (29.9.3, API 1.56). Note the default min_api_version 1.44 already excludes 24.x. |
 | blocked | Rootless Docker | unverified | unverified |   |   |   | 2026-12-07T14:01:00-07:00 | Needs a rootless dockerd (docker:dind-rootless image or a rootless host) in the harness; none exists and the harness is not rootless. |
 | blocked | Podman socket (Docker-compatible API) | unverified | no |   |   |   | 2026-12-07T14:01:00-07:00 | Needs a podman system service socket (podman in WSL or a Linux host); the Ubuntu WSL distro here has no podman and no Docker socket. |
@@ -265,7 +263,7 @@ when a named check ran against a named environment at a named commit. Everything
 </details>
 
 <details>
-<summary><b>auth</b>: 4 pass, 0 fail, 0 absent, 2 blocked, 0 unverified of 6</summary>
+<summary><b>auth</b>: 4 pass, 1 fail, 0 absent, 1 blocked, 0 unverified of 6</summary>
 
 | status | does it do this? | claimed | kreuzwerker | check | environment | commit | checked at | note |
 |---|---|---|---|---|---|---|---|---|
@@ -274,7 +272,7 @@ when a named check ran against a named environment at a named commit. Everything
 | pass | Write-only passwords (never in state) | yes | no | Invoke-E2E -SwarmInit -Run TestAccSecretAuthWriteOnlyNotInState (new); TestAccAuthRegistryCredentialsConfigJSON password_wo step | harness manager dind node, Engine 29.9.3 (API 1.56), Windows 11, Terraform via Invoke-E2E; swarm manager | 04db66f+dirty | 2026-12-07T15:57:02-07:00 | docker_secret data_wo creates the secret, data_wo null and neither value nor base64 in state; registry_auth password_wo is a provider argument (never stored by Terraform) and authenticates against a real registry |
 | pass | Ephemeral registry login / token / swarm join tokens | yes | no | Invoke-E2E: TestAccAuthRegistryLoginEphemeral (new), TestAccRegistryLogin, TestAccRegistryTokenEphemeral, TestAccSwarmTokensEphemeral, -SwarmInit TestAccSwarmTokensEphemeralNotInState (new) | harness manager dind node, Engine 29.9.3 (API 1.56), Windows 11, Terraform via Invoke-E2E; swarm manager; Docker Hub for the token | 04db66f+dirty | 2026-12-07T15:57:03-07:00 | login accepted/refused by htpasswd registry; Hub bearer token returned; swarm join token fed into a write-only argument and absent from state (echo provider tests copy values into state on purpose) |
 | blocked | AWS ECR, Azure ACR, GHCR, Harbor token flows | unverified | unverified | none | none | 04db66f+dirty | 2026-12-07T15:57:03-07:00 | needs real AWS ECR, Azure ACR and GHCR accounts and a Harbor instance, none in the harness; stand-in only: TestRegistryTokenEphemeralBearer (fake token server); TestAccRegistryTokenEphemeral proves only Docker Hub anonymous token flow |
-| blocked | Plain-HTTP remote registry for image config | partial | unverified | none | none | 04db66f+dirty | 2026-12-07T15:57:03-07:00 | needs a plain-HTTP registry on a non-loopback address reachable from the provider host and listed in the daemon's insecure-registries; harness registries are published on 127.0.0.1 only; known issue registry-image-config-plain-http-remote |
+| fail | Plain-HTTP remote registry for image config | partial | unverified | Invoke-E2E.ps1 -Run TestAccAuthRegistryImagePlainHTTPRemote (new) | harness manager (dind) Engine 29.9.3 API 1.56 + plainregistry on 172.31.128.1:12385 (non-loopback, insecure-registries), Windows 11 host | 93a3d26+dirty | 2026-12-08T18:39:56-07:00 | Known issue registry-image-config-plain-http-remote reproduces: digest read, but config/labels/created stay null (the provider falls back to plain HTTP only for loopback), and insecure_skip_verify=true makes the read fail (HTTPS to an HTTP port). Not fixed in this pass. |
 
 </details>
 
@@ -298,7 +296,7 @@ when a named check ran against a named environment at a named commit. Everything
 </details>
 
 <details>
-<summary><b>image</b>: 4 pass, 0 fail, 0 absent, 1 blocked, 0 unverified of 5</summary>
+<summary><b>image</b>: 5 pass, 0 fail, 0 absent, 0 blocked, 0 unverified of 5</summary>
 
 | status | does it do this? | claimed | kreuzwerker | check | environment | commit | checked at | note |
 |---|---|---|---|---|---|---|---|---|
@@ -306,7 +304,7 @@ when a named check ran against a named environment at a named commit. Everything
 | pass | Import an image by name | unverified | no | Invoke-E2E.ps1 -Run TestAccImageVerify_importByName (new) | harness manager (dind) Engine 29.9.3 API 1.56 + registry:2, Windows 11 host | 9767e7b | 2026-12-07T14:44:00-07:00 | docker_image imports by name and by image ID; ImportStateVerify matches the applied state (ignoring apply-only arguments and inspect blobs). |
 | pass | Several tags of one image without breaking destroy | unverified | no | Invoke-E2E.ps1 -Run TestAccImageVerify_twoTagsDestroyOne (new) | harness manager (dind) Engine 29.9.3 API 1.56 + registry:2, Windows 11 host | 9767e7b | 2026-12-07T14:44:00-07:00 | Two docker_tag on one image: dropping one untags only it, the other tag and the source image stay, full destroy succeeds. |
 | pass | Multi-platform manifest list as a resource | yes | no | Invoke-E2E.ps1 -Run TestAccRegistryManifestList (existing) | harness manager (dind) Engine 29.9.3 API 1.56 + registry:2, Windows 11 host; real registry:2 | 9767e7b | 2026-12-07T14:44:00-07:00 | docker_registry_manifest_list assembles pushed images into an index in the harness registry. |
-| blocked | Push one platform of a local multi-platform image | partial | unverified |   |   |   | 2026-12-07T14:44:00-07:00 | Needs a containerd-image-store node that reaches the registry under the same name the provider uses; cdnode cannot reach the harness registry at 127.0.0.1:12380 (deferred.d/examples.json registry_image app_arm64). Related, not a pass: TestAccRegistryImagePlatformR and TestAccImageP6a_loadMultiPlatform pass on the harness. |
+| pass | Push one platform of a local multi-platform image | partial | unverified | Invoke-Build ExampleTests -Filter 'resources/docker_registry_image' (app_arm64 restored; Verify reads the registry) | harness cdnode (containerd image store) Engine 29.9.3 API 1.56 + registry via cdnode-registry-bridge, Windows 11 host | 93a3d26 | 2026-12-08T18:30:36-07:00 | docker_registry_image platform=linux/arm64 pushes one platform of a local linux/amd64+arm64 image from cdnode to 127.0.0.1:12380; the registry holds a single arm64 manifest, not the index. |
 
 </details>
 
@@ -328,14 +326,14 @@ when a named check ran against a named environment at a named commit. Everything
 </details>
 
 <details>
-<summary><b>build</b>: 4 pass, 0 fail, 3 absent, 2 blocked, 0 unverified of 9</summary>
+<summary><b>build</b>: 5 pass, 0 fail, 3 absent, 1 blocked, 0 unverified of 9</summary>
 
 | status | does it do this? | claimed | kreuzwerker | check | environment | commit | checked at | note |
 |---|---|---|---|---|---|---|---|---|
 | pass | buildx builder resource | yes | yes | Invoke-E2E.ps1 -Run TestAccBuildxBuilder_basic (existing) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | 561174f+dirty | 2026-12-07T15:41:55-07:00 | docker-container builder created on the daemon, imported with ImportStateVerify, builder container and state volume gone after destroy. |
 | blocked | Docker Build Cloud (cloud driver) | unverified | no |   |   | 561174f+dirty | 2026-12-07T15:41:56-07:00 | Needs a live Docker Build Cloud subscription and builder (TF_ACC_BUILD_CLOUD=1, TF_ACC_BUILD_CLOUD_BUILDER, Hub credentials). Stand-ins only: TestBuildxBuilderCloud, TestBKCloud* (fake auth server and BuildKit proxy); live test TestAccBuildxBuilderCloud_live skips. |
 | absent | buildx kubernetes driver | no | unverified | Invoke-E2E.ps1 -Run TestAccBuildVerify_kubernetesDriverAbsent (new) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | 561174f+dirty | 2026-12-07T15:41:55-07:00 | driver = kubernetes is rejected at plan time (only docker-container, remote, cloud); needs k8s.io/client-go. |
-| blocked | Remote BuildKit over TCP+TLS | unverified | unverified |   |   | 561174f+dirty | 2026-12-07T15:41:56-07:00 | Needs a BuildKit daemon reachable over TCP with TLS (buildkitd with certs) on the harness; none exists. Stand-in: unit tests with fake BuildKit in buildx_builder_remote tests. |
+| pass | Remote BuildKit over TCP+TLS | unverified | unverified | Invoke-E2E.ps1 -Run TestAccBuildVerify_remoteBuildkitTLS (new) + Invoke-Build ExampleTests -Filter 'resources/docker_buildx_builder' (remote block restored) | harness buildkit service (moby/buildkit v0.34.2, mutual TLS, tcp://127.0.0.1:12386), Windows 11 host | 93a3d26+dirty | 2026-12-08T18:46:28-07:00 | docker_buildx_builder driver=remote lists the workers and reports the BuildKit version with the harness CA + client certificate; fails at the handshake without a client certificate or with a wrong servername. |
 | pass | Bake | yes | no | Invoke-E2E.ps1 -Run TestAccBuildxBake_basic (existing) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | 561174f+dirty | 2026-12-07T15:41:55-07:00 | docker_buildx_bake action builds, loads the tag, writes result_path; buildx history shows a Completed record. |
 | absent | Bake target policy (Rego) evaluated | no | no | Invoke-E2E.ps1 -Run TestAccBuildVerify_bakePolicyNotEvaluated (updated) + TestBuildxBakePolicyWarning (Invoke-Build Test) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | fa365e8+dirty | 2026-12-08T17:42:25-07:00 | A deny-all Rego policy on a bake target does not stop the build: policy is parsed, not evaluated. docker_buildx_bake now warns at plan time ("Bake target policy is not evaluated") naming each selected target with a policy. |
 | pass | SBOM and provenance attestations | yes | yes | Invoke-E2E.ps1 -Run TestAccBuildVerify_sbomProvenanceAttestations (new) | harness cdnode (containerd image store) Engine 29.9.3 API 1.56, Windows 11 host | 561174f+dirty | 2026-12-07T15:41:56-07:00 | docker_image build with sbom=true, provenance=max; daemon returns spdx.dev/Document and slsa.dev/provenance/v1 attestations. |

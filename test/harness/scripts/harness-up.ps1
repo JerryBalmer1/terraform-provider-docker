@@ -76,6 +76,10 @@ $HarnessEnv = [ordered]@{
     TF_ACC_TLS_KEY           = ConvertTo-SlashPath (Join-Path $TlsDir 'key.pem')
     TF_ACC_TLS_CERT_PATH     = ConvertTo-SlashPath $TlsDir
     TF_ACC_TLS_REGISTRY      = '127.0.0.1:12382'
+    TF_ACC_AUTH_REGISTRY     = '127.0.0.1:12384'
+    TF_ACC_BUILDKIT_TLS_ADDR = 'tcp://127.0.0.1:12386'
+    TF_ACC_HTTPS_PROXY       = 'http://127.0.0.1:12387'
+    TF_ACC_TLS_HOST_BEHIND_PROXY = 'tcp://tlsnode:2376'
     TF_ACC_GPU_NODE_LABEL    = 'gpu=nvidia'
     TF_ACC_HARNESS_COMPOSE   = ConvertTo-SlashPath $ComposeFile
     TF_ACC_COMPOSE_CLI       = ''  # the pinned docker compose release binary, set below (Install-HarnessCompose)
@@ -260,6 +264,35 @@ if ($LASTEXITCODE -ne 0) {
     if ($LASTEXITCODE -ne 0) { throw 'harness-up: cannot create volume tfdocker-e2e-mirror-cache.' }
 }
 
+# The plain-HTTP registry (service plainregistry) must sit on a non-loopback address the host (the provider) and the
+# dind daemons both reach, and every daemon lists it as an insecure registry (compose reads these two variables).
+# Preference: HARNESS_PLAIN_HTTP_HOST_IP, else the address of a virtual adapter (WSL / Hyper-V "vEthernet", docker0),
+# which is not on the LAN, else the first other non-loopback, non-link-local IPv4 address.
+function Get-HarnessPlainHttpHostIp {
+    if ($env:HARNESS_PLAIN_HTTP_HOST_IP) { return $env:HARNESS_PLAIN_HTTP_HOST_IP }
+    $cands = foreach ($ni in [System.Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces()) {
+        if ($ni.OperationalStatus -ne 'Up' -or $ni.NetworkInterfaceType -eq 'Loopback') { continue }
+        foreach ($ua in $ni.GetIPProperties().UnicastAddresses) {
+            if ($ua.Address.AddressFamily -ne 'InterNetwork') { continue }
+            $ip = $ua.Address.ToString()
+            if ($ip -like '127.*' -or $ip -like '169.254.*') { continue }
+            [pscustomobject]@{ Ip = $ip; Virtual = ($ni.Name -match '^(vEthernet|docker0|br-|virbr)') }
+        }
+    }
+    $pick = @($cands | Where-Object Virtual | Select-Object -First 1) + @($cands | Select-Object -First 1) | Where-Object { $_ } | Select-Object -First 1
+    if ($pick) { return $pick.Ip }
+    return $null
+}
+$plainIp = Get-HarnessPlainHttpHostIp
+if ($plainIp) {
+    $env:HARNESS_PLAIN_HTTP_HOST_IP = $plainIp
+    $env:HARNESS_PLAIN_HTTP_ADDR = "${plainIp}:12385"
+    $HarnessEnv['TF_ACC_PLAIN_HTTP_REGISTRY'] = $env:HARNESS_PLAIN_HTTP_ADDR
+    Write-Host "plainregistry: plain-HTTP registry published on non-loopback address $($env:HARNESS_PLAIN_HTTP_ADDR)."
+} else {
+    Write-Warning 'harness-up: no non-loopback IPv4 address found for the plain-HTTP registry; it stays on 127.0.0.1 and TestAccAuthRegistryImagePlainHTTPRemote skips.'
+}
+
 & docker compose -f $ComposeFile up -d --wait
 if ($LASTEXITCODE -ne 0) {
     throw "harness-up: 'docker compose up -d --wait' failed (exit $LASTEXITCODE)."
@@ -281,10 +314,11 @@ function Wait-HarnessDaemon {
     throw "harness-up: $Name did not answer at $($DockerArgs[1]) within 120s"
 }
 function Wait-HarnessHttp {
-    param([string]$Name, [string]$Url)
+    param([string]$Name, [string]$Url, [int]$ExpectStatus = 200)
     for ($i = 1; $i -le 60; $i++) {
         try {
-            if ((Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 5).StatusCode -eq 200) {
+            $status = (Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 5 -SkipHttpErrorCheck).StatusCode
+            if ($status -eq $ExpectStatus) {
                 Write-Host "$Name ready at $Url"
                 return
             }
@@ -306,6 +340,29 @@ Wait-HarnessDaemon -Name cdnode -DockerArgs @('-H', $HarnessEnv.TF_ACC_CONTAINER
 Wait-HarnessDaemon -Name tlsnode -DockerArgs @('-H', $HarnessEnv.TF_ACC_TLS_HOST, '--tlsverify',
     '--tlscacert', $HarnessEnv.TF_ACC_TLS_CA, '--tlscert', $HarnessEnv.TF_ACC_TLS_CERT, '--tlskey', $HarnessEnv.TF_ACC_TLS_KEY)
 Wait-HarnessHttp -Name registry -Url "http://$($HarnessEnv.TF_ACC_REGISTRY)/v2/"
+# authregistry answers 401 (login required) on /v2/ until the request carries credentials.
+Wait-HarnessHttp -Name authregistry -Url "http://$($HarnessEnv.TF_ACC_AUTH_REGISTRY)/v2/" -ExpectStatus 401
+if ($HarnessEnv.Contains('TF_ACC_PLAIN_HTTP_REGISTRY')) {
+    Wait-HarnessHttp -Name plainregistry -Url "http://$($HarnessEnv.TF_ACC_PLAIN_HTTP_REGISTRY)/v2/"
+} else {
+    Wait-HarnessHttp -Name plainregistry -Url 'http://127.0.0.1:12385/v2/'
+}
+# buildkit (mutual TLS) and proxy: accepting TCP is the check here; their tests do the real handshake.
+function Wait-HarnessTcp {
+    param([string]$Name, [string]$HostName, [int]$Port)
+    for ($i = 1; $i -le 60; $i++) {
+        $c = [System.Net.Sockets.TcpClient]::new()
+        try {
+            $c.ConnectAsync($HostName, $Port).Wait(3000) | Out-Null
+            if ($c.Connected) { Write-Host "$Name ready at ${HostName}:$Port"; return }
+        } catch { Write-Verbose "harness-up: ${Name}: $($_.Exception.Message)" } finally { $c.Dispose() }
+        Start-Sleep -Seconds 2
+    }
+    & docker compose -f $ComposeFile logs --tail=50 $Name 2>&1 | Write-Host
+    throw "harness-up: $Name did not accept TCP at ${HostName}:$Port within 120s"
+}
+Wait-HarnessTcp -Name buildkit -HostName 127.0.0.1 -Port 12386
+Wait-HarnessTcp -Name proxy -HostName 127.0.0.1 -Port 12387
 
 # Stale swarm state: a harness that never reached harness-down keeps its manager-data / worker volumes, and the daemon
 # comes back inside the old swarm. The plain pass and `docker swarm init` (the -SwarmInit pass) both need nodes outside
@@ -380,6 +437,18 @@ foreach ($ref in $seedRefs) {
     }
 }
 $HarnessEnv['TF_ACC_SEEDED_IMAGES'] = $seeded -join ','
+# cdnode must reach the harness registry under the name the provider uses (127.0.0.1:12380), through the
+# cdnode-registry-bridge sidecar; probe it with a real pull of a seeded image (best effort, warns).
+if ($seeded.Count -gt 0 -and $HarnessEnv.Contains('TF_ACC_CONTAINERD_HOST')) {
+    $probe = "$($HarnessEnv.TF_ACC_REGISTRY)/$($seeded[0])"
+    $out = & docker -H $HarnessEnv.TF_ACC_CONTAINERD_HOST pull --quiet $probe 2>&1 | Out-String
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "cdnode reaches the harness registry as $($HarnessEnv.TF_ACC_REGISTRY) (pulled $probe)."
+        $null = & docker -H $HarnessEnv.TF_ACC_CONTAINERD_HOST rmi $probe 2>&1
+    } else {
+        Write-Warning "harness-up: cdnode cannot pull $probe; the tests that push from cdnode to $($HarnessEnv.TF_ACC_REGISTRY) will fail. $out"
+    }
+}
 Write-Host "Seeded $($seeded.Count)/$($seedRefs.Count) images into the harness registry as $($HarnessEnv.TF_ACC_REGISTRY_NODES)/<ref>."
 
 # tfacc plugin fixtures: one static linux binary, two plugin directories

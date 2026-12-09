@@ -987,11 +987,11 @@
     },
     {
       "key": "resources/docker_buildx_builder",
-      "hash": "9969d9767f57077aa20973284b8ef4cf23f2946f859c2e74adb9e3a3db4a9355",
+      "hash": "c2369fe946892bb22d6dcea01e072b7d2d697fdc562406b66ec38f5b4ee7fb5a",
       "status": "pass",
-      "passed_at": "2026-12-07T23:44:34Z",
-      "commit": "d6d7bdb",
-      "duration_ms": 7360
+      "passed_at": "2026-12-09T01:42:58Z",
+      "commit": "93a3d26+dirty",
+      "duration_ms": 18328
     },
     {
       "key": "resources/docker_compose",
@@ -1051,11 +1051,11 @@
     },
     {
       "key": "resources/docker_registry_image",
-      "hash": "840108870fe63a75017cdc06c468cb0a3492d3662367c522bc0b4d9228d4770f",
+      "hash": "2bd556f8a89d237bedf01287d4c624f1ee11cb3f42c7150e6e5f4f68887bcae0",
       "status": "pass",
-      "passed_at": "2026-12-07T23:44:34Z",
-      "commit": "d6d7bdb",
-      "duration_ms": 3684
+      "passed_at": "2026-12-09T01:30:30Z",
+      "commit": "93a3d26+dirty",
+      "duration_ms": 16159
     },
     {
       "key": "resources/docker_registry_manifest_list",

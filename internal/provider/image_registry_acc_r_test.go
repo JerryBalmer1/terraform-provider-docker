@@ -29,9 +29,15 @@ import (
 // test itself skips verification; the provider under test must not.
 func rSeedTLSRegistry(t *testing.T, reg, repo, tag string) string {
 	t.Helper()
+	return rSeedRegistry(t, "https", reg, repo, tag)
+}
+
+// rSeedRegistry is rSeedTLSRegistry for any scheme: "http" for the harness's plain-HTTP registry, "https" for the TLS one.
+func rSeedRegistry(t *testing.T, scheme, reg, repo, tag string) string {
+	t.Helper()
 	hc := &http.Client{Timeout: 30 * time.Second, Transport: &http.Transport{
 		TLSClientConfig: &tls.Config{InsecureSkipVerify: true}}} //nolint:gosec // test seeding of a throwaway registry
-	base := "https://" + reg
+	base := scheme + "://" + reg
 	upload := func(b []byte) string {
 		dg := fmt.Sprintf("sha256:%x", sha256.Sum256(b))
 		resp, err := hc.Post(base+"/v2/"+repo+"/blobs/uploads/", "application/octet-stream", nil)
