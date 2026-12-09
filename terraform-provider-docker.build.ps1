@@ -455,6 +455,15 @@ task GenSkillStrict {
 task Docs GenSkill, {
     requires -Variable GoExe
     exec { & $GoExe run $TfPluginDocs generate --provider-name docker }
+    # tfplugindocs copies its inputs byte for byte, so a CRLF template or example (an editor on Windows, a checkout
+    # with core.autocrlf=true before .gitattributes pinned them to LF) would make the page CRLF. docs/ is LF only.
+    foreach ($f in Get-ChildItem -LiteralPath (Join-Path $BuildRoot 'docs') -Recurse -File -Filter *.md) {
+        $b = [IO.File]::ReadAllBytes($f.FullName)
+        if ([Array]::IndexOf($b, [byte]13) -ge 0) {
+            $t = [Text.Encoding]::UTF8.GetString($b).Replace("`r`n", "`n")
+            [IO.File]::WriteAllBytes($f.FullName, [Text.UTF8Encoding]::new($false).GetBytes($t))
+        }
+    }
     exec { & $GoExe run $TfPluginDocs validate --provider-name docker }
 }
 

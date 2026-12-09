@@ -293,7 +293,7 @@ func composeSwarmServiceSpec(p *ctypes.Project, plan *composeSwarmPlan, svc ctyp
 	if len(svc.DNS)+len(svc.DNSSearch)+len(svc.DNSOpts) > 0 {
 		ns, err := parseAddrs("dns", []string(svc.DNS))
 		if err != nil {
-			return out, fmt.Errorf("service %s: %w", svc.Name, err)
+			return out, err
 		}
 		cs.DNSConfig = &swarm.DNSConfig{Nameservers: ns, Search: []string(svc.DNSSearch), Options: svc.DNSOpts}
 	}
@@ -383,7 +383,7 @@ func composeSwarmServiceSpec(p *ctypes.Project, plan *composeSwarmPlan, svc ctyp
 		})
 	}
 	if err := composeSwarmCredentialSpec(p, svc, cs); err != nil {
-		return out, fmt.Errorf("service %s: %w", svc.Name, err)
+		return out, err
 	}
 
 	spec := swarm.ServiceSpec{

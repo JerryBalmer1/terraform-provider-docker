@@ -599,3 +599,36 @@ func TestComposeBuildRequestK(t *testing.T) {
 		t.Errorf("entitlements %v", req.Entitlements)
 	}
 }
+
+// TestComposeExpandErrorPrefixOnceK: every expansion error carries the
+// "service <name>:" prefix exactly once (the loop in composeLocalExpand /
+// composeSwarmExpand adds it; the per-service builders do not).
+func TestComposeExpandErrorPrefixOnceK(t *testing.T) {
+	const head = "name: pr\nservices:\n  a:\n    image: busybox:1.36\n"
+	const dnsErr = `dns: "nope" is not an IP address: ParseAddr("nope"): unable to parse IP`
+	cases := []struct{ name, yaml, want string }{
+		{"pre_start per_replica", head + "    pre_start:\n      - command: [\"true\"]\n        per_replica: true\n",
+			`service a: pre_start[0]: per_replica is not yet supported; remove per_replica or set it to false`},
+		{"pre_start step", head + "    pre_start:\n      - command: [\"true\"]\n        dns: [nope]\n",
+			`service a: pre_start[0]: ` + dnsErr},
+		{"service dns", head + "    dns: [nope]\n", `service a: ` + dnsErr},
+		{"service mac_address", head + "    mac_address: nope\n",
+			`service a: mac_address "nope": address nope: invalid MAC address`},
+		{"network mac_address", head + "    networks:\n      n:\n        mac_address: nope\nnetworks:\n  n: {}\n",
+			`service a: network n: mac_address "nope": address nope: invalid MAC address`},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			d := composeMustLoad(t, composeInputs{Content: c.yaml})
+			_, err := composeLocalExpand(d.Project)
+			if err == nil || err.Error() != c.want {
+				t.Fatalf("got %v\nwant %s", err, c.want)
+			}
+		})
+	}
+	d := composeMustLoad(t, composeInputs{Content: head + "    dns: [nope]\n"})
+	_, err := composeSwarmExpand(d.Project)
+	if want := `service a: ` + dnsErr; err == nil || err.Error() != want {
+		t.Fatalf("swarm: got %v\nwant %s", err, want)
+	}
+}

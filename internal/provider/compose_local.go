@@ -375,7 +375,7 @@ func composeLocalService(p *ctypes.Project, plan *composeLocalPlan, svc ctypes.S
 
 	dns, err := parseAddrs("dns", []string(svc.DNS))
 	if err != nil {
-		return nil, fmt.Errorf("service %s: %w", svc.Name, err)
+		return nil, err
 	}
 	hc := &container.HostConfig{
 		Privileged:     svc.Privileged,
@@ -403,7 +403,7 @@ func composeLocalService(p *ctypes.Project, plan *composeLocalPlan, svc ctypes.S
 		PortBindings:   network.PortMap{},
 	}
 	if opt, err := composeCredentialSpecOpt(svc.CredentialSpec); err != nil {
-		return nil, fmt.Errorf("service %s: %w", svc.Name, err)
+		return nil, err
 	} else if opt != "" {
 		hc.SecurityOpt = append(append([]string(nil), svc.SecurityOpt...), opt)
 	}
@@ -559,7 +559,7 @@ func composeLocalService(p *ctypes.Project, plan *composeLocalPlan, svc ctypes.S
 	// Networks
 	var eps []composeEndpoint
 	if _, err := composeMAC(svc.MacAddress); err != nil {
-		return nil, fmt.Errorf("service %s: %w", svc.Name, err)
+		return nil, err
 	}
 	if svc.NetworkMode != "" {
 		nm, err := composeServiceRef(p, svc.NetworkMode)
@@ -598,7 +598,7 @@ func composeLocalService(p *ctypes.Project, plan *composeLocalPlan, svc ctypes.S
 					}
 				}
 				if _, err := composeMAC(nc.MacAddress); err != nil {
-					return nil, fmt.Errorf("service %s network %s: %w", svc.Name, key, err)
+					return nil, fmt.Errorf("network %s: %w", key, err)
 				}
 				ep.MacAddress = nc.MacAddress
 			}
@@ -611,7 +611,7 @@ func composeLocalService(p *ctypes.Project, plan *composeLocalPlan, svc ctypes.S
 			// must agree with that network's own.
 			if m := svc.MacAddress; m != "" {
 				if eps[0].MacAddress != "" && !strings.EqualFold(eps[0].MacAddress, m) {
-					return nil, fmt.Errorf("service %s: the service-level mac_address should have the same value as network %s", svc.Name, eps[0].Key)
+					return nil, fmt.Errorf("the service-level mac_address should have the same value as network %s", eps[0].Key)
 				}
 				eps[0].MacAddress = m
 			}
@@ -639,11 +639,11 @@ func composeLocalService(p *ctypes.Project, plan *composeLocalPlan, svc ctypes.S
 	unset := composeEnvUnset(svc.Environment)
 	pullEvery, pullRefresh, err := composePullRefresh(svc)
 	if err != nil {
-		return nil, fmt.Errorf("service %s: %w", svc.Name, err)
+		return nil, err
 	}
 	preStart, err := composeLocalPreStart(p, plan, svc)
 	if err != nil {
-		return nil, fmt.Errorf("service %s: %w", svc.Name, err)
+		return nil, err
 	}
 	var out []composeLocalContainer
 	for n := 1; n <= scale; n++ {
@@ -651,7 +651,7 @@ func composeLocalService(p *ctypes.Project, plan *composeLocalPlan, svc ctypes.S
 		h := *hc
 		links, err := composeLinks(p, svc, n)
 		if err != nil {
-			return nil, fmt.Errorf("service %s: %w", svc.Name, err)
+			return nil, err
 		}
 		h.Links = links
 		c.Labels = mergeLabels(svc.Labels, svc.CustomLabels, map[string]string{
