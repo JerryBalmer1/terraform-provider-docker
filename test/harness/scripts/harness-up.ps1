@@ -266,22 +266,48 @@ if ($LASTEXITCODE -ne 0) {
 
 # The plain-HTTP registry (service plainregistry) must sit on a non-loopback address the host (the provider) and the
 # dind daemons both reach, and every daemon lists it as an insecure registry (compose reads these two variables).
-# Preference: HARNESS_PLAIN_HTTP_HOST_IP, else the address of a virtual adapter (WSL / Hyper-V "vEthernet", docker0),
-# which is not on the LAN, else the first other non-loopback, non-link-local IPv4 address.
-function Get-HarnessPlainHttpHostIp {
-    if ($env:HARNESS_PLAIN_HTTP_HOST_IP) { return $env:HARNESS_PLAIN_HTTP_HOST_IP }
-    $cands = foreach ($ni in [System.Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces()) {
+# It is an open, writable registry while the harness runs, so it is only ever bound to the address of a VIRTUAL adapter
+# (WSL / Hyper-V "vEthernet", docker0, br-*, virbr*), which is not on the LAN, or to an address the user names:
+#   HARNESS_PLAIN_HTTP_HOST_IP=<ipv4>  use this address (must belong to an interface of this machine; a warning when
+#                                      that interface is not virtual, because the registry is then reachable from its network)
+#   HARNESS_PLAIN_HTTP_HOST_IP=none    do not publish it off loopback (TestAccAuthRegistryImagePlainHTTPRemote skips)
+# Unset: the address of the single virtual adapter, preferring one whose name contains "WSL". No virtual adapter, or
+# several and none named WSL: harness-up stops with the list instead of guessing (never the LAN address). The address is
+# read again on every run (a reboot moves the WSL adapter's address; harness-down + harness-up follows it).
+function Get-HarnessLocalIPv4 {
+    foreach ($ni in [System.Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces()) {
         if ($ni.OperationalStatus -ne 'Up' -or $ni.NetworkInterfaceType -eq 'Loopback') { continue }
         foreach ($ua in $ni.GetIPProperties().UnicastAddresses) {
             if ($ua.Address.AddressFamily -ne 'InterNetwork') { continue }
             $ip = $ua.Address.ToString()
             if ($ip -like '127.*' -or $ip -like '169.254.*') { continue }
-            [pscustomobject]@{ Ip = $ip; Virtual = ($ni.Name -match '^(vEthernet|docker0|br-|virbr)') }
+            [pscustomobject]@{ Ip = $ip; Name = $ni.Name; Virtual = ($ni.Name -match '^(vEthernet|docker0|br-|virbr)') }
         }
     }
-    $pick = @($cands | Where-Object Virtual | Select-Object -First 1) + @($cands | Select-Object -First 1) | Where-Object { $_ } | Select-Object -First 1
-    if ($pick) { return $pick.Ip }
-    return $null
+}
+function Get-HarnessPlainHttpHostIp {
+    $all = @(Get-HarnessLocalIPv4)
+    $want = $env:HARNESS_PLAIN_HTTP_HOST_IP
+    if ($want -eq 'none') { return $null }
+    if ($want) {
+        $hit = $all | Where-Object Ip -eq $want | Select-Object -First 1
+        if (-not $hit) {
+            throw "harness-up: HARNESS_PLAIN_HTTP_HOST_IP=$want is not an IPv4 address of an up interface on this machine (found: $((@($all | ForEach-Object { '{0} ({1})' -f $_.Ip, $_.Name }) -join ', ') ). Fix or unset it, or set it to 'none' to skip the plain-HTTP registry."
+        }
+        if (-not $hit.Virtual) {
+            Write-Warning "harness-up: $want is on interface '$($hit.Name)', which is not a virtual adapter: the open, writable plain-HTTP registry on port 12385 is reachable from that network while the harness runs."
+        }
+        return $want
+    }
+    $virt = @($all | Where-Object Virtual)
+    $wsl = @($virt | Where-Object { $_.Name -match 'WSL' })
+    if ($wsl.Count -ge 1) { return $wsl[0].Ip }
+    if ($virt.Count -eq 1) { return $virt[0].Ip }
+    $listing = if ($all.Count) { (@($all | ForEach-Object { '{0} ({1})' -f $_.Ip, $_.Name }) -join ', ') } else { 'none' }
+    if ($virt.Count -eq 0) {
+        throw "harness-up: no virtual network adapter (vEthernet*, docker0, br-*, virbr*) with an IPv4 address is up, and the plain-HTTP registry must not be published on a LAN address by guesswork. Up addresses: $listing. Set HARNESS_PLAIN_HTTP_HOST_IP=<address> to choose one, or HARNESS_PLAIN_HTTP_HOST_IP=none to run without it."
+    }
+    throw "harness-up: $($virt.Count) virtual adapters are up and none is named WSL: $((@($virt | ForEach-Object { '{0} ({1})' -f $_.Ip, $_.Name }) -join ', ')). Set HARNESS_PLAIN_HTTP_HOST_IP=<address> to choose one, or 'none' to run without the plain-HTTP registry."
 }
 $plainIp = Get-HarnessPlainHttpHostIp
 if ($plainIp) {
@@ -290,7 +316,9 @@ if ($plainIp) {
     $HarnessEnv['TF_ACC_PLAIN_HTTP_REGISTRY'] = $env:HARNESS_PLAIN_HTTP_ADDR
     Write-Host "plainregistry: plain-HTTP registry published on non-loopback address $($env:HARNESS_PLAIN_HTTP_ADDR)."
 } else {
-    Write-Warning 'harness-up: no non-loopback IPv4 address found for the plain-HTTP registry; it stays on 127.0.0.1 and TestAccAuthRegistryImagePlainHTTPRemote skips.'
+    $env:HARNESS_PLAIN_HTTP_HOST_IP = ''
+    $env:HARNESS_PLAIN_HTTP_ADDR = ''
+    Write-Warning 'harness-up: HARNESS_PLAIN_HTTP_HOST_IP=none: the plain-HTTP registry stays on 127.0.0.1 and TestAccAuthRegistryImagePlainHTTPRemote skips.'
 }
 
 & docker compose -f $ComposeFile up -d --wait

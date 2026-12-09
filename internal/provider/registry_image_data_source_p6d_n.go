@@ -5,8 +5,9 @@ package provider
 // the daemon path and the direct path (insecure_skip_verify set). The
 // daemon's GET /distribution/<name>/json returns no image config, so on the
 // daemon path the provider asks the registry itself (Registry HTTP API v2,
-// registry_auth, TLS verification on; localhost / 127.0.0.1 registries fall
-// back to plain http the way the daemon does, see p3Registry.send).
+// registry_auth, TLS verification on; localhost / 127.0.0.1 registries and
+// registries the daemon lists in insecure-registries fall back to plain http
+// the way the daemon does, see p3Registry.send).
 
 import (
 	"context"
@@ -170,8 +171,8 @@ func regImageConfigWarning(name string, daemonPath bool, err error) string {
 			"and the provider could not read the config blob from the registry itself: %v. "+
 			"`config`, `labels` and `created` are null. If the daemon trusts this registry only through its insecure-registries "+
 			"setting (a certificate the provider host does not trust), set `insecure_skip_verify = true` so the provider reads the "+
-			"registry directly; make sure registry_auth covers it. A plain-HTTP registry on a host other than localhost or a loopback "+
-			"address is never read over plain HTTP by the provider, so its config stays null.", name, err)
+			"registry directly; make sure registry_auth covers it. A registry the daemon does not list in insecure-registries "+
+			"(and that is not localhost or a loopback address) is never read over plain HTTP.", name, err)
 	}
 	return fmt.Sprintf("Read the manifest of %s, but not its image config blob: %v. `config`, `labels` and `created` are null.", name, err)
 }

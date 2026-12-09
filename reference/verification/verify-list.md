@@ -21,7 +21,7 @@ user would care and how cheap the proof is.
 | SELinux enforcing | Fedora or Rocky VM | bind mounts with relabel |
 | Windows named pipe | `TF_ACC_NPIPE=1`, then put it in a gate | npipe |
 | Windows containers | Docker Desktop in Windows-container mode | isolation |
-| HTTPS proxy | squid container in front of the TLS node | proxy, plus the deferred TLS diagnostic |
+| HTTPS proxy | squid container in front of the TLS node | proxy, plus the TLS diagnostic through it |
 | No ssh client on the runner | minimal image, `ssh://` host | pure-Go SSH claim; also test a host alias that exists only in `~/.ssh/config` |
 
 ## 3. Registries with real token flows

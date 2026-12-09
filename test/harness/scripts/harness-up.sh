@@ -155,27 +155,62 @@ docker volume inspect tfdocker-e2e-mirror-cache >/dev/null 2>&1 || docker volume
 
 # The plain-HTTP registry (service plainregistry) must sit on a non-loopback address the host (the provider) and the
 # dind daemons both reach, and every daemon lists it as an insecure registry (compose reads these two variables).
-# Preference: HARNESS_PLAIN_HTTP_HOST_IP, else docker0 (a bridge address, not on the LAN), else the first address
-# `hostname -I` lists that is not loopback or link-local; on Windows (Git Bash) ask PowerShell, as harness-up.ps1 does.
-PLAIN_IP="${HARNESS_PLAIN_HTTP_HOST_IP:-}"
-if [ -z "${PLAIN_IP}" ] && command -v ip >/dev/null 2>&1; then
-  PLAIN_IP="$(ip -4 -o addr show docker0 2>/dev/null | sed -n 's/.* inet \([0-9.]*\)\/.*//p' | head -n 1)"
-fi
-if [ -z "${PLAIN_IP}" ] && command -v hostname >/dev/null 2>&1; then
-  PLAIN_IP="$(hostname -I 2>/dev/null | tr ' ' '
-' | grep -v -e '^127\.' -e '^169\.254\.' -e ':' | head -n 1 || true)"
-fi
-if [ -z "${PLAIN_IP}" ] && command -v pwsh >/dev/null 2>&1; then
-  PLAIN_IP="$(pwsh -NoProfile -Command '$c = foreach ($ni in [System.Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces()) { if ($ni.OperationalStatus -ne "Up" -or $ni.NetworkInterfaceType -eq "Loopback") { continue }; foreach ($ua in $ni.GetIPProperties().UnicastAddresses) { $ip = $ua.Address.ToString(); if ($ua.Address.AddressFamily -eq "InterNetwork" -and $ip -notlike "127.*" -and $ip -notlike "169.254.*") { [pscustomobject]@{ Ip = $ip; V = ($ni.Name -match "^(vEthernet|docker0|br-|virbr)") } } }}; (@($c | Where-Object V) + @($c) | Where-Object { $_ } | Select-Object -First 1).Ip' 2>/dev/null | tr -d '' || true)"
-fi
+# It is an open, writable registry while the harness runs, so it is only ever bound to the address of a VIRTUAL adapter
+# (WSL / Hyper-V "vEthernet", docker0, br-*, virbr*), which is not on the LAN, or to an address the user names:
+#   HARNESS_PLAIN_HTTP_HOST_IP=<ipv4>  use this address (must belong to an interface of this machine; a warning when
+#                                      that interface is not virtual, because the registry is then reachable from its network)
+#   HARNESS_PLAIN_HTTP_HOST_IP=none    do not publish it off loopback (TestAccAuthRegistryImagePlainHTTPRemote skips)
+# Unset: the address of the single virtual adapter, preferring one whose name contains "WSL". No virtual adapter, or
+# several and none named WSL: stop with the list instead of guessing (never the LAN address). Read again on every run.
+# Candidates are lines "<ip> <interface> <1 if virtual else 0>" from `ip` (Linux) or, on Windows (Git Bash), PowerShell.
+plain_candidates() {
+  if command -v ip >/dev/null 2>&1; then
+    ip -4 -o addr show up 2>/dev/null | awk '$2 != "lo" { split($4, a, "/"); n=$2; v=(n ~ /^(docker0|br-|virbr|vEthernet)/) ? 1 : 0; print a[1], n, v }' |
+      grep -v -e '^127\.' -e '^169\.254\.' || true
+  elif command -v pwsh >/dev/null 2>&1; then
+    pwsh -NoProfile -Command 'foreach ($ni in [System.Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces()) { if ($ni.OperationalStatus -ne "Up" -or $ni.NetworkInterfaceType -eq "Loopback") { continue }; foreach ($ua in $ni.GetIPProperties().UnicastAddresses) { $ip = $ua.Address.ToString(); if ($ua.Address.AddressFamily -eq "InterNetwork" -and $ip -notlike "127.*" -and $ip -notlike "169.254.*") { "{0} {1} {2}" -f $ip, ($ni.Name -replace " ", "_"), [int]($ni.Name -match "^(vEthernet|docker0|br-|virbr)") } } }' 2>/dev/null | tr -d '\r' || true
+  fi
+}
+plain_list() { awk '{ printf "%s%s (%s)", sep, $1, $2; sep=", " }'; }
+PLAIN_IP=""
 PLAIN_REGISTRY=""
+PLAIN_CANDS="$(plain_candidates)"
+PLAIN_WANT="${HARNESS_PLAIN_HTTP_HOST_IP:-}"
+if [ "${PLAIN_WANT}" = "none" ]; then
+  echo "WARNING: HARNESS_PLAIN_HTTP_HOST_IP=none: the plain-HTTP registry stays on 127.0.0.1 and TestAccAuthRegistryImagePlainHTTPRemote skips." >&2
+  unset HARNESS_PLAIN_HTTP_HOST_IP
+elif [ -n "${PLAIN_WANT}" ]; then
+  hit="$(printf '%s\n' "${PLAIN_CANDS}" | awk -v w="${PLAIN_WANT}" '$1 == w { print; exit }')"
+  if [ -z "${hit}" ]; then
+    echo "ERROR: harness-up: HARNESS_PLAIN_HTTP_HOST_IP=${PLAIN_WANT} is not an IPv4 address of an up interface on this machine (found: $(printf '%s\n' "${PLAIN_CANDS}" | plain_list)). Fix or unset it, or set it to 'none' to skip the plain-HTTP registry." >&2
+    exit 1
+  fi
+  case "${hit}" in
+    *" 1") ;;
+    *) echo "WARNING: harness-up: ${PLAIN_WANT} is on interface '$(echo "${hit}" | awk '{print $2}')', which is not a virtual adapter: the open, writable plain-HTTP registry on port 12385 is reachable from that network while the harness runs." >&2 ;;
+  esac
+  PLAIN_IP="${PLAIN_WANT}"
+else
+  VIRT="$(printf '%s\n' "${PLAIN_CANDS}" | awk 'NF == 3 && $3 == 1')"
+  WSLC="$(printf '%s\n' "${VIRT}" | grep -i 'wsl' || true)"
+  NVIRT="$(printf '%s' "${VIRT}" | grep -c . || true)"
+  if [ -n "${WSLC}" ]; then
+    PLAIN_IP="$(printf '%s\n' "${WSLC}" | head -n 1 | awk '{print $1}')"
+  elif [ "${NVIRT}" = "1" ]; then
+    PLAIN_IP="$(printf '%s\n' "${VIRT}" | awk '{print $1}')"
+  elif [ "${NVIRT}" = "0" ]; then
+    echo "ERROR: harness-up: no virtual network adapter (vEthernet*, docker0, br-*, virbr*) with an IPv4 address is up, and the plain-HTTP registry must not be published on a LAN address by guesswork. Up addresses: $(printf '%s\n' "${PLAIN_CANDS}" | plain_list). Set HARNESS_PLAIN_HTTP_HOST_IP=<address> to choose one, or HARNESS_PLAIN_HTTP_HOST_IP=none to run without it." >&2
+    exit 1
+  else
+    echo "ERROR: harness-up: ${NVIRT} virtual adapters are up and none is named WSL: $(printf '%s\n' "${VIRT}" | plain_list). Set HARNESS_PLAIN_HTTP_HOST_IP=<address> to choose one, or 'none' to run without the plain-HTTP registry." >&2
+    exit 1
+  fi
+fi
 if [ -n "${PLAIN_IP}" ]; then
   export HARNESS_PLAIN_HTTP_HOST_IP="${PLAIN_IP}"
   export HARNESS_PLAIN_HTTP_ADDR="${PLAIN_IP}:12385"
   PLAIN_REGISTRY="${HARNESS_PLAIN_HTTP_ADDR}"
   echo "plainregistry: plain-HTTP registry published on non-loopback address ${PLAIN_REGISTRY}."
-else
-  echo "WARNING: no non-loopback IPv4 address found for the plain-HTTP registry; it stays on 127.0.0.1 and TestAccAuthRegistryImagePlainHTTPRemote skips." >&2
 fi
 
 docker compose -f "${COMPOSE_FILE}" up -d --wait

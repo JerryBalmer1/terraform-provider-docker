@@ -4,7 +4,7 @@ package provider
 // docker_registry_image_manifests and docker_registry_image_tags. It answers
 // Basic and Bearer (WWW-Authenticate) challenges with the provider's
 // registry_auth credentials, and falls back to plain http for local
-// registries the way the daemon does.
+// registries (and for registries the daemon lists as insecure) the way the daemon does.
 
 import (
 	"context"
@@ -16,9 +16,12 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"strings"
 	"time"
+
+	"github.com/moby/moby/client"
 )
 
 // p3RegistryCreds returns the username/password for domain (registryCredentialFor).
@@ -38,6 +41,52 @@ type p3Registry struct {
 	// apiVersion is the last Docker-Distribution-API-Version header seen
 	// (contract output distribution_api_version).
 	apiVersion string
+	// pd is asked, once, whether the daemon lists this host as an insecure
+	// registry (declaredInsecure).
+	pd         *providerData
+	insecureOK *bool
+}
+
+// declaredInsecure reports whether the user declared host a plain-HTTP /
+// insecure registry: the daemon's own list (insecure-registries in
+// daemon.json, reported as RegistryConfig by GET /info), which is what the
+// daemon follows for the same reference. It is never true for a registry
+// the daemon does not list, and false when the daemon cannot be asked.
+func (r *p3Registry) declaredInsecure(ctx context.Context) bool {
+	if r.insecureOK == nil {
+		v := regDaemonDeclaresInsecure(ctx, r.pd, r.host)
+		r.insecureOK = &v
+	}
+	return *r.insecureOK
+}
+
+// regDaemonDeclaresInsecure reads the daemon's registry configuration and
+// reports whether host (host[:port]) has an index entry with Secure = false,
+// or is an IP inside one of the InsecureRegistryCIDRs.
+func regDaemonDeclaresInsecure(ctx context.Context, pd *providerData, host string) bool {
+	if pd == nil || pd.Client == nil {
+		return false
+	}
+	res, err := pd.Client.Info(ctx, client.InfoOptions{})
+	if err != nil || res.Info.RegistryConfig == nil {
+		return false
+	}
+	rc := res.Info.RegistryConfig
+	if ix, ok := rc.IndexConfigs[host]; ok && ix != nil && !ix.Secure {
+		return true
+	}
+	h, _, err := net.SplitHostPort(host)
+	if err != nil {
+		h = host
+	}
+	if ip, err := netip.ParseAddr(h); err == nil {
+		for _, c := range rc.InsecureRegistryCIDRs {
+			if c.Contains(ip) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // regNoteAPIVersion records the Docker-Distribution-API-Version header.
@@ -55,7 +104,7 @@ func newP3Registry(pd *providerData, domain, repo string, insecure bool) *p3Regi
 		hc.Transport = &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}, Proxy: http.ProxyFromEnvironment} //nolint:gosec // user opt-in
 	}
 	user, pass := pd.p3RegistryCreds(domain)
-	return &p3Registry{hc: hc, host: registryImageAPIHost(normalizeRegistry(domain)), repo: repo, user: user, pass: pass}
+	return &p3Registry{pd: pd, hc: hc, host: registryImageAPIHost(normalizeRegistry(domain)), repo: repo, user: user, pass: pass}
 }
 
 // send issues one request to base+p, picking the scheme on first use.
@@ -89,7 +138,7 @@ func (r *p3Registry) send(ctx context.Context, p string, accept []string) (*http
 		return resp, nil
 	}
 	var netErr net.Error
-	if registryImageIsLocal(r.host) && !regIsTLSVerifyError(err) && (errors.As(err, &netErr) || strings.Contains(err.Error(), "HTTP response to HTTPS client")) {
+	if !regIsTLSVerifyError(err) && (errors.As(err, &netErr) || strings.Contains(err.Error(), "HTTP response to HTTPS client")) && (registryImageIsLocal(r.host) || r.declaredInsecure(ctx)) {
 		if resp, err2 := do("http://" + r.host); err2 == nil {
 			r.base = "http://" + r.host
 			r.regNoteAPIVersion(resp)

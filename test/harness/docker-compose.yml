@@ -145,7 +145,7 @@ services:
   # insecure, so a push from cdnode to 127.0.0.1:12380/<repo> works and the provider (host) names the same registry
   # 127.0.0.1:12380 for the DELETE and the digest checks. Needs cdnode's namespace, so it starts after cdnode.
   cdnode-registry-bridge:
-    image: alpine/socat:1.8.0.3
+    image: alpine/socat:1.8.0.3@sha256:beb4a68d9e4fe6b0f21ea774a0fde6c31f580dde6368939ed70100c5385b015e
     network_mode: "service:cdnode"
     depends_on:
       cdnode:
@@ -222,7 +222,7 @@ services:
   # docker_buildx_builder: TF_ACC_BUILDKIT_TLS_ADDR (tcp://127.0.0.1:12386) with the client material of
   # TF_ACC_TLS_CA / TF_ACC_TLS_CERT / TF_ACC_TLS_KEY. The same moby/buildkit release as go.mod's github.com/moby/buildkit.
   buildkit:
-    image: moby/buildkit:v0.34.2
+    image: moby/buildkit:v0.34.2@sha256:c5f8862f52499773af85bc07695b2379ef08e8002352b0df2c4864c91d78dabe
     privileged: true
     hostname: buildkit
     command:
@@ -242,7 +242,7 @@ services:
   # tlsnode on swarmnet, which the host cannot, so a client that reaches tcp://tlsnode:2376 can only do it through
   # the proxy. proxy/squid.conf allows CONNECT to tlsnode:2376 and nothing else; it logs to stdout.
   proxy:
-    image: ubuntu/squid:6.13-25.04_edge
+    image: ubuntu/squid:6.13-25.04_edge@sha256:3de2e64f0ca6efdac3e98557607dc0f23050037f3885016d5d5bfcf9950501b8
     hostname: proxy
     networks:
       - swarmnet

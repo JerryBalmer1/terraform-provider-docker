@@ -175,6 +175,10 @@ func daemonCheckDiagnostic(ep endpointConfig, err error) (string, string) {
 // tail) for a failure reaching ep.
 func daemonFailureText(ep endpointConfig, err error) (string, string) {
 	where := fmt.Sprintf("%s (from %s)", ep.Host, ep.hostSource())
+	if px := daemonProxyURL(ep); px != nil {
+		// Host and port only: never the user info of the proxy URL.
+		where += fmt.Sprintf(", reached through the HTTP proxy %s (HTTPS_PROXY)", px.Host)
+	}
 	switch classifyDaemonError(err) {
 	case daemonPermissionDenied:
 		return "Permission denied on the Docker daemon socket",

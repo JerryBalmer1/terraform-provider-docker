@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"sort"
@@ -102,7 +103,7 @@ func newDockerClient(ep endpointConfig) (*client.Client, error) {
 		// WithHTTPClient must come before WithHost so the host's dialer is
 		// configured on this transport. A TLS transport makes the scheme https.
 		opts = append(opts, client.WithHTTPClient(&http.Client{
-			Transport: &http.Transport{TLSClientConfig: tlsCfg, Proxy: http.ProxyFromEnvironment,
+			Transport: &http.Transport{TLSClientConfig: daemonProxyTLSConfig(ep, tlsCfg), Proxy: http.ProxyFromEnvironment,
 				DialTLSContext: daemonTLSDial(ep, base, tlsCfg)},
 		}))
 	}
@@ -183,6 +184,61 @@ func daemonTLSDial(ep endpointConfig, base dialFunc, cfg *tls.Config) dialFunc {
 		}
 		return tc, nil
 	}
+}
+
+// daemonProxyFunc is http.ProxyFromEnvironment (tests replace it: Go reads the
+// proxy environment once per process).
+var daemonProxyFunc = http.ProxyFromEnvironment
+
+// daemonProxyURL returns the HTTP proxy the transport uses to reach ep's
+// tcp:// host (HTTPS_PROXY / NO_PROXY, http.ProxyFromEnvironment), or nil.
+func daemonProxyURL(ep endpointConfig) *url.URL {
+	hu, err := client.ParseHostURL(ep.Host)
+	if err != nil || hu.Scheme != "tcp" {
+		return nil
+	}
+	u, err := daemonProxyFunc(&http.Request{URL: &url.URL{Scheme: "https", Host: hu.Host}})
+	if err != nil {
+		return nil
+	}
+	return u
+}
+
+// daemonProxyTLSConfig returns the TLS config of the http.Transport. Through
+// a proxy the transport runs the TLS handshake itself after CONNECT and never
+// calls DialTLSContext (daemonTLSDial), so a certificate failure there would
+// show the raw x509 error. For that case certificate verification moves into
+// VerifyConnection, where a failure becomes the same daemonConnError the
+// dialer returns (naming the proxy host, daemonFailureText). Without a proxy,
+// or with verification off, cfg is returned unchanged.
+func daemonProxyTLSConfig(ep endpointConfig, cfg *tls.Config) *tls.Config {
+	if cfg == nil || cfg.InsecureSkipVerify || daemonProxyURL(ep) == nil {
+		return cfg
+	}
+	c := cfg.Clone()
+	c.InsecureSkipVerify = true //nolint:gosec // verification is redone in VerifyConnection below
+	next := cfg.VerifyConnection
+	c.VerifyConnection = func(cs tls.ConnectionState) error {
+		if len(cs.PeerCertificates) == 0 {
+			return daemonAnnotate(ep, errors.New("tls: the daemon presented no certificate"))
+		}
+		inter := x509.NewCertPool()
+		for _, ic := range cs.PeerCertificates[1:] {
+			inter.AddCert(ic)
+		}
+		_, err := cs.PeerCertificates[0].Verify(x509.VerifyOptions{
+			Roots: cfg.RootCAs, DNSName: cs.ServerName, Intermediates: inter,
+			KeyUsages: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
+		})
+		if err != nil {
+			return daemonAnnotate(ep, &tls.CertificateVerificationError{UnverifiedCertificates: cs.PeerCertificates, Err: err})
+		}
+		if next != nil {
+			return next(cs)
+		}
+		return nil
+	}
+	return c
 }
 
 func finishDockerClient(ep endpointConfig, opts []client.Opt) (*client.Client, error) {

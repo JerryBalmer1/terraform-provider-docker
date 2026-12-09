@@ -18,6 +18,7 @@ import (
 	"encoding/pem"
 	"fmt"
 	"math/big"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -152,11 +153,10 @@ provider "docker" {
 		}},
 	})
 
-	// 3. Pin the diagnostic gap (deferred.d/diagnostics.json tls-through-http-proxy). With a proxy, http.Transport runs the
-	// handshake itself after CONNECT and never calls DialTLSContext, so an operation after Configure shows the raw error;
-	// the Configure preflight still classifies the same error from its text. Without a proxy (the loopback address bypasses
-	// it) the operation's error carries the provider's TLS diagnostic. When the proxied operation gets the diagnostic too,
-	// the gap is closed: remove the diagnostics.json entry and flip the "raw" assertions.
+	// 3. The TLS diagnostic through the proxy. With a proxy, http.Transport runs the handshake itself after CONNECT and
+	// never calls DialTLSContext; daemonProxyTLSConfig moves certificate verification into VerifyConnection so the
+	// operation's error carries the same diagnostic as without a proxy (the loopback address bypasses it), and the
+	// proxied one names the proxy host.
 	const diagnostic = "TLS failure talking to the Docker daemon"
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
@@ -174,15 +174,15 @@ provider "docker" {
 		}
 		return err.Error(), c
 	}
-	if msg, _ := opErr(direct); !strings.Contains(msg, diagnostic) || !strings.Contains(msg, "unknown authority") {
-		t.Errorf("direct (no proxy): the operation error should carry the TLS diagnostic:\n%s", msg)
+	if msg, _ := opErr(direct); !strings.Contains(msg, diagnostic) || !strings.Contains(msg, "unknown authority") || strings.Contains(msg, "HTTP proxy") {
+		t.Errorf("direct (no proxy): the operation error should carry the TLS diagnostic and no proxy mention:\n%s", msg)
 	}
 	msg, c := opErr(proxied)
-	if !strings.Contains(msg, "unknown authority") {
-		t.Errorf("behind the proxy: want the raw x509 unknown-authority error, got:\n%s", msg)
+	if !strings.Contains(msg, diagnostic) || !strings.Contains(msg, "unknown authority") {
+		t.Errorf("behind the proxy: the operation error should carry the TLS diagnostic and the x509 cause, got:\n%s", msg)
 	}
-	if strings.Contains(msg, diagnostic) {
-		t.Errorf("behind the proxy the operation error now carries the TLS diagnostic: the gap tls-through-http-proxy is closed; update diagnostics.json and this test:\n%s", msg)
+	if pu, err := url.Parse(os.Getenv("HTTPS_PROXY")); err != nil || !strings.Contains(msg, "HTTP proxy "+pu.Host) {
+		t.Errorf("behind the proxy: the diagnostic should name the proxy host %q:\n%s", os.Getenv("HTTPS_PROXY"), msg)
 	}
 	var diags diag.Diagnostics
 	checkDockerDaemon(ctx, c, proxied, DefaultMinAPIVersion, &diags)

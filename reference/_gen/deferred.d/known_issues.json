@@ -11,17 +11,6 @@
         "docs/resources/buildx_builder.md"
       ],
       "changelog": true
-    },
-    {
-      "id": "registry-image-config-plain-http-remote",
-      "item": "engine:registry-image-data",
-      "file": "internal/provider/registry_image_data_source_p6d_n.go",
-      "reason": "data.docker_registry_image reads config, labels and created from the registry's image config blob with the provider's own registry client, because the daemon's GET /distribution/<name>/json returns no image config. That client falls back to plain HTTP only for localhost and loopback registries (as docker does), so for a plain-HTTP registry on any other host (a daemon insecure-registries entry served over http) the daemon path gives the warning 'Image config not read from registry' and leaves the three values null; digest, platforms and the raw output are still filled. insecure_skip_verify does not help there: it turns TLS verification off but still speaks HTTPS.",
-      "reproduce": "Daemon with \"insecure-registries\": [\"reg.lan:5000\"] and a plain-HTTP registry at reg.lan:5000 holding app:1.\n\ndata \"docker_registry_image\" \"x\" {\n  name = \"reg.lan:5000/app:1\"\n}\noutput \"cfg\" { value = data.docker_registry_image.x.config }\n\nterraform apply: warning 'Image config not read from registry', cfg = null; digest and platforms are set.",
-      "docs": [
-        "docs/data-sources/registry_image.md"
-      ],
-      "changelog": true
     }
   ]
 }

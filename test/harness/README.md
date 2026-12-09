@@ -16,9 +16,9 @@ provider's acceptance tests, on a user-defined bridge network `swarmnet`:
 | `tlsregistry` | `https://127.0.0.1:12382` | `registry:2` over TLS with the harness server certificate (signed by the throwaway harness CA, so unverifiable for every client). For `TestAccRegistryImageDataInsecureSkipVerify`: the test seeds a tiny image over HTTPS itself and reads it with `data docker_registry_image`, failing with a certificate error when `insecure_skip_verify = false` and succeeding with `true`. No dind node uses it. |
 | `cdnode-registry-bridge` | (shares cdnode's network namespace) | `alpine/socat:1.8.0.3` forwarding cdnode's own `127.0.0.1:12380` to `manager:12380`, so cdnode reaches the harness registry under the name the provider uses (see below). |
 | `authregistry` | `http://127.0.0.1:12384` | `registry:2` with htpasswd (user `tfacc`, password `tfacc-s3cret-pw`, file `auth/htpasswd`) in the manager's network namespace, like `registry`. `TF_ACC_AUTH_REGISTRY`; the `TestAccAuth*` tests push to it. |
-| `plainregistry` | `http://<host ip>:12385` | `registry:2` on a **non-loopback** address (see below). `TF_ACC_PLAIN_HTTP_REGISTRY`; `TestAccAuthRegistryImagePlainHTTPRemote`. |
+| `plainregistry` | `http://<virtual adapter ip>:12385` | `registry:2` on a **non-loopback** address (see below). `TF_ACC_PLAIN_HTTP_REGISTRY`; `TestAccAuthRegistryImagePlainHTTPRemote`. |
 | `buildkit` | `tcp://127.0.0.1:12386` | `moby/buildkit:v0.34.2` (go.mod's release) over TCP with mutual TLS: the harness CA, the `tlsnode` server certificate, the harness client certificate. `TF_ACC_BUILDKIT_TLS_ADDR`; the `remote` builder example and `TestAccBuildVerify_remoteBuildkitTLS`. |
-| `proxy` | `http://127.0.0.1:12387` | `ubuntu/squid:6.13-25.04_edge` forward proxy that tunnels CONNECT to `tlsnode:2376` and nothing else (`proxy/squid.conf`). `TF_ACC_HTTPS_PROXY`; `TestAccConnectVerify_httpsProxy`. |
+| `proxy` | `http://127.0.0.1:12387` | `ubuntu/squid:6.13-25.04_edge` (pinned by digest) forward proxy that tunnels CONNECT to `tlsnode:2376` and nothing else (`proxy/squid.conf`). `TF_ACC_HTTPS_PROXY`; `TestAccConnectVerify_httpsProxy`. |
 | `mirror` | (not published) | `registry:2` in proxy mode for Docker Hub, every dind daemon's `--registry-mirror=http://mirror:5000`. |
 
 ### Engine version and image stores
@@ -51,16 +51,30 @@ on the containerd store, and exports `TF_ACC_CONTAINERD_HOST` only when
   push from cdnode to `127.0.0.1:12380/<repo>` works and the provider names the same registry. `harness-up` checks it with a
   real pull from cdnode. This is what lets `examples/resources/docker_registry_image` push one platform of a multi-platform
   image built on cdnode (`app_arm64`).
-- **A plain-HTTP registry on a non-loopback address.** The provider's own registry client falls back to plain HTTP only for
-  `localhost` and loopback addresses, so a registry reached over an `insecure-registries` entry elsewhere needs a real
-  non-loopback name. `harness-up` picks the host address `HARNESS_PLAIN_HTTP_HOST_IP` (default: the address of a virtual
-  adapter, `vEthernet*` on Windows or `docker0` on Linux, which is not on the LAN, else the first non-loopback
-  non-link-local IPv4 address; set the variable to choose), publishes `plainregistry` on `<ip>:12385` (compose reads the
-  variable), and passes `--insecure-registry=<ip>:12385` to every dind daemon (`HARNESS_PLAIN_HTTP_ADDR`). The host process and
-  the manager daemon then reach the same name. While the harness runs this is an open, writable registry on that address;
-  harness-down removes it. Without an address the variable stays unset and its test skips.
+- **A plain-HTTP registry on a non-loopback address.** The provider's own registry client falls back to plain HTTP for
+  `localhost`, loopback addresses and registries the daemon lists in `insecure-registries`, so testing the last case needs a real
+  non-loopback name. `harness-up` publishes `plainregistry` on `<ip>:12385` (compose reads `HARNESS_PLAIN_HTTP_HOST_IP`) and passes
+  `--insecure-registry=<ip>:12385` to every dind daemon (`HARNESS_PLAIN_HTTP_ADDR`). The host process and the manager
+  daemon then reach the same name, and the provider reads that registry over plain HTTP because the daemon lists it in
+  `insecure-registries` (`data.docker_registry_image`). While the harness runs this is an open, writable registry on that
+  address; harness-down removes it, so it is bound only to a **virtual adapter** (`vEthernet*` on Windows, `docker0`,
+  `br-*`, `virbr*` on Linux), never a LAN address, unless you name one. The address comes from
+  `HARNESS_PLAIN_HTTP_HOST_IP`: `<ipv4>` uses that address (it must belong to an up interface of this machine, else
+  harness-up stops; a warning when the interface is not virtual); `none` leaves the registry on loopback and its test
+  skips; unset takes the single virtual adapter, preferring one whose name contains `WSL`. No virtual adapter, or
+  several and none named `WSL`, stops harness-up with the list of candidates. The address is read again on every run:
+  after a reboot the WSL adapter has a new address, and `harness-down` + `harness-up` follows it.
 - **A registry that requires a login.** `authregistry` is a standing service in the manager's network namespace, so
   `127.0.0.1:12384` names it for the host and the manager daemon alike. The auth tests push their own seed images to it.
+
+### Image pins
+
+`alpine/socat`, `moby/buildkit` and `ubuntu/squid` are pinned `tag@sha256:<index digest>` in docker-compose.yml, so a
+re-tagged upstream image (the squid tag name ends in `_edge`) cannot change a run. PinCheck only compares the
+`docker:<version>-dind` tag and the upstream pins of reference/SOURCES.md, so a moving tag would pass it, but any 40- or
+64-digit hex string in the harness files must be a SOURCES.md pin or listed in `NOT_PINS` of `reference/_gen/pins.py`
+(the three digests are, with the tag they belong to). To update one: pull the new tag, copy its index digest
+(`docker images --digests`) into docker-compose.yml and `NOT_PINS`. `registry:2` and the dind image are not pinned by digest.
 
 ### Proxy and remote BuildKit
 

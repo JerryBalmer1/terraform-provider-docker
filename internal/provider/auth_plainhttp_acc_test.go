@@ -7,7 +7,6 @@ package provider
 import (
 	"fmt"
 	"os"
-	"regexp"
 	"strings"
 	"testing"
 
@@ -15,13 +14,11 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-// TestAccAuthRegistryImagePlainHTTPRemote pins the known issue registry-image-config-plain-http-remote. The daemon
-// reads the manifest over its insecure-registries entry (the digest is filled); the provider's own registry
-// client falls back to plain HTTP only for localhost and loopback addresses, so for this registry it speaks HTTPS to an
-// HTTP port, cannot read the image config blob, and `config`, `labels` and `created` stay null (a warning says so,
-// which this framework cannot read; the daemon returns no platforms for this single-manifest image). insecure_skip_verify does not help: it makes the provider read the registry
-// itself, over HTTPS again, and that read fails. When the provider reads plain-HTTP registries on other hosts, this
-// test must expect the config and the known issue goes away.
+// TestAccAuthRegistryImagePlainHTTPRemote reads an image from a plain-HTTP registry on a non-loopback address that the
+// daemon lists in insecure-registries. The provider reads the config blob over plain HTTP too (the daemon declares the
+// registry insecure), so `config` is filled, with and without insecure_skip_verify; `labels` and `created` stay null only
+// because the seeded image config carries neither. (It used to pin known issue registry-image-config-plain-http-remote:
+// config null, and insecure_skip_verify failing with an HTTPS-to-HTTP error.)
 func TestAccAuthRegistryImagePlainHTTPRemote(t *testing.T) {
 	testAccPreCheck(t)
 	reg := os.Getenv("TF_ACC_PLAIN_HTTP_REGISTRY")
@@ -40,29 +37,31 @@ data "docker_registry_image" "plain" {
 `, reg, extra)
 	}
 	const addr = "data.docker_registry_image.plain"
+	check := resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(addr, "digest", want),
+		func(s *terraform.State) error {
+			attrs := s.RootModule().Resources[addr].Primary.Attributes
+			for k, v := range attrs {
+				if strings.HasPrefix(k, "config.") && v != "" {
+					return nil
+				}
+			}
+			return fmt.Errorf("config is null for the plain-HTTP registry %s; attributes: %v", reg, attrs)
+		},
+	)
 	hAccTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		Steps: []resource.TestStep{
 			{
-				// Daemon path: the digest comes from the daemon, config / labels / created are null.
+				// Daemon path: digest from the daemon, image config read from the registry over plain HTTP.
 				Config: cfg(""),
-				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr(addr, "digest", want),
-					func(s *terraform.State) error {
-						attrs := s.RootModule().Resources[addr].Primary.Attributes
-						for k, v := range attrs {
-							if (k == "created" || k == "config" || strings.HasPrefix(k, "labels.") || strings.HasPrefix(k, "config.")) && v != "" {
-								return fmt.Errorf("known issue registry-image-config-plain-http-remote no longer reproduces: %s = %q is set for a plain-HTTP registry on %s", k, v, reg)
-							}
-						}
-						return nil
-					},
-				),
+				Check:  check,
 			},
 			{
-				// insecure_skip_verify turns TLS verification off but still speaks HTTPS: the direct read fails.
-				Config:      cfg("  insecure_skip_verify = true\n"),
-				ExpectError: regexp.MustCompile(`(?is)(http|tls|first record|oversized|certificate)`),
+				// Direct path: insecure_skip_verify only turns certificate checks off; the registry is still
+				// plain HTTP because the daemon declares it insecure.
+				Config: cfg("  insecure_skip_verify = true\n"),
+				Check:  check,
 			},
 		},
 	})

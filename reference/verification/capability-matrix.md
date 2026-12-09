@@ -13,8 +13,8 @@ A `yes` is a claim from docs until the verified column is filled.
 | types/ephemeral-resources | 4 | 4 | 0 | 0 | 0 |
 | types/list-resources | 8 | 8 | 0 | 0 | 0 |
 | types/functions | 4 | 4 | 0 | 0 | 0 |
-| connect | 15 | 1 | 0 | 9 | 0 |
-| auth | 6 | 2 | 0 | 2 | 0 |
+| connect | 15 | 1 | 0 | 8 | 0 |
+| auth | 6 | 2 | 0 | 1 | 0 |
 | container | 11 | 2 | 0 | 3 | 0 |
 | image | 5 | 1 | 0 | 4 | 0 |
 | swarm | 9 | 7 | 0 | 1 | 0 |
@@ -224,7 +224,7 @@ A `yes` is a claim from docs until the verified column is filled.
 | Windows named pipe (Docker Desktop) | partial | unverified | mine: TestAccNpipeSmoke is opt-in and outside the gates (deferred.json acceptance) | TF_ACC_NPIPE=1 on Windows; add to a gate |   |
 | Docker CLI contexts | yes | yes | both docs/index.md | context pointing at harness |   |
 | Pin or floor the Engine API version | yes | no | mine: api_version, min_api_version. kz index.md has neither | old dind tag |   |
-| Works behind HTTPS_PROXY | partial | unverified | mine: works, TLS failures behind a proxy show the raw error (deferred.json diagnostic tls-through-http-proxy) | squid in the harness |   |
+| Works behind HTTPS_PROXY | yes | unverified | mine: works, TLS failures behind a proxy carry the TLS diagnostic naming the proxy host | squid in the harness |   |
 | Older Engine versions (24.x 25.x 26.x 27.x 28.x) | unverified | unverified | mine: harness runs one Engine version. kz builds against docker v28.5.2 (go.mod) | matrix of docker:<ver>-dind tags |   |
 | Rootless Docker | unverified | unverified | neither repo documents or tests it | docker:dind-rootless image in the harness |   |
 | Podman socket (Docker-compatible API) | unverified | no | mine: docs never mention podman. kz: open PR #495 'Support podman' since 2022-12, 6 of 11 tasks | podman system service in WSL, point host at it |   |
@@ -244,7 +244,7 @@ A `yes` is a claim from docs until the verified column is filled.
 | Write-only passwords (never in state) | yes | no | mine: password_wo. kz docs have no _wo argument | inspect state after apply |   |
 | Ephemeral registry login / token / swarm join tokens | yes | no | mine: 4 ephemeral resources. kz: none | inspect plan and state |   |
 | AWS ECR, Azure ACR, GHCR, Harbor token flows | unverified | unverified | mine: ghcr example needs real credentials and is swapped out in the test (deferred.json example). kz: fixes in changelog, no live test seen | real accounts; Harbor runs locally |   |
-| Plain-HTTP remote registry for image config | partial | unverified | mine: known_issue registry-image-config-plain-http-remote | registry on a non-localhost plain HTTP address |   |
+| Plain-HTTP remote registry for image config | yes | unverified | mine: a registry the daemon lists in insecure-registries is read over plain HTTP | registry on a non-localhost plain HTTP address |   |
 
 </details>
 
