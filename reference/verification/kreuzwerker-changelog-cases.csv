@@ -1,52 +1,52 @@
 kz version,date,type,what they added or fixed,PR,mine: handled? (yes/no/n-a),test or note,id
 v4.7.0,2026-11-11,Feat,Detect changes in Docker Compose (#1003),1003,yes,TestAccComposeVerifyOutOfBand (row compose.detects-out-of-band-changes-to-the-project),v4.7.0-1003
-v4.7.0,2026-11-11,Fix,don't crash when a service has no endpoint spec yet (#1008),1008,,,v4.7.0-1008
-v4.7.0,2026-11-11,Fix,suppress equivalent time duration (#1011),1011,,,v4.7.0-1011
-v4.7.0,2026-11-11,Fix,read cpus back without replacing the container (#1017),1017,,,v4.7.0-1017
-v4.7.0,2026-11-11,Fix,keep all device IDs in gpus (#1020),1020,,,v4.7.0-1020
-v4.6.0,2026-09-01,Feat,Add support for device_cgroup_rules in docker_container (#976),976,,,v4.6.0-976
-v4.6.0,2026-09-01,Feat,Support owner and group on container uploads (#997),997,,,v4.6.0-997
-v4.6.0,2026-09-01,Fix,surface failed task logs on service converge timeout (#959),959,,,v4.6.0-959
-v4.6.0,2026-09-01,Fix,keep docker_compose version labels non-empty (#964),964,,,v4.6.0-964
-v4.6.0,2026-09-01,Fix,changing healthcheck should recreate container (#989),989,,,v4.6.0-989
-v4.5.0,2026-06-18,Feat,Add no_compose build tag to allow cross-compile without CGO (#937),937,,,v4.5.0-937
-v4.5.0,2026-06-18,Feat,Implement init for docker_service (#949),949,,,v4.5.0-949
-v4.5.0,2026-06-18,Fix,Do not set attributes which are not present in docker_container config (#947),947,,,v4.5.0-947
-v4.4.0,2026-05-15,Feat,add `docker_system_prune` Plugin Framework action (#928),928,,,v4.4.0-928
-v4.4.0,2026-05-15,Feat,Add actions for Docker image save/load and container export (#931),931,,,v4.4.0-931
-v4.4.0,2026-05-15,Fix,Align different docker urls to fix authentication issues (#927),927,,,v4.4.0-927
-v4.4.0,2026-05-15,Fix,canonicalize registry addresses to prevent auth errors (#929),929,,,v4.4.0-929
-v4.4.0,2026-05-15,Fix,Honor `host_path` in `docker_container.volumes` when both source fields are set (#930),930,,,v4.4.0-930
-v4.4.0,2026-05-15,Fix,Use configured host instead of daemon host for dockercli client (#939),939,,,v4.4.0-939
-v4.3.0,2026-05-10,Feat,expose provenance and sbom schema fields for buildx builds (#840),840,,,v4.3.0-840
-v4.3.0,2026-05-10,Feat,Add docker_compose resource (#918),918,,,v4.3.0-918
-v4.3.0,2026-05-10,Feat,Add plaintext `data_raw` input for human-readable `docker_config` diffs (#913),913,,,v4.3.0-913
-v4.2.0,2026-04-14,Feat,Expose attached container network addresses in `docker_network` data source (#897),897,,,v4.2.0-897
-v4.2.0,2026-04-14,Feat,Add docker import action (#900),900,,,v4.2.0-900
-v4.2.0,2026-04-14,Feat,Implement docker registry image tags data source (#903),903,,,v4.2.0-903
-v4.2.0,2026-04-14,Fix,Fix `docker_container.container_logs` to return demultiplexed log content (#899),899,,,v4.2.0-899
-v4.2.0,2026-04-14,Fix,Normalize `docker_service` `max_failure_ratio` diffs to prevent `0` vs `0.0` drift (#901),901,,,v4.2.0-901
-v4.2.0,2026-04-14,Fix,Fix flaky `docker_container` destroy by disabling link removal during delete (#902),902,,,v4.2.0-902
-v4.1.0,2026-04-09,Feat,Implement docker_exec action (#885),885,,,v4.1.0-885
-v4.1.0,2026-04-09,Feat,Allow `docker_registry_image.auth_config` to mirror provider `registry_auth` optional credentials (#887),887,,,v4.1.0-887
-v4.1.0,2026-04-09,Feat,Add `platform` support to `docker_container` for cross-architecture emulation (#886),886,,,v4.1.0-886
-v4.1.0,2026-04-09,Feat,Add Plugin Framework `docker_containers` data source for Docker container enumeration (#893),893,,,v4.1.0-893
-v4.1.0,2026-04-09,Fix,Make container deletion idempotent for missing containers (#891),891,,,v4.1.0-891
-v4.1.0,2026-04-09,Fix,Fix `docker_service` platform flattening hash to prevent platform list drift on updates (#892),892,,,v4.1.0-892
-v4.0.0,2026-04-03,Feat,Add muxing to introduce new plugin framework (#838),838,,,v4.0.0-838
-v4.0.0,2026-04-03,Feat,Multiple enhancements (#854),854,,,v4.0.0-854
-v4.0.0,2026-04-03,Feat,Make buildx builder default (#855),855,,,v4.0.0-855
-v4.0.0,2026-04-03,Feat,Add new docker container attributes (#857),857,,,v4.0.0-857
-v4.0.0,2026-04-03,Feat,Add CDI device support (#762),762,,,v4.0.0-762
-v4.0.0,2026-04-03,Feat,Implement proper parsing of GPU device requests when using gpus… (#881),881,,,v4.0.0-881
-v4.0.0,2026-04-03,Feat,add selinux_relabel attribute to docker_container volumes (#883),883,,,v4.0.0-883
-v4.0.0,2026-04-03,Fix,Refactor docker container state handling to properly restart when exited (#841),841,,,v4.0.0-841
-v4.0.0,2026-04-03,Fix,docker container stopped ports (#842),842,,,v4.0.0-842
-v4.0.0,2026-04-03,Fix,correctly set docker_container devices (#843),843,,,v4.0.0-843
-v4.0.0,2026-04-03,Fix,Use DOCKER_CONFIG env same way as with docker cli (#849),849,,,v4.0.0-849
-v4.0.0,2026-04-03,Fix,calculation of Dockerfile path in docker_image build (#853),853,,,v4.0.0-853
-v4.0.0,2026-04-03,Fix,Handle size_bytes in tmpfs_options in docker_service (#882),882,,,v4.0.0-882
-v4.0.0,2026-04-03,Fix,tests for healthcheck is not required for docker container resource (#834),834,,,v4.0.0-834
+v4.7.0,2026-11-11,Fix,don't crash when a service has no endpoint spec yet (#1008),1008,yes,"TestVerify47_serviceWithoutEndpointSpec, TestAccServiceVerify47_noEndpointSpec",v4.7.0-1008
+v4.7.0,2026-11-11,Fix,suppress equivalent time duration (#1011),1011,yes,"TestDurationSemanticEquals, TestAccContainerVerify47_durationSpelling, TestAccServiceVerify47_durationSpelling",v4.7.0-1011
+v4.7.0,2026-11-11,Fix,read cpus back without replacing the container (#1017),1017,yes,TestAccContainerVerify47_cpusReadBack,v4.7.0-1017
+v4.7.0,2026-11-11,Fix,keep all device IDs in gpus (#1020),1020,yes,TestVerify47_deviceIDsKept,v4.7.0-1020
+v4.6.0,2026-09-01,Feat,Add support for device_cgroup_rules in docker_container (#976),976,yes,TestAccContainerVerify_oomAndDeviceCgroupRules,v4.6.0-976
+v4.6.0,2026-09-01,Feat,Support owner and group on container uploads (#997),997,yes,"TestAccContainerVerify_filesOwner, TestContainerUploadTar",v4.6.0-997
+v4.6.0,2026-09-01,Fix,surface failed task logs on service converge timeout (#959),959,no,"Converge failure lists the failed tasks' Status.Err (svcConvergeError, TestServiceConvergeErrorNamesTasks) but never reads the task containers' logs; kreuzwerker fetches ContainerLogs of failed tasks before deleting the service.",v4.6.0-959
+v4.6.0,2026-09-01,Fix,keep docker_compose version labels non-empty (#964),964,n-a,Their bug was an empty com.docker.compose.version label from missing Go build info; this provider never stamps that label on containers (only on images via action_compose_images annotations) and the compose parity test ignores it by design.,v4.6.0-964
+v4.6.0,2026-09-01,Fix,changing healthcheck should recreate container (#989),989,needs-test,"Acceptance test: apply docker_container with a healthcheck block, change healthcheck.test/interval, assert plan action is replace (healthcheck block has RequiresReplace; no test changes it, only basic create).",v4.6.0-989
+v4.5.0,2026-06-18,Feat,Add no_compose build tag to allow cross-compile without CGO (#937),937,n-a,"Build-tag/CGO issue of their embedded compose library; this provider is pure Go, never shells out, builds with CGO_ENABLED=0 (.goreleaser.yml).",v4.5.0-937
+v4.5.0,2026-06-18,Feat,Implement init for docker_service (#949),949,needs-test,Acceptance test (-SwarmInit): docker_service with init = true; inspect service Spec.TaskTemplate.ContainerSpec.Init is true and the second plan is empty. Only the null-default expand/flatten unit test exists (service_expand_extra_test.go).,v4.5.0-949
+v4.5.0,2026-06-18,Fix,Do not set attributes which are not present in docker_container config (#947),947,yes,"TestContainerP2DaemonDefaultsNotReported, TestAccContainerVerify_minimalRefreshClean, TestAccContainerP3_imageDefaults",v4.5.0-947
+v4.4.0,2026-05-15,Feat,add `docker_system_prune` Plugin Framework action (#928),928,yes,"TestAccActionSystemPrune_basic, TestObjSystemPruneResult",v4.4.0-928
+v4.4.0,2026-05-15,Feat,Add actions for Docker image save/load and container export (#931),931,yes,"TestAccActionImageSaveLoad_basic, TestAccActionContainerExport_basic",v4.4.0-931
+v4.4.0,2026-05-15,Fix,Align different docker urls to fix authentication issues (#927),927,yes,"TestCredentialAuthKey (docker.io / index.docker.io / registry-1.docker.io map to one auth key), TestRegistryAuthCredentialHelpers",v4.4.0-927
+v4.4.0,2026-05-15,Fix,canonicalize registry addresses to prevent auth errors (#929),929,yes,"TestCredentialAuthKey, TestRegistryAuthCredentialHelpers (registry-1.docker.io content address resolved via normalizeRegistry)",v4.4.0-929
+v4.4.0,2026-05-15,Fix,Honor `host_path` in `docker_container.volumes` when both source fields are set (#930),930,needs-test,Unit test on move_container.go (volumes -> mounts): a kreuzwerker volumes entry with both host_path and volume_name set must yield a bind mount from host_path (code at move_container.go:171 prefers host_path; fixture in move_container_test.go never sets both).,v4.4.0-930
+v4.4.0,2026-05-15,Fix,Use configured host instead of daemon host for dockercli client (#939),939,n-a,Their docker CLI client (compose plugin) used the daemon host; this provider has no CLI client and uses one configured host for every call (TestConnectVerify_noPerResourceDaemon).,v4.4.0-939
+v4.3.0,2026-05-10,Feat,expose provenance and sbom schema fields for buildx builds (#840),840,yes,TestAccBuildVerify_sbomProvenanceAttestations,v4.3.0-840
+v4.3.0,2026-05-10,Feat,Add docker_compose resource (#918),918,yes,"TestAccComposeVerifyNoCLI, TestAccComposeVerifyOutOfBand (docker_compose resource, local and swarm modes)",v4.3.0-918
+v4.3.0,2026-05-10,Feat,Add plaintext `data_raw` input for human-readable `docker_config` diffs (#913),913,no,"docker_config has data (base64) and write-only data_wo, no plaintext data_raw; renames.json maps data_raw -> data via base64encode and TestMoveConfig covers only the state move.",v4.3.0-913
+v4.2.0,2026-04-14,Feat,Expose attached container network addresses in `docker_network` data source (#897),897,needs-test,"docker_network data source exposes containers (map of attached containers, network_data_source.go); test a network with an attached container and assert containers has its name, IPv4 and MAC (network_data_source_test.go does not check containers).",v4.2.0-897
+v4.2.0,2026-04-14,Feat,Add docker import action (#900),900,yes,TestAccActionImageImport_basic,v4.2.0-900
+v4.2.0,2026-04-14,Feat,Implement docker registry image tags data source (#903),903,yes,"TestP3RegistryImageTagsPaginated, TestAccP3RegistryImageDataSources",v4.2.0-903
+v4.2.0,2026-04-14,Fix,Fix `docker_container.container_logs` to return demultiplexed log content (#899),899,yes,TestP3LogsDemux (docker_container_logs data source),v4.2.0-899
+v4.2.0,2026-04-14,Fix,Normalize `docker_service` `max_failure_ratio` diffs to prevent `0` vs `0.0` drift (#901),901,needs-test,max_failure_ratio is a Float64 attribute so 0 and 0.0 are one value; apply docker_service with update_config.max_failure_ratio = 0 and 0.0 and assert an empty second plan (no test sets it).,v4.2.0-901
+v4.2.0,2026-04-14,Fix,Fix flaky `docker_container` destroy by disabling link removal during delete (#902),902,yes,"TestAccContainer_basic (CheckDestroy); container Delete calls ContainerRemove with Force only, never RemoveLinks (container_resource.go:1054)",v4.2.0-902
+v4.1.0,2026-04-09,Feat,Implement docker_exec action (#885),885,yes,TestAccActionExec_basic,v4.1.0-885
+v4.1.0,2026-04-09,Feat,Allow `docker_registry_image.auth_config` to mirror provider `registry_auth` optional credentials (#887),887,n-a,Dropped by decision: docker_registry_image has no auth_config; credentials always come from provider registry_auth (renames.json).,v4.1.0-887
+v4.1.0,2026-04-09,Feat,Add `platform` support to `docker_container` for cross-architecture emulation (#886),886,yes,"TestContainerUploadFakeEngine (platform sent on create), ctrParsePlatform validation",v4.1.0-886
+v4.1.0,2026-04-09,Feat,Add Plugin Framework `docker_containers` data source for Docker container enumeration (#893),893,yes,"TestP3ContainersDataSource, TestAccP3ContainersDataSource",v4.1.0-893
+v4.1.0,2026-04-09,Fix,Make container deletion idempotent for missing containers (#891),891,yes,TestCtrReadGoneDeleteImport,v4.1.0-891
+v4.1.0,2026-04-09,Fix,Fix `docker_service` platform flattening hash to prevent platform list drift on updates (#892),892,needs-test,"docker_service placement.platforms is a list-nested block (no hash); test applying a service with platforms, then changing another attribute, and assert the platforms list shows no drift and the update plan is empty afterwards (only expand/flatten unit tests exist).",v4.1.0-892
+v4.0.0,2026-04-03,Feat,Add muxing to introduce new plugin framework (#838),838,n-a,Their SDK v2 + plugin-framework muxing; this provider is framework-only.,v4.0.0-838
+v4.0.0,2026-04-03,Feat,Multiple enhancements (#854),854,needs-test,"Two parts: docker_config labels (move_config_test only checks state migration; add an acceptance test setting labels and asserting them via inspect) and container timeouts (ours is wait_timeout, set in TestAccContainer_basic, so covered).",v4.0.0-854
+v4.0.0,2026-04-03,Feat,Make buildx builder default (#855),855,no,Default differs: image build.builder defaults to classic (POST /build); buildkit or a buildx builder name must be chosen explicitly (image_resource.go).,v4.0.0-855
+v4.0.0,2026-04-03,Feat,Add new docker container attributes (#857),857,needs-test,"TestAccContainerVerify_blkio failed on the harness kernel (runc: io.bfq.weight operation not supported), so device read/write bps and iops are unproven; rerun on a kernel with BFQ or drop blkio_weight_device from that test and keep the bps/iops fields. Network options: TestCtrNetworksUpdateInPlace passes.",v4.0.0-857
+v4.0.0,2026-04-03,Feat,Add CDI device support (#762),762,yes,"TestContainerP2ExpandFlattenRoundTrip (device_requests driver cdi), TestCtrGapHelpers",v4.0.0-762
+v4.0.0,2026-04-03,Feat,Implement proper parsing of GPU device requests when using gpus… (#881),881,yes,"TestContainerGPUs, TestVerify47_deviceIDsKept",v4.0.0-881
+v4.0.0,2026-04-03,Feat,add selinux_relabel attribute to docker_container volumes (#883),883,yes,TestContainerSELinuxRelabel,v4.0.0-883
+v4.0.0,2026-04-03,Fix,Refactor docker container state handling to properly restart when exited (#841),841,yes,"TestAccContainerVerify_desiredStates, TestAccContainerP3_mustRunRestart",v4.0.0-841
+v4.0.0,2026-04-03,Fix,docker container stopped ports (#842),842,needs-test,"Ports are read from HostConfig.PortBindings (containerFlattenPorts), so should be stable when stopped; test a container with ports and state = exited (or stopped out of band) and assert an empty plan.",v4.0.0-842
+v4.0.0,2026-04-03,Fix,correctly set docker_container devices (#843),843,yes,"TestContainerP2ExpandFlattenRoundTrip (devices), TestContainerDevicesValidation",v4.0.0-843
+v4.0.0,2026-04-03,Fix,Use DOCKER_CONFIG env same way as with docker cli (#849),849,yes,TestRegistryAuthConfigSources (DOCKER_CONFIG as directory and as file),v4.0.0-849
+v4.0.0,2026-04-03,Fix,calculation of Dockerfile path in docker_image build (#853),853,yes,"TestImageDockerfileOutsideContext, TestAccImageP3_relativeContext",v4.0.0-853
+v4.0.0,2026-04-03,Fix,Handle size_bytes in tmpfs_options in docker_service (#882),882,yes,TestAccServiceP53_containerFields (tmpfs_options.size_bytes),v4.0.0-882
+v4.0.0,2026-04-03,Fix,tests for healthcheck is not required for docker container resource (#834),834,n-a,Their test-only fix (healthcheck not required in a test); no behaviour; our healthcheck.test is required when the block is present (TestContainerBuildCreate).,v4.0.0-834
 v3.9.0,2025-11-09,Feat,Implement caching of docker provider (#808),808,,,v3.9.0-808
 v3.9.0,2025-11-09,Fix,docker_service label can be updated without recreate (#814),814,,,v3.9.0-814
 v3.9.0,2025-11-09,Fix,test attribute of docker_service healthcheck is not required (#815),815,,,v3.9.0-815
