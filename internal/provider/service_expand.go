@@ -366,8 +366,8 @@ func svcFileMode(v types.Int64) os.FileMode {
 	return svcDefaultSecretMode
 }
 
-func svcDur(v types.String, attr string, diags *diag.Diagnostics) time.Duration {
-	s, ok := knownString(v)
+func svcDur(v durationValue, attr string, diags *diag.Diagnostics) time.Duration {
+	s, ok := knownString(v.StringValue)
 	if !ok || s == "" {
 		return 0
 	}
@@ -378,8 +378,8 @@ func svcDur(v types.String, attr string, diags *diag.Diagnostics) time.Duration 
 	return d
 }
 
-func svcDurPtr(v types.String, attr string, diags *diag.Diagnostics) *time.Duration {
-	s, ok := knownString(v)
+func svcDurPtr(v durationValue, attr string, diags *diag.Diagnostics) *time.Duration {
+	s, ok := knownString(v.StringValue)
 	if !ok || s == "" {
 		return nil
 	}
@@ -742,16 +742,16 @@ func svcIntValue(prior types.Int64, v int64) types.Int64 {
 }
 
 // svcDurValue keeps the prior spelling ("1m") when it parses to d ("1m0s").
-func svcDurValue(prior types.String, d time.Duration) types.String {
-	if s, ok := knownString(prior); ok {
+func svcDurValue(prior durationValue, d time.Duration) durationValue {
+	if s, ok := knownString(prior.StringValue); ok {
 		if pd, err := time.ParseDuration(s); err == nil && pd == d {
 			return prior
 		}
 	}
-	if d == 0 && !svcPriorSet(prior) {
-		return types.StringNull()
+	if d == 0 && !svcPriorSet(prior.StringValue) {
+		return durNull()
 	}
-	return types.StringValue(svcFormatDuration(d))
+	return durString(svcFormatDuration(d))
 }
 
 // svcFormatDuration is time.Duration.String without trailing zero units
@@ -767,9 +767,9 @@ func svcFormatDuration(d time.Duration) string {
 	return s
 }
 
-func svcDurPtrValue(prior types.String, d *time.Duration) types.String {
+func svcDurPtrValue(prior durationValue, d *time.Duration) durationValue {
 	if d == nil {
-		return types.StringNull()
+		return durNull()
 	}
 	return svcDurValue(prior, *d)
 }

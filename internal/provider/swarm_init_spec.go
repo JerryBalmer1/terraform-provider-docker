@@ -33,11 +33,11 @@ type swarmRaftModel struct {
 }
 
 type swarmDispatcherModel struct {
-	HeartbeatPeriod types.String `tfsdk:"heartbeat_period"`
+	HeartbeatPeriod durationValue `tfsdk:"heartbeat_period"`
 }
 
 type swarmCAConfigModel struct {
-	NodeCertExpiry types.String           `tfsdk:"node_cert_expiry"`
+	NodeCertExpiry durationValue           `tfsdk:"node_cert_expiry"`
 	ExternalCAs    []swarmExternalCAModel `tfsdk:"external_cas"`
 }
 
@@ -73,13 +73,13 @@ func swarmInitSpecAttributes() map[string]schema.Attribute {
 		"dispatcher": schema.SingleNestedAttribute{Optional: true,
 			MarkdownDescription: "Dispatcher settings (`Spec.Dispatcher`). Updated in place (SwarmUpdate).",
 			Attributes: map[string]schema.Attribute{
-				"heartbeat_period": schema.StringAttribute{Optional: true, Validators: dur,
+				"heartbeat_period": schema.StringAttribute{CustomType: durationType{}, PlanModifiers: durPlan(), Optional: true, Validators: dur,
 					MarkdownDescription: "How often agents send heartbeats, as a Go duration such as `5s` (`HeartbeatPeriod`, `--dispatcher-heartbeat`)."},
 			}},
 		"ca_config": schema.SingleNestedAttribute{Optional: true,
 			MarkdownDescription: "CA settings (`Spec.CAConfig`). Updated in place (SwarmUpdate); rotate the root CA with `docker_swarm_rotate_ca`.",
 			Attributes: map[string]schema.Attribute{
-				"node_cert_expiry": schema.StringAttribute{Optional: true, Validators: dur,
+				"node_cert_expiry": schema.StringAttribute{CustomType: durationType{}, PlanModifiers: durPlan(), Optional: true, Validators: dur,
 					MarkdownDescription: "Validity of node certificates, as a Go duration such as `2160h` (`NodeCertExpiry`, `--cert-expiry`)."},
 				"external_cas": schema.ListNestedAttribute{Optional: true,
 					MarkdownDescription: "External certificate authorities that sign node certificates (`ExternalCAs`, `docker swarm init " +
@@ -99,8 +99,8 @@ func swarmInitSpecAttributes() map[string]schema.Attribute {
 	}
 }
 
-func swarmParseDur(v types.String, attr string, diags *diag.Diagnostics) (time.Duration, bool) {
-	s, ok := knownString(v)
+func swarmParseDur(v durationValue, attr string, diags *diag.Diagnostics) (time.Duration, bool) {
+	s, ok := knownString(v.StringValue)
 	if !ok || s == "" {
 		return 0, false
 	}
@@ -216,7 +216,7 @@ func swarmFlattenSpec(m *swarmInitModel, spec swarm.Spec) {
 		}
 		return types.Int64Value(v)
 	}
-	durVal := func(prior types.String, d time.Duration) types.String {
+	durVal := func(prior durationValue, d time.Duration) durationValue {
 		if prior.IsNull() {
 			return prior
 		}

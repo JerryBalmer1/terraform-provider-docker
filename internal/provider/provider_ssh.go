@@ -42,18 +42,18 @@ var dockerHomeDir = os.UserHomeDir
 // sshModel is the `ssh` block, shared by the provider block and by
 // docker_swarm_node's per-node endpoint.
 type sshModel struct {
-	User                  types.String `tfsdk:"user"`
-	Host                  types.String `tfsdk:"host"`
-	Port                  types.Int64  `tfsdk:"port"`
-	IdentityFile          types.String `tfsdk:"identity_file"`
-	IdentityAgent         types.Bool   `tfsdk:"identity_agent"`
-	Password              types.String `tfsdk:"password"`
-	PasswordWO            types.String `tfsdk:"password_wo"`
-	KnownHostsFile        types.String `tfsdk:"known_hosts_file"`
-	StrictHostKeyChecking types.Bool   `tfsdk:"strict_host_key_checking"`
-	ProxyJump             types.String `tfsdk:"proxy_jump"`
-	ConnectTimeout        types.String `tfsdk:"connect_timeout"`
-	RemoteSocket          types.String `tfsdk:"remote_socket"`
+	User                  types.String  `tfsdk:"user"`
+	Host                  types.String  `tfsdk:"host"`
+	Port                  types.Int64   `tfsdk:"port"`
+	IdentityFile          types.String  `tfsdk:"identity_file"`
+	IdentityAgent         types.Bool    `tfsdk:"identity_agent"`
+	Password              types.String  `tfsdk:"password"`
+	PasswordWO            types.String  `tfsdk:"password_wo"`
+	KnownHostsFile        types.String  `tfsdk:"known_hosts_file"`
+	StrictHostKeyChecking types.Bool    `tfsdk:"strict_host_key_checking"`
+	ProxyJump             types.String  `tfsdk:"proxy_jump"`
+	ConnectTimeout        durationValue `tfsdk:"connect_timeout"`
+	RemoteSocket          types.String  `tfsdk:"remote_socket"`
 }
 
 // sshAttrDocs holds one MarkdownDescription per ssh block attribute so the
@@ -107,8 +107,12 @@ func sshProviderBlockSchema() pschema.SingleNestedBlock {
 			"known_hosts_file":         str("known_hosts_file", false, nil),
 			"strict_host_key_checking": pschema.BoolAttribute{Optional: true, MarkdownDescription: sshAttrDocs["strict_host_key_checking"]},
 			"proxy_jump":               str("proxy_jump", false, nil),
-			"connect_timeout":          str("connect_timeout", false, nil),
-			"remote_socket":            str("remote_socket", false, nil),
+			"connect_timeout": func() pschema.StringAttribute {
+				a := str("connect_timeout", false, nil)
+				a.CustomType = durationType{}
+				return a
+			}(),
+			"remote_socket": str("remote_socket", false, nil),
 		},
 	}
 }
@@ -136,8 +140,13 @@ func sshResourceBlockSchema(blockDoc string) rschema.SingleNestedBlock {
 			"known_hosts_file":         str("known_hosts_file", false, nil),
 			"strict_host_key_checking": rschema.BoolAttribute{Optional: true, MarkdownDescription: sshAttrDocs["strict_host_key_checking"]},
 			"proxy_jump":               str("proxy_jump", false, nil),
-			"connect_timeout":          str("connect_timeout", false, nil),
-			"remote_socket":            str("remote_socket", false, nil),
+			"connect_timeout": func() rschema.StringAttribute {
+				a := str("connect_timeout", false, nil)
+				a.CustomType = durationType{}
+				a.PlanModifiers = durPlan()
+				return a
+			}(),
+			"remote_socket": str("remote_socket", false, nil),
 		},
 	}
 }
@@ -233,7 +242,7 @@ func sshConfigFrom(m *sshModel, dockerHost string, getenv func(string) string) (
 		str("proxy_jump", m.ProxyJump, &c.ProxyJump)
 		str("remote_socket", m.RemoteSocket, &c.RemoteSocket)
 		var timeout string
-		str("connect_timeout", m.ConnectTimeout, &timeout)
+		str("connect_timeout", m.ConnectTimeout.StringValue, &timeout)
 		if m.Port.IsUnknown() {
 			unknown = append(unknown, "port")
 		} else if !m.Port.IsNull() {

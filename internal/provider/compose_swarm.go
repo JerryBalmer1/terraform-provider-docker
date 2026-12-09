@@ -17,7 +17,6 @@ import (
 	"time"
 
 	ctypes "github.com/compose-spec/compose-go/v2/types"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/moby/moby/api/types/container"
 	"github.com/moby/moby/api/types/mount"
 	"github.com/moby/moby/api/types/network"
@@ -964,7 +963,7 @@ func composeSwarmApply(ctx context.Context, pd *providerData, plan *composeSwarm
 		touched = append(touched, resp.ID)
 	}
 	if wait {
-		cfg := &svcConvergeModel{Timeout: types.StringValue(timeout.String()), Delay: types.StringValue("2s")}
+		cfg := &svcConvergeModel{Timeout: durString(timeout.String()), Delay: durString("2s")}
 		for _, id := range touched {
 			if err := svcWaitConverged(ctx, c, id, cfg); err != nil {
 				return err

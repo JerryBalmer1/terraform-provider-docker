@@ -101,6 +101,7 @@ func (r *serviceResource) IdentitySchema(_ context.Context, _ resource.IdentityS
 // ModifyPlan checks the Engine API version of the configured attributes and
 // the owner label of an existing service.
 func (r *serviceResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	defer durationRevertSpellingOnlyPlan(ctx, req, resp)
 	if req.Plan.Raw.IsNull() {
 		return
 	}

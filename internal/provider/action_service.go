@@ -206,8 +206,8 @@ func actWaitRolloutStarted(ctx context.Context, c *client.Client, id string) err
 // actServiceWait waits for convergence with the shared service helper.
 func actServiceWait(ctx context.Context, c *client.Client, id string, timeout time.Duration) error {
 	return svcWaitConverged(ctx, c, id, &svcConvergeModel{
-		Timeout: types.StringValue(timeout.String()),
-		Delay:   types.StringValue(actPollInterval.String()),
+		Timeout: durString(timeout.String()),
+		Delay:   durString(actPollInterval.String()),
 	})
 }
 

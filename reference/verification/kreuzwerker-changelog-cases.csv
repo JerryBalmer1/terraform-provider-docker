@@ -1,5 +1,5 @@
 kz version,date,type,what they added or fixed,PR,mine: handled? (yes/no/n-a),test or note,id
-v4.7.0,2026-11-11,Feat,Detect changes in Docker Compose (#1003),1003,,,v4.7.0-1003
+v4.7.0,2026-11-11,Feat,Detect changes in Docker Compose (#1003),1003,yes,TestAccComposeVerifyOutOfBand (row compose.detects-out-of-band-changes-to-the-project),v4.7.0-1003
 v4.7.0,2026-11-11,Fix,don't crash when a service has no endpoint spec yet (#1008),1008,,,v4.7.0-1008
 v4.7.0,2026-11-11,Fix,suppress equivalent time duration (#1011),1011,,,v4.7.0-1011
 v4.7.0,2026-11-11,Fix,read cpus back without replacing the container (#1017),1017,,,v4.7.0-1017

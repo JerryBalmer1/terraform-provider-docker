@@ -2,6 +2,8 @@
 """Verification status for capability-matrix.csv.
 
   python reference/verification/verification.py          seed results/, validate, write VERIFICATION.md
+  python reference/verification/verification.py --record-case <case id> --handled yes|no|n-a|needs-test --note "..."
+                                                        answer one kreuzwerker changelog case
   python reference/verification/verification.py --check  same checks, write nothing, exit 1 if anything is stale or invalid
   python reference/verification/verification.py --record <row id> --status pass --proof "<task + test>" --environment "<what it ran on>" [--note "..."]
                                                         write one row; checked_at and provider_commit are stamped by the script
@@ -36,6 +38,23 @@ def slug(s, n=70):
 
 def cell(s):
     return str(s).replace("|", "\\|").replace("\n", " ").strip() or " "
+
+# --record-case: answer one kreuzwerker changelog case (kreuzwerker-changelog-cases.csv, last column is the id).
+if "--record-case" in sys.argv:
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--record-case", metavar="CASE_ID", required=True)
+    ap.add_argument("--handled", required=True, choices=["yes", "no", "n-a", "needs-test"])
+    ap.add_argument("--note", required=True, help="yes: the test that proves it; no: what differs; n-a: why; needs-test: what to test")
+    a = ap.parse_args()
+    path = os.path.join(HERE, "kreuzwerker-changelog-cases.csv")
+    with open(path, newline="", encoding="utf-8") as f: rs = list(csv.reader(f))
+    hit = [r for r in rs[1:] if len(r) > 7 and r[7] == a.record_case]
+    if not hit: sys.exit(f"no case with id {a.record_case}")
+    hit[0][5], hit[0][6] = a.handled, a.note
+    with open(path, "w", newline="", encoding="utf-8") as f: csv.writer(f, lineterminator="\n").writerows(rs)
+    print(f"case {a.record_case}: {a.handled}")
+    sys.exit(0)
 
 # --record: write one row. The time and the commit come from the machine, never from whoever calls this.
 if "--record" in sys.argv:

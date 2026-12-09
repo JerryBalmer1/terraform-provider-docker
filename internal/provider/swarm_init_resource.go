@@ -383,6 +383,7 @@ func (r *swarmInitResource) Update(ctx context.Context, req resource.UpdateReque
 // ModifyPlan checks the Engine API version of the configured attributes and
 // the owner label of the existing swarm.
 func (r *swarmInitResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	defer durationRevertSpellingOnlyPlan(ctx, req, resp)
 	if req.Plan.Raw.IsNull() {
 		return
 	}

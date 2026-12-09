@@ -59,11 +59,11 @@ func svcTestModel() svcSpecModel {
 		Configs: []svcConfigRefModel{
 			{ConfigID: str("nginx_conf"), ConfigName: types.StringNull(), FileName: str("/etc/nginx/nginx.conf"), UID: str("0"), GID: str("0"), Mode: i64(0o444)},
 		},
-		UpdateConfig: &svcUpdateModel{Parallelism: i64(2), Delay: str("10s"), FailureAction: str("rollback"), Monitor: str("1m"),
+		UpdateConfig: &svcUpdateModel{Parallelism: i64(2), Delay: durOf(str("10s")), FailureAction: str("rollback"), Monitor: durOf(str("1m")),
 			MaxFailureRatio: types.Float64Value(0.1), Order: str("start-first")},
-		RollbackConfig: &svcUpdateModel{Parallelism: i64(1), Delay: types.StringNull(), FailureAction: str("pause"), Monitor: types.StringNull(),
+		RollbackConfig: &svcUpdateModel{Parallelism: i64(1), Delay: durNull(), FailureAction: str("pause"), Monitor: durNull(),
 			MaxFailureRatio: types.Float64Null(), Order: str("stop-first")},
-		RestartPolicy: &svcRestartModel{Condition: str("on-failure"), Delay: str("5s"), MaxAttempts: i64(3), Window: str("2m")},
+		RestartPolicy: &svcRestartModel{Condition: str("on-failure"), Delay: durOf(str("5s")), MaxAttempts: i64(3), Window: durOf(str("2m"))},
 		Placement: &svcPlacementModel{Constraints: stringListValue([]string{"node.role==worker"}, false),
 			Preferences: stringListValue([]string{"spread=node.labels.zone"}, false), MaxReplicas: i64(2),
 			Platforms: []svcPlatformModel{{Architecture: str("amd64"), OS: str("linux")}}},
@@ -75,9 +75,9 @@ func svcTestModel() svcSpecModel {
 			}},
 		},
 		Healthcheck: &svcHealthModel{Test: stringListValue([]string{"CMD", "curl", "-f", "http://localhost/"}, false),
-			Interval: str("30s"), Timeout: str("5s"), StartPeriod: types.StringNull(), Retries: i64(3)},
+			Interval: durOf(str("30s")), Timeout: durOf(str("5s")), StartPeriod: durOf(types.StringNull()), Retries: i64(3)},
 		Logging:        &svcLoggingModel{Driver: str("json-file"), Options: stringMapValue(map[string]string{"max-size": "10m"}, false)},
-		ConvergeConfig: &svcConvergeModel{Timeout: str("3m"), Delay: str("5s")},
+		ConvergeConfig: &svcConvergeModel{Timeout: durOf(str("3m")), Delay: durOf(str("5s"))},
 
 		MaxConcurrent:    types.Int64Null(),
 		TotalCompletions: types.Int64Null(),
@@ -91,7 +91,7 @@ func svcTestModel() svcSpecModel {
 		CapDrop:         types.SetNull(types.StringType),
 		Sysctls:         stringMapValue(map[string]string{"net.core.somaxconn": "1024"}, false),
 		Ulimits:         []svcUlimitModel{{Name: str("nofile"), Soft: i64(1024), Hard: i64(2048)}},
-		StopGracePeriod: str("30s"),
+		StopGracePeriod: durOf(str("30s")),
 		ForceUpdate:     i64(2),
 
 		Groups:     stringListValue([]string{"audio"}, false),
@@ -108,7 +108,7 @@ func svcTestModel() svcSpecModel {
 // svcP2Nulls sets every Pass 2 attribute of m to its typed null.
 func svcP2Nulls(m *svcSpecModel) {
 	m.MaxConcurrent, m.TotalCompletions, m.ForceUpdate = types.Int64Null(), types.Int64Null(), types.Int64Null()
-	m.Hostname, m.User, m.Dir, m.StopGracePeriod = types.StringNull(), types.StringNull(), types.StringNull(), types.StringNull()
+	m.Hostname, m.User, m.Dir, m.StopGracePeriod = types.StringNull(), types.StringNull(), types.StringNull(), durNull()
 	m.Hosts = types.ListNull(types.StringType)
 	m.CapAdd, m.CapDrop = types.SetNull(types.StringType), types.SetNull(types.StringType)
 	m.Sysctls = types.MapNull(types.StringType)
@@ -294,10 +294,10 @@ func TestServiceImageDigestStripping(t *testing.T) {
 }
 
 func TestServiceDurationValue(t *testing.T) {
-	if got := svcDurValue(types.StringValue("1m"), time.Minute); got.ValueString() != "1m" {
+	if got := svcDurValue(durOf(types.StringValue("1m")), time.Minute); got.ValueString() != "1m" {
 		t.Errorf("kept spelling: %v", got)
 	}
-	if got := svcDurValue(types.StringValue("1m"), 2*time.Minute); got.ValueString() != "2m" {
+	if got := svcDurValue(durOf(types.StringValue("1m")), 2*time.Minute); got.ValueString() != "2m" {
 		t.Errorf("drift: %v", got)
 	}
 	for d, want := range map[time.Duration]string{time.Hour: "1h", 90 * time.Minute: "1h30m", 61 * time.Second: "1m1s", 1500 * time.Millisecond: "1.5s"} {
@@ -305,10 +305,10 @@ func TestServiceDurationValue(t *testing.T) {
 			t.Errorf("format %v = %q want %q", d, got, want)
 		}
 	}
-	if got := svcDurValue(types.StringNull(), 0); !got.IsNull() {
+	if got := svcDurValue(durOf(types.StringNull()), 0); !got.IsNull() {
 		t.Errorf("zero with null prior: %v", got)
 	}
-	if got := svcDurValue(types.StringNull(), 5*time.Second); got.ValueString() != "5s" {
+	if got := svcDurValue(durOf(types.StringNull()), 5*time.Second); got.ValueString() != "5s" {
 		t.Errorf("import: %v", got)
 	}
 }
@@ -359,7 +359,7 @@ func TestServiceExpandErrors(t *testing.T) {
 	m := svcTestModel()
 	m.Placement.Preferences = stringListValue([]string{"pack=node.id"}, false)
 	m.Networks = svcNetworksValue(types.MapNull(types.ObjectType{AttrTypes: svcNetworkAttachAttrTypes}), map[string]svcNetworkAttachModel{"missing": svcNetworkAttachment(nil, nil)})
-	m.UpdateConfig.Delay = types.StringValue("soon")
+	m.UpdateConfig.Delay = durOf(types.StringValue("soon"))
 	_, diags := svcExpand(ctx, &m, svcTestLookup(), svcExpandOpts{})
 	if diags.ErrorsCount() != 3 {
 		t.Errorf("want 3 errors, got %v", diags)

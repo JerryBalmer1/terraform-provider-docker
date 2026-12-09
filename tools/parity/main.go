@@ -153,6 +153,18 @@ func run(args []string, stdout, stderr io.Writer) int {
 			PrintAttrProblems(stderr, unrec)
 			code = 1
 		}
+		blocks, err := ParseReferenceBlocks(refDir)
+		if err != nil {
+			fmt.Fprintln(stderr, "parity:", err)
+			return 2
+		}
+		stale := CheckOurAttrs(append(cur, blocks...), doc)
+		fmt.Fprintf(stdout, "%d renames.json rows name one of our attributes: %d no longer exist in the current schema\n",
+			countOurAttrs(doc), len(stale))
+		if len(stale) > 0 {
+			PrintAttrProblems(stderr, stale)
+			code = 1
+		}
 	}
 	return finishCheck(code, *check, stdout, stderr)
 }

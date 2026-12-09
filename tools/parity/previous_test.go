@@ -50,7 +50,7 @@ func TestCheckPrevious(t *testing.T) {
 	if len(probs) != 2 || probs[0].Type != "docker_gone" || probs[1].Path != "token" || probs[1].Reason != "string -> object" {
 		t.Fatalf("problems = %+v", probs)
 	}
-	// With the row (as renames_post.py adds it from renames_overrides.json) the check passes.
+	// With the row (a hand-added renames.json row) the check passes.
 	doc.Renames = append(doc.Renames, RenameRow{Type: typ, PreviousAttr: strp("token"), OurAttr: strp("token.token")})
 	if probs := CheckPrevious(prev[:3], cur, doc); len(probs) != 0 {
 		t.Fatalf("problems = %+v", probs)

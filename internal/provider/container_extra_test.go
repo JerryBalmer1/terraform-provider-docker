@@ -37,7 +37,7 @@ func containerP2Model() containerResourceModel {
 		User: types.StringNull(), WorkingDir: types.StringNull(),
 		Logging: &ctrLoggingModel{Driver: str("json-file"), Options: stringMapValue(map[string]string{"max-size": "10m"}, false)},
 		Memory:  types.Int64Null(), MemorySwap: i64(0), CPUShares: types.Int64Null(), NanoCPUs: types.Int64Null(),
-		Wait: types.BoolValue(false), WaitTimeout: str(containerDefaultWaitTimeout), Running: types.BoolValue(true),
+		Wait: types.BoolValue(false), WaitTimeout: durOf(str(containerDefaultWaitTimeout)), Running: types.BoolValue(true),
 		ExitCode: i64(0),
 		Ports:    []containerPortModel{}, Ulimits: []containerUlimitModel{},
 		Mounts: []containerMountModel{

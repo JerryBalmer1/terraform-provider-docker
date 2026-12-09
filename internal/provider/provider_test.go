@@ -167,7 +167,7 @@ func TestValidateProviderModelCertPath(t *testing.T) {
 	if diags.HasError() {
 		t.Fatalf("either alone is fine: %v", diags)
 	}
-	validateProviderModel(providerModel{SSH: &sshModel{ConnectTimeout: types.StringValue("later")}}, &diags)
+	validateProviderModel(providerModel{SSH: &sshModel{ConnectTimeout: durString("later")}}, &diags)
 	validateProviderModel(providerModel{SSH: &sshModel{ProxyJump: types.StringValue("u@:1")}}, &diags)
 	if len(diags) != 2 {
 		t.Errorf("want 2 ssh validation errors, got %v", diags)

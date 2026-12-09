@@ -7,7 +7,7 @@ when a named check ran against a named environment at a named commit. Everything
 
 | area | rows | pass | fail | absent | blocked | not applicable | unverified | last checked |
 |---|---|---|---|---|---|---|---|---|
-| **all** | 224 | 196 | 1 | 9 | 11 | 0 | 7 | 2026-12-08T22:14:28-07:00 |
+| **all** | 224 | 197 | 0 | 9 | 11 | 0 | 7 | 2026-12-08T22:58:30-07:00 |
 | types/resources | 17 | 17 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:31-07:00 |
 | types/data-sources | 54 | 54 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:23-07:00 |
 | types/actions | 52 | 52 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T18:43:00-07:00 |
@@ -23,7 +23,7 @@ when a named check ran against a named environment at a named commit. Everything
 | compose | 11 | 8 | 0 | 3 | 0 | 0 | 0 | 2026-12-07T19:37:30-07:00 |
 | terraform | 7 | 5 | 0 | 0 | 2 | 0 | 0 | 2026-12-07T18:59:04-07:00 |
 | not-covered | 5 | 0 | 0 | 0 | 0 | 0 | 5 |   |
-| parity-4.7 | 5 | 3 | 1 | 0 | 1 | 0 | 0 | 2026-12-08T22:14:28-07:00 |
+| parity-4.7 | 5 | 4 | 0 | 0 | 1 | 0 | 0 | 2026-12-08T22:58:30-07:00 |
 | project | 2 | 0 | 0 | 0 | 0 | 0 | 2 |   |
 
 ## Failing, absent or blocked
@@ -50,7 +50,6 @@ when a named check ran against a named environment at a named commit. Everything
 | blocked | terraform | Works on Terraform older than 1.10 | none run | needs a real Terraform 1.9.x binary; ad hoc download+exec was denied, harness-up supports HARNESS_TF_VERSION but is not run here |
 | blocked | terraform | OpenTofu | none run | needs a real OpenTofu binary (TF_ACC_TERRAFORM_PATH); provider is decided Terraform-only |
 | blocked | parity-4.7 | Every device ID in a GPU or device request is kept | Invoke-Build Test: TestVerify47_deviceIDsKept | unit test shows four IDs kept through gpus=device=... and device_requests expand and read-back; the daemon accepting the request needs a GPU or CDI spec, which the harness lacks |
-| fail | parity-4.7 | Equivalent time durations (60s and 1m) produce no diff | Invoke-E2E.ps1 -Run TestAccContainerVerify47_durationSpelling; -SwarmInit -Run TestAccServiceVerify47_durationSpelling | 60s applied and read back with no diff, but editing the configuration from 60s to 1m (healthcheck interval/start_period, service update_config.delay) plans an in-place update; tests assert the diff, flip durationSpellingDiff when fixed |
 
 <details>
 <summary><b>types/resources</b>: 17 pass, 0 fail, 0 absent, 0 blocked, 0 unverified of 17</summary>
@@ -390,13 +389,13 @@ when a named check ran against a named environment at a named commit. Everything
 </details>
 
 <details>
-<summary><b>parity-4.7</b>: 3 pass, 1 fail, 0 absent, 1 blocked, 0 unverified of 5</summary>
+<summary><b>parity-4.7</b>: 4 pass, 0 fail, 0 absent, 1 blocked, 0 unverified of 5</summary>
 
 | status | does it do this? | claimed | kreuzwerker | check | environment | commit | checked at | note |
 |---|---|---|---|---|---|---|---|---|
 | pass | A container's CPU limit is read back from the daemon, and changing it updates in place | yes | yes | Invoke-E2E.ps1 -Run TestAccContainerVerify47_cpusReadBack | dind harness manager, Engine 29.9.3 API 1.56, Windows 11 host | 2ba6497+dirty | 2026-12-08T22:14:28-07:00 | nano_cpus 1.5e9 applied (daemon HostConfig.NanoCPUs checked), refresh and empty re-plan, change to 2e9 is an in-place update with the same container ID |
 | blocked | Every device ID in a GPU or device request is kept | yes | yes | Invoke-Build Test: TestVerify47_deviceIDsKept | dind harness manager, Engine 29.9.3 API 1.56, Windows 11 host | 2ba6497+dirty | 2026-12-08T22:14:28-07:00 | unit test shows four IDs kept through gpus=device=... and device_requests expand and read-back; the daemon accepting the request needs a GPU or CDI spec, which the harness lacks |
-| fail | Equivalent time durations (60s and 1m) produce no diff | yes | yes | Invoke-E2E.ps1 -Run TestAccContainerVerify47_durationSpelling; -SwarmInit -Run TestAccServiceVerify47_durationSpelling | dind harness manager, Engine 29.9.3 API 1.56, Windows 11 host | 2ba6497+dirty | 2026-12-08T22:14:28-07:00 | 60s applied and read back with no diff, but editing the configuration from 60s to 1m (healthcheck interval/start_period, service update_config.delay) plans an in-place update; tests assert the diff, flip durationSpellingDiff when fixed |
+| pass | Equivalent time durations (60s and 1m) produce no diff | yes | yes | Invoke-E2E.ps1 -Run TestAccContainerVerify47_durationSpelling; -SwarmInit -Run TestAccServiceVerify47_durationSpelling; unit TestDurationAttributesUseDurationType | dind harness manager node, Engine 29.9.3 (API 1.56), Windows 11, Terraform 1.14.9 | bdc9936+dirty | 2026-12-08T22:58:30-07:00 | 60s -> 1m (healthcheck interval/start_period, service update_config.delay) plans no change, in place or replace; state keeps the spelling written; every duration attribute uses durationType + durationPlanModifier |
 | pass | A swarm service with no endpoint spec yet is read without crashing | yes | yes | Invoke-E2E.ps1 -SwarmInit -Run TestAccServiceVerify47_noEndpointSpec; Invoke-Build Test: TestVerify47_serviceWithoutEndpointSpec | dind harness manager, Engine 29.9.3 API 1.56, Windows 11 host | 2ba6497+dirty | 2026-12-08T22:14:28-07:00 | service created through the Engine API with Spec.EndpointSpec nil (the daemon kept it nil); import and generated-config plan read it without error |
 | pass | A config, secret, network or plugin leaves state only when the daemon says it is gone, not on a transient error | yes | yes | Invoke-E2E.ps1 -Run TestAccNetworkVerify47_transientRead, TestAccPluginVerify47_transientRead; -SwarmInit -Run TestAccDockerConfigVerify47_transientRead, TestAccSecretVerify47_transientRead | dind harness manager, Engine 29.9.3 API 1.56, Windows 11 host | 2ba6497+dirty | 2026-12-08T22:14:28-07:00 | inspect answered 500 through a proxy: refresh errors, object stays in state (empty plan); removed by hand: next plan shows it gone |
 

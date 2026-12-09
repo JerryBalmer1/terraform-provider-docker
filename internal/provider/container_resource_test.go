@@ -38,8 +38,8 @@ func TestContainerBuildCreate(t *testing.T) {
 		Restart:           types.StringValue("on-failure"),
 		MaximumRetryCount: types.Int64Value(4),
 		Healthcheck: &containerHealthcheckModel{
-			Test: stringListValue([]string{"CMD", "true"}, false), Interval: types.StringValue("10s"),
-			Timeout: types.StringNull(), StartPeriod: types.StringNull(), Retries: types.Int64Null(),
+			Test: stringListValue([]string{"CMD", "true"}, false), Interval: durOf(types.StringValue("10s")),
+			Timeout: durNull(), StartPeriod: durNull(), Retries: types.Int64Null(),
 		},
 		CapAdd:     stringSetValue([]string{"NET_ADMIN"}, false),
 		CapDrop:    types.SetNull(types.StringType),

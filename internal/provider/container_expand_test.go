@@ -129,10 +129,10 @@ func TestContainerUlimits(t *testing.T) {
 func TestContainerHealthcheck(t *testing.T) {
 	h := &containerHealthcheckModel{
 		Test:          types.ListNull(types.StringType),
-		Interval:      types.StringValue("1m"),
-		Timeout:       types.StringValue("5s"),
-		StartPeriod:   types.StringNull(),
-		StartInterval: types.StringValue("2s"),
+		Interval:      durOf(types.StringValue("1m")),
+		Timeout:       durOf(types.StringValue("5s")),
+		StartPeriod:   durOf(types.StringNull()),
+		StartInterval: durOf(types.StringValue("2s")),
 		Retries:       types.Int64Value(3),
 	}
 	hc, err := containerExpandHealthcheck([]string{"CMD", "true"}, h)
@@ -155,7 +155,7 @@ func TestContainerHealthcheck(t *testing.T) {
 	if got := containerFlattenHealthcheck(hc, hc, nil); got != nil {
 		t.Errorf("image default healthcheck should be subtracted: %+v", got)
 	}
-	if _, err := containerExpandHealthcheck([]string{"CMD"}, &containerHealthcheckModel{Interval: types.StringValue("soon")}); err == nil {
+	if _, err := containerExpandHealthcheck([]string{"CMD"}, &containerHealthcheckModel{Interval: durOf(types.StringValue("soon"))}); err == nil {
 		t.Error("bad duration should fail")
 	}
 	if hc, _ := containerExpandHealthcheck(nil, nil); hc != nil {
@@ -268,7 +268,7 @@ func TestContainerFromInspectSubtractsImageDefaults(t *testing.T) {
 		Labels: types.MapNull(types.StringType), Command: types.ListNull(types.StringType), Entrypoint: types.ListNull(types.StringType),
 		Memory: types.Int64Null(), CPUShares: types.Int64Null(), NanoCPUs: types.Int64Null(), MaximumRetryCount: types.Int64Null(),
 		User: types.StringNull(), WorkingDir: types.StringNull(), Networks: types.MapNull(types.ObjectType{AttrTypes: ctrNetworkAttrTypes}),
-		Wait: types.BoolNull(), WaitTimeout: types.StringNull(), Running: types.BoolNull(),
+		Wait: types.BoolNull(), WaitTimeout: durOf(types.StringNull()), Running: types.BoolNull(),
 	}
 	got := containerFromInspect(insp, img, prior)
 	if got.ID.ValueString() != "abc" || got.Name.ValueString() != "web" || got.Image.ValueString() != "nginx:1.27" {

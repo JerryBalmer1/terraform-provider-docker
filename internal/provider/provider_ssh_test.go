@@ -437,7 +437,7 @@ func TestSSHConfigFrom(t *testing.T) {
 		User: types.StringNull(), Host: types.StringValue("h2"), Port: types.Int64Null(),
 		IdentityFile: types.StringNull(), IdentityAgent: types.BoolValue(true), Password: types.StringNull(),
 		PasswordWO: types.StringValue("wo"), KnownHostsFile: types.StringNull(), StrictHostKeyChecking: types.BoolValue(false),
-		ProxyJump: types.StringValue("j1, root@j2:2200"), ConnectTimeout: types.StringValue("3s"), RemoteSocket: types.StringValue("/s"),
+		ProxyJump: types.StringValue("j1, root@j2:2200"), ConnectTimeout: durString("3s"), RemoteSocket: types.StringValue("/s"),
 	}
 	c, err = sshConfigFrom(m, "", getenv)
 	if err != nil {
@@ -457,7 +457,7 @@ func TestSSHConfigFrom(t *testing.T) {
 	}{
 		{nil, ""}, // no host
 		{&sshModel{Host: types.StringUnknown()}, ""},
-		{&sshModel{Host: types.StringValue("h"), ConnectTimeout: types.StringValue("soon")}, ""},
+		{&sshModel{Host: types.StringValue("h"), ConnectTimeout: durString("soon")}, ""},
 		{&sshModel{Host: types.StringValue("h"), ProxyJump: types.StringValue("u@:22")}, ""},
 		{nil, "ssh://u:pw@h"},
 	} {

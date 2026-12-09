@@ -223,7 +223,7 @@ func TestCtrStateExited(t *testing.T) {
 	f.logs = ctrLogFrames([2]string{"stdout", "migrating"}, [2]string{"stderr", "warn: x"})
 	plan := ctrRunModelPlan()
 	plan.State = types.StringValue(ctrStateExited)
-	plan.WaitTimeout = types.StringValue("1m")
+	plan.WaitTimeout = durOf(types.StringValue("1m"))
 	st, d := ctrCreate(t, &containerResource{pd: pd}, plan)
 	if d.HasError() {
 		t.Fatal(d)
@@ -342,12 +342,12 @@ func TestCtrModifyPlanState(t *testing.T) {
 	// wait_timeout defaults by state when the config leaves it unset.
 	plan = containerP2Model()
 	plan.State = types.StringValue(ctrStateExited)
-	plan.WaitTimeout = types.StringNull()
+	plan.WaitTimeout = durOf(types.StringNull())
 	p := ctrPlan(t, sr, plan)
 	mresp := resource.ModifyPlanResponse{Plan: p}
 	r.ModifyPlan(ctx, resource.ModifyPlanRequest{Plan: p, State: tfsdk.State{Schema: sr.Schema, Raw: tftypes.NewValue(sr.Schema.Type().TerraformType(ctx), nil)},
 		Config: tfsdk.Config{Schema: sr.Schema, Raw: p.Raw}}, &mresp)
-	var wt types.String
+	var wt durationValue
 	mresp.Plan.GetAttribute(ctx, path.Root("wait_timeout"), &wt)
 	if wt.ValueString() != ctrExitedDefaultWaitTimeout {
 		t.Errorf("exited wait_timeout default = %v", wt)

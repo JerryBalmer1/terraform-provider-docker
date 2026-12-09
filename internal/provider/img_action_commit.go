@@ -104,10 +104,10 @@ func imgCommitConfigSchema() schema.SingleNestedAttribute {
 				MarkdownDescription: "Healthcheck of the image (`Healthcheck`). Durations are Go durations such as `30s`.",
 				Attributes: map[string]schema.Attribute{
 					"test":           lst("Test command: `[\"CMD\", ...]`, `[\"CMD-SHELL\", \"...\"]` or `[\"NONE\"]` (`Test`)."),
-					"interval":       str("Time between checks (`Interval`)."),
-					"timeout":        str("Time before a check is considered hung (`Timeout`)."),
-					"start_period":   str("Start period before failures count (`StartPeriod`)."),
-					"start_interval": str("Time between checks during the start period (`StartInterval`)."),
+					"interval":       durAttr("Time between checks (`Interval`)."),
+					"timeout":        durAttr("Time before a check is considered hung (`Timeout`)."),
+					"start_period":   durAttr("Start period before failures count (`StartPeriod`)."),
+					"start_interval": durAttr("Time between checks during the start period (`StartInterval`)."),
 					"retries":        schema.Int64Attribute{Optional: true, MarkdownDescription: "Consecutive failures before `unhealthy` (`Retries`)."},
 				},
 			},
@@ -195,7 +195,7 @@ func imgCommitConfigKnown(m *imgCommitConfigModel) bool {
 		return false
 	}
 	if h := m.Healthcheck; h != nil {
-		for _, v := range []types.String{h.Interval, h.Timeout, h.StartPeriod, h.StartInterval} {
+		for _, v := range []durationValue{h.Interval, h.Timeout, h.StartPeriod, h.StartInterval} {
 			if v.IsUnknown() {
 				return false
 			}
@@ -316,4 +316,9 @@ func (a *imgCommitAction) Invoke(ctx context.Context, req action.InvokeRequest, 
 		values["image_ref"] = imgNormalizedRef(ref)
 	}
 	actFinishResult(ctx, resp, a.pd, "engine:image-commit", values, m.ResultPath)
+}
+
+// durAttr is an optional duration attribute of the commit action.
+func durAttr(desc string) schema.StringAttribute {
+	return schema.StringAttribute{CustomType: durationType{}, Optional: true, MarkdownDescription: desc}
 }

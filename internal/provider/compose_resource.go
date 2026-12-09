@@ -69,7 +69,7 @@ type composeResourceModel struct {
 	ProjectDirectory types.String `tfsdk:"project_directory"`
 	Mode             types.String `tfsdk:"mode"`
 	Wait             types.Bool   `tfsdk:"wait"`
-	WaitTimeout      types.String `tfsdk:"wait_timeout"`
+	WaitTimeout      durationValue `tfsdk:"wait_timeout"`
 	KeepVolumes      types.Bool   `tfsdk:"keep_volumes"`
 	RemoveOrphans    types.Bool   `tfsdk:"remove_orphans"`
 	SpecHash         types.String `tfsdk:"spec_hash"`
@@ -146,7 +146,7 @@ func (r *composeResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()}},
 			"wait": schema.BoolAttribute{Optional: true, Computed: true, Default: booldefault.StaticBool(true),
 				MarkdownDescription: "Wait for the project to be ready after create and update (default `true`). Local mode waits for containers to run (and be healthy when they have a healthcheck) or to exit 0; swarm mode waits for services to converge."},
-			"wait_timeout": schema.StringAttribute{Optional: true, Computed: true, Default: stringdefault.StaticString(composeDefaultWaitTimeout),
+			"wait_timeout": schema.StringAttribute{CustomType: durationType{}, PlanModifiers: durPlan(), Optional: true, Computed: true, Default: stringdefault.StaticString(composeDefaultWaitTimeout),
 				MarkdownDescription: "Maximum time for each wait, as a Go duration (default `2m`). It also bounds `depends_on` conditions in local mode.",
 				Validators:          []validator.String{svcDurationStringValidator{}}},
 			"keep_volumes": schema.BoolAttribute{Optional: true, Computed: true, Default: booldefault.StaticBool(false),
@@ -438,6 +438,7 @@ func composeNullOutputs(m *composeResourceModel) {
 // Plan
 
 func (r *composeResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	defer durationRevertSpellingOnlyPlan(ctx, req, resp)
 	if req.Plan.Raw.IsNull() {
 		return // destroy
 	}

@@ -89,11 +89,11 @@ resource "docker_container" "c" {
 	})
 }
 
-// Row parity-4-7 (#1011): the same duration spelled "60s" and "1m" is one value. Current behaviour of this provider:
-// the daemon's spelling is never shown (the configured one is kept, so "60s" read back as "1m0s" is no diff), but a
-// configuration edited from "60s" to "1m" shows a one-attribute in-place diff. When that changes, flip
-// durationSpellingDiff below and update the row in reference/verification/results/parity-4-7.csv.
-const durationSpellingDiff = true
+// Row parity-4-7 (#1011): the same duration spelled "60s" and "1m" is one value. Every duration attribute uses the
+// semantic-equality string type (duration_type.go): the daemon's spelling is never shown, the configured one is kept
+// ("60s" read back as "1m0s" is no diff), and a configuration edited from "60s" to "1m" plans no change. This was an
+// in-place diff before; durationSpellingDiff is false now, and flipping it back would make these tests expect one.
+const durationSpellingDiff = false
 
 func TestAccContainerVerify47_durationSpelling(t *testing.T) {
 	testAccPreCheck(t)

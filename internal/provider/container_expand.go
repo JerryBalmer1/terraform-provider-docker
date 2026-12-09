@@ -97,10 +97,10 @@ type ctrDriverConfigModel struct {
 
 type containerHealthcheckModel struct {
 	Test          types.List   `tfsdk:"test"`
-	Interval      types.String `tfsdk:"interval"`
-	Timeout       types.String `tfsdk:"timeout"`
-	StartPeriod   types.String `tfsdk:"start_period"`
-	StartInterval types.String `tfsdk:"start_interval"`
+	Interval      durationValue `tfsdk:"interval"`
+	Timeout       durationValue `tfsdk:"timeout"`
+	StartPeriod   durationValue `tfsdk:"start_period"`
+	StartInterval durationValue `tfsdk:"start_interval"`
 	Retries       types.Int64  `tfsdk:"retries"`
 }
 
@@ -731,7 +731,7 @@ func containerExpandHealthcheck(test []string, h *containerHealthcheckModel) (*c
 	var err error
 	for _, d := range []struct {
 		name string
-		v    types.String
+		v    durationValue
 		dst  *time.Duration
 	}{
 		{"interval", h.Interval, &hc.Interval},
@@ -751,16 +751,16 @@ func containerExpandHealthcheck(test []string, h *containerHealthcheckModel) (*c
 
 // containerDurationValue reports d as a duration string, keeping the prior
 // spelling ("1m" rather than "1m0s") when it parses to the same value.
-func containerDurationValue(prior types.String, d time.Duration) types.String {
-	if s, ok := knownString(prior); ok {
+func containerDurationValue(prior durationValue, d time.Duration) durationValue {
+	if s, ok := knownString(prior.StringValue); ok {
 		if pd, err := time.ParseDuration(s); err == nil && pd == d {
 			return prior
 		}
 	}
 	if d == 0 {
-		return types.StringNull()
+		return durNull()
 	}
-	return types.StringValue(d.String())
+	return durString(d.String())
 }
 
 func containerHealthEqual(a, b *container.HealthConfig) bool {
@@ -782,7 +782,7 @@ func containerFlattenHealthcheck(got, imageDefault *container.HealthConfig, prio
 	}
 	p := prior
 	if p == nil {
-		p = &containerHealthcheckModel{Retries: types.Int64Null(), StartInterval: types.StringNull()}
+		p = &containerHealthcheckModel{Retries: types.Int64Null(), StartInterval: durNull()}
 	}
 	return &containerHealthcheckModel{
 		Test:          stringListValue(got.Test, false),

@@ -36,7 +36,7 @@ func svcP53Model() svcSpecModel {
 	m.Mounts[1].TmpfsOptions.Options = types.ListValueMust(svcTmpfsOptionsType, []attr.Value{
 		stringListValue([]string{"exec"}, false), stringListValue([]string{"nr_inodes", "1000"}, false)})
 	m.Mounts[2].BindOptions.NonRecursive = types.BoolValue(true)
-	m.Healthcheck.StartInterval = types.StringValue("2s")
+	m.Healthcheck.StartInterval = durOf(types.StringValue("2s"))
 	m.Resources.Limits.Pids = types.Int64Value(100)
 	m.Resources.SwapBytes = types.Int64Value(-1)
 	m.Resources.MemorySwappiness = types.Int64Value(10)
@@ -400,7 +400,7 @@ func TestSwarmInitP53SpecFields(t *testing.T) {
 	m := swarmInitModel{
 		Labels:       types.MapNull(types.StringType),
 		DataPathAddr: types.StringValue("eth1"),
-		CAConfig: &swarmCAConfigModel{NodeCertExpiry: types.StringNull(), ExternalCAs: []swarmExternalCAModel{{
+		CAConfig: &swarmCAConfigModel{NodeCertExpiry: durOf(types.StringNull()), ExternalCAs: []swarmExternalCAModel{{
 			Protocol: types.StringValue("cfssl"), URL: types.StringValue("https://ca.example:8888"),
 			Options: types.MapNull(types.StringType), CACert: types.StringNull()}}},
 	}

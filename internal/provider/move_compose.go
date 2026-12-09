@@ -34,6 +34,9 @@ var kwMoveCompose = kwMove{
 			name = kwString(src["id"])
 		}
 		kwSet(dst, "id", nonEmpty(name))
+		// kreuzwerker's docker_compose only deploys to the local daemon. Our mode forces replacement, and a null
+		// mode in the moved state against the planned default "local" would replace the project.
+		kwSet(dst, "mode", composeModeLocal)
 		if _, set := dst["name"]; !set {
 			kwSet(dst, "name", nonEmpty(name))
 		}

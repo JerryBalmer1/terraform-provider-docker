@@ -69,7 +69,7 @@ func TestSwarmNodeClientOverSSH(t *testing.T) {
 	srv := startTestSSHServer(t, eng.Listener.Addr().String(), nil)
 	m := swarmNodeModel{
 		Host: types.StringValue("ssh://" + testSSHUser + "@127.0.0.1:" + strconv.Itoa(srv.Port)),
-		SSH:  &sshModel{StrictHostKeyChecking: types.BoolValue(false), ConnectTimeout: types.StringValue("5s")},
+		SSH:  &sshModel{StrictHostKeyChecking: types.BoolValue(false), ConnectTimeout: durString("5s")},
 	}
 	r := &swarmNodeResource{}
 	nc, err := r.nodeClient(m, testSSHPassword)

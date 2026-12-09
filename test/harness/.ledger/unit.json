@@ -3,19 +3,19 @@
   "rows": [
     {
       "key": ".",
-      "hash": "e3db4e8643afdb2f911325868a6b656cba2b04319dffeb5c0694ec960ebe3ba5",
+      "hash": "873fe2a2a7ae40c91252c1ec3d1945760e619877b4d50149fcad9d022d43e309",
       "status": "pass",
-      "passed_at": "2026-12-09T05:18:34Z",
-      "commit": "2ba6497+dirty",
+      "passed_at": "2026-12-09T06:02:12Z",
+      "commit": "bdc9936+dirty",
       "duration_ms": 0
     },
     {
       "key": "internal/provider",
-      "hash": "a66d9864bc017041433e97d3a8bdf7dffaf7772a24b17ab25baae60efda01957",
+      "hash": "8687906667e6c45b1adc77462677447a0baa2c3752babce9f0122e9504e3a32f",
       "status": "pass",
-      "passed_at": "2026-12-09T05:22:24Z",
-      "commit": "2ba6497+dirty",
-      "duration_ms": 165642
+      "passed_at": "2026-12-09T06:06:38Z",
+      "commit": "bdc9936+dirty",
+      "duration_ms": 209635
     },
     {
       "key": "test/harness/tfaccplugin",
@@ -35,75 +35,75 @@
     },
     {
       "key": "tools/compose2stack",
-      "hash": "5d9a288298bf8d26bd744d3ebbb7224c75bb32fd2bca52d1360e26d3bbfb3985",
+      "hash": "919f368d517a65351b136dadf2a658d3d1eb2cd73258d22ff956d5a0b28a0199",
       "status": "pass",
-      "passed_at": "2026-12-09T05:18:34Z",
-      "commit": "2ba6497+dirty",
-      "duration_ms": 463
+      "passed_at": "2026-12-09T06:02:12Z",
+      "commit": "bdc9936+dirty",
+      "duration_ms": 456
     },
     {
       "key": "tools/contractgen",
-      "hash": "c2f7346ba436fa63ce3bb8ef1abc7eb6c011c64493c8296e7d07f302840354ca",
+      "hash": "39ea58537ae54f551d5e76ab4c57df78ca1d40ba26efbfe4da643060c0e15d59",
       "status": "pass",
-      "passed_at": "2026-12-09T05:18:34Z",
-      "commit": "2ba6497+dirty",
-      "duration_ms": 1774
+      "passed_at": "2026-12-09T06:02:12Z",
+      "commit": "bdc9936+dirty",
+      "duration_ms": 2003
     },
     {
       "key": "tools/deferred",
-      "hash": "0bb1fe61bd11351e9ed186a36a3c9476c7666fc9f2d4e64475888375ed7d376e",
+      "hash": "a64831aec9b54ee06d322c616335db2a12d236a042e0af4dcb9ad5e7b0b4814e",
       "status": "pass",
-      "passed_at": "2026-12-09T05:18:34Z",
-      "commit": "2ba6497+dirty",
-      "duration_ms": 1729
+      "passed_at": "2026-12-09T06:02:12Z",
+      "commit": "bdc9936+dirty",
+      "duration_ms": 1839
     },
     {
       "key": "tools/doccounts",
-      "hash": "ed5144d80ec39536bd1beeeac993f73b93dc1948a147d78b6446e5351f391ebb",
+      "hash": "a9f2d7bffcb6804b396f08b4811f024a835cfcc365e332a15c6a1f88cb9bbe08",
       "status": "pass",
-      "passed_at": "2026-12-09T05:22:24Z",
-      "commit": "2ba6497+dirty",
-      "duration_ms": 1251
+      "passed_at": "2026-12-09T06:06:38Z",
+      "commit": "bdc9936+dirty",
+      "duration_ms": 1483
     },
     {
       "key": "tools/fieldcov",
-      "hash": "9716f42b3a0deca0c55d896c8ec0fce8c05348a07709dad684ef06996c40a71d",
+      "hash": "697cd5bcf8fd0a233ebca64b1831425079a77c860316707f9a03bab08cd5381b",
       "status": "pass",
-      "passed_at": "2026-12-09T05:18:34Z",
-      "commit": "2ba6497+dirty",
-      "duration_ms": 368
+      "passed_at": "2026-12-09T06:02:12Z",
+      "commit": "bdc9936+dirty",
+      "duration_ms": 490
     },
     {
       "key": "tools/genskill",
-      "hash": "ad5155e80c6bfffb3d83f38a74691d9776ee655cd9da6b2da67e18478e724e36",
+      "hash": "bde55b7b4581372cbd54492074ecb82ec519351cd80f68479235f3759c23f374",
       "status": "pass",
-      "passed_at": "2026-12-09T05:18:34Z",
-      "commit": "2ba6497+dirty",
-      "duration_ms": 4129
+      "passed_at": "2026-12-09T06:02:12Z",
+      "commit": "bdc9936+dirty",
+      "duration_ms": 4453
     },
     {
       "key": "tools/ledger",
-      "hash": "9570dcdd05b67b62da8b09752ae8a0e1183b2543758600e0c7565204554981df",
+      "hash": "7195eb3f5c5514d206f62407e7659bc9d4c06cfcd10fc2aad81816fd0142b561",
       "status": "pass",
-      "passed_at": "2026-12-09T05:18:34Z",
-      "commit": "2ba6497+dirty",
-      "duration_ms": 1519
+      "passed_at": "2026-12-09T06:02:12Z",
+      "commit": "bdc9936+dirty",
+      "duration_ms": 2910
     },
     {
       "key": "tools/pairwise",
-      "hash": "5d9a288298bf8d26bd744d3ebbb7224c75bb32fd2bca52d1360e26d3bbfb3985",
+      "hash": "919f368d517a65351b136dadf2a658d3d1eb2cd73258d22ff956d5a0b28a0199",
       "status": "pass",
-      "passed_at": "2026-12-09T05:18:34Z",
-      "commit": "2ba6497+dirty",
-      "duration_ms": 2995
+      "passed_at": "2026-12-09T06:02:12Z",
+      "commit": "bdc9936+dirty",
+      "duration_ms": 3456
     },
     {
       "key": "tools/parity",
-      "hash": "48a82705b125997fe135764c92294908b96b259f2201ed5614e60bed48d8c86e",
+      "hash": "1e71a767132f3f5eaf3c4fd20af9ab7cd57c1ce2222ed6fa761c070b7c9bb0f2",
       "status": "pass",
-      "passed_at": "2026-12-09T05:18:34Z",
-      "commit": "2ba6497+dirty",
-      "duration_ms": 701
+      "passed_at": "2026-12-09T06:06:38Z",
+      "commit": "bdc9936+dirty",
+      "duration_ms": 1012
     },
     {
       "key": "tools/parity/paritydata",
@@ -115,11 +115,11 @@
     },
     {
       "key": "tools/registrygen",
-      "hash": "181d4ab88397864361308ed10455b182e72ab5036876cd1fd513a2acf693f1e9",
+      "hash": "cb4ad3b1355bfef86b21431bc5a1612b6f40bcd7cc2a08f583fa6339b150ba87",
       "status": "pass",
-      "passed_at": "2026-12-09T05:18:34Z",
-      "commit": "2ba6497+dirty",
-      "duration_ms": 564
+      "passed_at": "2026-12-09T06:02:12Z",
+      "commit": "bdc9936+dirty",
+      "duration_ms": 1219
     },
     {
       "key": "tools/releaseassets",

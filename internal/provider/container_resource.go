@@ -87,7 +87,7 @@ type containerResourceModel struct {
 	CPUQuota             types.Int64                `tfsdk:"cpu_quota"`
 	CpusetCpus           types.String               `tfsdk:"cpuset_cpus"`
 	Wait                 types.Bool                 `tfsdk:"wait"`
-	WaitTimeout          types.String               `tfsdk:"wait_timeout"`
+	WaitTimeout          durationValue               `tfsdk:"wait_timeout"`
 	Running              types.Bool                 `tfsdk:"running"`
 	ExitCode             types.Int64                `tfsdk:"exit_code"`
 	Hostname             types.String               `tfsdk:"hostname"`
@@ -254,7 +254,7 @@ func (r *containerResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 				MarkdownDescription: "Wait after start until the container's healthcheck reports `healthy` (or, without a healthcheck, until it is running). " +
 					"Fails if the container exits or `wait_timeout` elapses. Only with `state = \"running\"`.",
 			},
-			"wait_timeout": schema.StringAttribute{
+			"wait_timeout": schema.StringAttribute{CustomType: durationType{}, PlanModifiers: durPlan(),
 				Optional: true, Computed: true,
 				MarkdownDescription: "How long `wait` waits for a healthy container, or how long a `state = \"exited\"` run may take, as a Go " +
 					"duration. Default `" + containerDefaultWaitTimeout + "`, or `" + ctrExitedDefaultWaitTimeout + "` with `state = \"exited\"`.",
@@ -385,10 +385,10 @@ func (r *containerResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 						ElementType: types.StringType, Optional: true,
 						MarkdownDescription: "Test command, e.g. `[\"CMD\", \"curl\", \"-f\", \"http://localhost/\"]`, `[\"CMD-SHELL\", \"...\"]` or `[\"NONE\"]`. Required when the block is present.",
 					},
-					"interval":     schema.StringAttribute{Optional: true, MarkdownDescription: "Time between checks, Go duration (e.g. `30s`)."},
-					"timeout":      schema.StringAttribute{Optional: true, MarkdownDescription: "Time before a check is considered hung."},
-					"start_period": schema.StringAttribute{Optional: true, MarkdownDescription: "Grace period before failures count."},
-					"start_interval": schema.StringAttribute{Optional: true,
+					"interval":     schema.StringAttribute{CustomType: durationType{}, PlanModifiers: durPlan(), Optional: true, MarkdownDescription: "Time between checks, Go duration (e.g. `30s`)."},
+					"timeout":      schema.StringAttribute{CustomType: durationType{}, PlanModifiers: durPlan(), Optional: true, MarkdownDescription: "Time before a check is considered hung."},
+					"start_period": schema.StringAttribute{CustomType: durationType{}, PlanModifiers: durPlan(), Optional: true, MarkdownDescription: "Grace period before failures count."},
+					"start_interval": schema.StringAttribute{CustomType: durationType{}, PlanModifiers: durPlan(), Optional: true,
 						MarkdownDescription: "Time between checks during the start period, Go duration (`StartInterval`)."},
 					"retries": schema.Int64Attribute{Optional: true, MarkdownDescription: "Consecutive failures before `unhealthy`."},
 				},
@@ -442,20 +442,22 @@ func (r *containerResource) Configure(_ context.Context, req resource.ConfigureR
 // `state` (true for "running"; unchanged for "created" and "exited") and
 // keeps the computed memory_swap stable while memory is unchanged.
 func (r *containerResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	defer durationRevertSpellingOnlyPlan(ctx, req, resp)
 	if !req.Config.Raw.IsNull() {
 		r.pd.gateAPISince(ctx, "docker_container", req.Config, &resp.Diagnostics)
 	}
 	if req.Plan.Raw.IsNull() {
 		return
 	}
-	var planState, cfgWait types.String
+	var planState types.String
+	var cfgWait durationValue
 	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("state"), &planState)...)
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("wait_timeout"), &cfgWait)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 	if cfgWait.IsNull() && !planState.IsUnknown() {
-		resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("wait_timeout"), types.StringValue(ctrDefaultWaitTimeout(planState.ValueString())))...)
+		resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("wait_timeout"), durString(ctrDefaultWaitTimeout(planState.ValueString())))...)
 	}
 	if req.State.Raw.IsNull() {
 		return
@@ -920,7 +922,7 @@ func containerFromInspect(insp container.InspectResponse, imgCfg *container.Conf
 		out.Wait = types.BoolValue(false)
 	}
 	if !containerKnown(out.WaitTimeout) {
-		out.WaitTimeout = types.StringValue(ctrDefaultWaitTimeout(out.State.ValueString()))
+		out.WaitTimeout = durString(ctrDefaultWaitTimeout(out.State.ValueString()))
 	}
 	return out
 }

@@ -113,8 +113,8 @@ func TestSwarmInitSpecApplyFlatten(t *testing.T) {
 		Labels:        stringMapValue(map[string]string{"env": "prod"}, false),
 		Orchestration: &swarmOrchestrationModel{TaskHistoryRetentionLimit: types.Int64Value(3)},
 		Raft:          &swarmRaftModel{SnapshotInterval: types.Int64Value(5000), KeepOldSnapshots: types.Int64Null(), LogEntriesForSlowFollowers: types.Int64Null()},
-		Dispatcher:    &swarmDispatcherModel{HeartbeatPeriod: types.StringValue("10s")},
-		CAConfig:      &swarmCAConfigModel{NodeCertExpiry: types.StringValue("720h")},
+		Dispatcher:    &swarmDispatcherModel{HeartbeatPeriod: durOf(types.StringValue("10s"))},
+		CAConfig:      &swarmCAConfigModel{NodeCertExpiry: durOf(types.StringValue("720h"))},
 	}
 	five := int64(5)
 	keep := uint64(0)
@@ -142,7 +142,7 @@ func TestSwarmInitSpecApplyFlatten(t *testing.T) {
 	if m.Raft.SnapshotInterval.ValueInt64() != 42 {
 		t.Errorf("drift not read: %v", m.Raft.SnapshotInterval)
 	}
-	bad := swarmInitModel{Labels: types.MapNull(types.StringType), Dispatcher: &swarmDispatcherModel{HeartbeatPeriod: types.StringValue("soon")}}
+	bad := swarmInitModel{Labels: types.MapNull(types.StringType), Dispatcher: &swarmDispatcherModel{HeartbeatPeriod: durOf(types.StringValue("soon"))}}
 	swarmApplySpec(ctx, bad, &spec, &d)
 	if !d.HasError() {
 		t.Error("bad duration accepted")

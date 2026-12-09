@@ -425,6 +425,7 @@ func (r *swarmNodeResource) Update(ctx context.Context, req resource.UpdateReque
 // ModifyPlan checks the owner label of a node already in state (import, or
 // another configuration took it over).
 func (r *swarmNodeResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	defer durationRevertSpellingOnlyPlan(ctx, req, resp)
 	if req.Plan.Raw.IsNull() || req.State.Raw.IsNull() {
 		return
 	}

@@ -124,7 +124,8 @@ func PrintAttrProblems(w io.Writer, probs []AttrProblem) {
 		{"gap", "open gaps (renames.json our_attr null, reason \"gap:\"): implement them, or give a reason starting \"won't implement:\""},
 		{"unlisted", "kreuzwerker attributes with no renames.json row"},
 		{"no reason", "dropped attributes with no reason"},
-		{"unrecorded", "of our own pre-Pass 5 attributes are gone or changed type with no renames.json previous_attr row (add one through reference/_gen/pass5/renames_overrides.json `add`)"},
+		{"unrecorded", "of our own pre-Pass 5 attributes are gone or changed type with no renames.json previous_attr row (add a row to reference/_gen/renames.json)"},
+		{"stale", "renames.json rows whose our_attr is not an attribute of the current schema (renames.json is hand-maintained: fix the row, or mark the attribute dropped with our_attr null and a reason)"},
 	}
 	for _, k := range titles {
 		ps := byKind[k.kind]

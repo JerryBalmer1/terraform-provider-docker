@@ -53,7 +53,7 @@ type svcSpecModel struct {
 	CapDrop          types.Set        `tfsdk:"cap_drop"`
 	Sysctls          types.Map        `tfsdk:"sysctls"`
 	Ulimits          []svcUlimitModel `tfsdk:"ulimits"`
-	StopGracePeriod  types.String     `tfsdk:"stop_grace_period"`
+	StopGracePeriod  durationValue     `tfsdk:"stop_grace_period"`
 	ForceUpdate      types.Int64      `tfsdk:"force_update"`
 
 	// Pass 5 additions (renames.json gap rows; upstream ContainerSpec /
@@ -202,18 +202,18 @@ type svcConfigRefModel struct {
 
 type svcUpdateModel struct {
 	Parallelism     types.Int64   `tfsdk:"parallelism"`
-	Delay           types.String  `tfsdk:"delay"`
+	Delay           durationValue  `tfsdk:"delay"`
 	FailureAction   types.String  `tfsdk:"failure_action"`
-	Monitor         types.String  `tfsdk:"monitor"`
+	Monitor         durationValue  `tfsdk:"monitor"`
 	MaxFailureRatio types.Float64 `tfsdk:"max_failure_ratio"`
 	Order           types.String  `tfsdk:"order"`
 }
 
 type svcRestartModel struct {
 	Condition   types.String `tfsdk:"condition"`
-	Delay       types.String `tfsdk:"delay"`
+	Delay       durationValue `tfsdk:"delay"`
 	MaxAttempts types.Int64  `tfsdk:"max_attempts"`
-	Window      types.String `tfsdk:"window"`
+	Window      durationValue `tfsdk:"window"`
 }
 
 type svcPlacementModel struct {
@@ -269,10 +269,10 @@ type svcResourceAmountModel struct {
 
 type svcHealthModel struct {
 	Test          types.List   `tfsdk:"test"`
-	Interval      types.String `tfsdk:"interval"`
-	Timeout       types.String `tfsdk:"timeout"`
-	StartPeriod   types.String `tfsdk:"start_period"`
-	StartInterval types.String `tfsdk:"start_interval"`
+	Interval      durationValue `tfsdk:"interval"`
+	Timeout       durationValue `tfsdk:"timeout"`
+	StartPeriod   durationValue `tfsdk:"start_period"`
+	StartInterval durationValue `tfsdk:"start_interval"`
 	Retries       types.Int64  `tfsdk:"retries"`
 }
 
@@ -282,8 +282,8 @@ type svcLoggingModel struct {
 }
 
 type svcConvergeModel struct {
-	Timeout types.String `tfsdk:"timeout"`
-	Delay   types.String `tfsdk:"delay"`
+	Timeout durationValue `tfsdk:"timeout"`
+	Delay   durationValue `tfsdk:"delay"`
 }
 
 // svcModes are the accepted values of mode.
@@ -356,7 +356,7 @@ func svcSchema(topLevel bool) (map[string]schema.Attribute, map[string]schema.Bl
 			MarkdownDescription: "Linux capabilities to drop, e.g. `ALL`. Updated in place."},
 		"sysctls": schema.MapAttribute{ElementType: types.StringType, Optional: true,
 			MarkdownDescription: "Namespaced kernel parameters for the task containers, e.g. `{ \"net.core.somaxconn\" = \"1024\" }`. Updated in place."},
-		"stop_grace_period": schema.StringAttribute{Optional: true, Validators: []validator.String{svcDurationValidator()},
+		"stop_grace_period": schema.StringAttribute{CustomType: durationType{}, PlanModifiers: durPlan(), Optional: true, Validators: []validator.String{svcDurationValidator()},
 			MarkdownDescription: "Time to wait after the stop signal before killing a task (Go duration, e.g. `30s`; daemon default 10s). Updated in place."},
 		"force_update": schema.Int64Attribute{Optional: true,
 			MarkdownDescription: "Counter (`TaskTemplate.ForceUpdate`): change it (e.g. increment) to force a rolling restart of every task even " +
@@ -555,9 +555,9 @@ func svcSchema(topLevel bool) (map[string]schema.Attribute, map[string]schema.Bl
 				"condition": schema.StringAttribute{Optional: true, Computed: true, Default: stringdefault.StaticString("any"),
 					MarkdownDescription: "`none`, `on-failure` or `any` (default).",
 					Validators:          []validator.String{stringvalidator.OneOf("none", "on-failure", "any")}},
-				"delay":        schema.StringAttribute{Optional: true, MarkdownDescription: "Delay between restart attempts (Go duration, e.g. `5s`).", Validators: []validator.String{svcDurationValidator()}},
+				"delay":        schema.StringAttribute{CustomType: durationType{}, PlanModifiers: durPlan(), Optional: true, MarkdownDescription: "Delay between restart attempts (Go duration, e.g. `5s`).", Validators: []validator.String{svcDurationValidator()}},
 				"max_attempts": schema.Int64Attribute{Optional: true, MarkdownDescription: "Maximum restarts before giving up; 0 or unset means unlimited."},
-				"window":       schema.StringAttribute{Optional: true, MarkdownDescription: "Window used to evaluate the restart policy (Go duration).", Validators: []validator.String{svcDurationValidator()}},
+				"window":       schema.StringAttribute{CustomType: durationType{}, PlanModifiers: durPlan(), Optional: true, MarkdownDescription: "Window used to evaluate the restart policy (Go duration).", Validators: []validator.String{svcDurationValidator()}},
 			},
 		},
 		"placement": schema.SingleNestedBlock{
@@ -601,10 +601,10 @@ func svcSchema(topLevel bool) (map[string]schema.Attribute, map[string]schema.Bl
 			Attributes: map[string]schema.Attribute{
 				"test": schema.ListAttribute{ElementType: types.StringType, Optional: true,
 					MarkdownDescription: "Test command, e.g. `[\"CMD\", \"curl\", \"-f\", \"http://localhost/\"]`, `[\"CMD-SHELL\", \"...\"]` or `[\"NONE\"]`."},
-				"interval":     schema.StringAttribute{Optional: true, MarkdownDescription: "Time between checks (Go duration).", Validators: []validator.String{svcDurationValidator()}},
-				"timeout":      schema.StringAttribute{Optional: true, MarkdownDescription: "Time before a check counts as hung (Go duration).", Validators: []validator.String{svcDurationValidator()}},
-				"start_period": schema.StringAttribute{Optional: true, MarkdownDescription: "Start-up grace period (Go duration).", Validators: []validator.String{svcDurationValidator()}},
-				"start_interval": schema.StringAttribute{Optional: true, Validators: []validator.String{svcDurationValidator()},
+				"interval":     schema.StringAttribute{CustomType: durationType{}, PlanModifiers: durPlan(), Optional: true, MarkdownDescription: "Time between checks (Go duration).", Validators: []validator.String{svcDurationValidator()}},
+				"timeout":      schema.StringAttribute{CustomType: durationType{}, PlanModifiers: durPlan(), Optional: true, MarkdownDescription: "Time before a check counts as hung (Go duration).", Validators: []validator.String{svcDurationValidator()}},
+				"start_period": schema.StringAttribute{CustomType: durationType{}, PlanModifiers: durPlan(), Optional: true, MarkdownDescription: "Start-up grace period (Go duration).", Validators: []validator.String{svcDurationValidator()}},
+				"start_interval": schema.StringAttribute{CustomType: durationType{}, PlanModifiers: durPlan(), Optional: true, Validators: []validator.String{svcDurationValidator()},
 					MarkdownDescription: "Time between checks during the start period (Go duration, `StartInterval`)." + apiSince("1.44")},
 				"retries": schema.Int64Attribute{Optional: true, MarkdownDescription: "Consecutive failures before unhealthy."},
 			},
@@ -622,9 +622,9 @@ func svcSchema(topLevel bool) (map[string]schema.Attribute, map[string]schema.Bl
 				"`total_completions` tasks completed; for `global_job`, every task of the current run finished with at least one " +
 				"completed. On timeout the apply fails with the task errors. Not sent to the daemon.",
 			Attributes: map[string]schema.Attribute{
-				"timeout": schema.StringAttribute{Optional: true, Computed: true, Default: stringdefault.StaticString(svcDefaultConvergeWait),
+				"timeout": schema.StringAttribute{CustomType: durationType{}, PlanModifiers: durPlan(), Optional: true, Computed: true, Default: stringdefault.StaticString(svcDefaultConvergeWait),
 					MarkdownDescription: "Maximum wait (Go duration, default `3m`).", Validators: []validator.String{svcDurationValidator()}},
-				"delay": schema.StringAttribute{Optional: true, Computed: true, Default: stringdefault.StaticString(svcDefaultConvergeTick),
+				"delay": schema.StringAttribute{CustomType: durationType{}, PlanModifiers: durPlan(), Optional: true, Computed: true, Default: stringdefault.StaticString(svcDefaultConvergeTick),
 					MarkdownDescription: "Poll interval (Go duration, default `5s`).", Validators: []validator.String{svcDurationValidator()}},
 			},
 		},
@@ -663,11 +663,11 @@ func svcUpdateBlock(desc string) schema.SingleNestedBlock {
 		Attributes: map[string]schema.Attribute{
 			"parallelism": schema.Int64Attribute{Optional: true, Computed: true, Default: int64default.StaticInt64(1),
 				MarkdownDescription: "Tasks updated at once (default 1; 0 means all at once)."},
-			"delay": schema.StringAttribute{Optional: true, MarkdownDescription: "Delay between batches (Go duration).", Validators: []validator.String{svcDurationValidator()}},
+			"delay": schema.StringAttribute{CustomType: durationType{}, PlanModifiers: durPlan(), Optional: true, MarkdownDescription: "Delay between batches (Go duration).", Validators: []validator.String{svcDurationValidator()}},
 			"failure_action": schema.StringAttribute{Optional: true, Computed: true, Default: stringdefault.StaticString("pause"),
 				MarkdownDescription: "`pause` (default), `continue` or `rollback`.",
 				Validators:          []validator.String{stringvalidator.OneOf("pause", "continue", "rollback")}},
-			"monitor": schema.StringAttribute{Optional: true, MarkdownDescription: "Time to watch each task for failure after it starts (Go duration).", Validators: []validator.String{svcDurationValidator()}},
+			"monitor": schema.StringAttribute{CustomType: durationType{}, PlanModifiers: durPlan(), Optional: true, MarkdownDescription: "Time to watch each task for failure after it starts (Go duration).", Validators: []validator.String{svcDurationValidator()}},
 			"max_failure_ratio": schema.Float64Attribute{Optional: true,
 				MarkdownDescription: "Fraction of tasks that may fail before `failure_action` triggers (0 to 1)."},
 			"order": schema.StringAttribute{Optional: true, Computed: true, Default: stringdefault.StaticString("stop-first"),
