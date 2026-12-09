@@ -69,12 +69,29 @@ on the containerd store, and exports `TF_ACC_CONTAINERD_HOST` only when
 
 ### Image pins
 
-`alpine/socat`, `moby/buildkit` and `ubuntu/squid` are pinned `tag@sha256:<index digest>` in docker-compose.yml, so a
+`alpine/socat`, `moby/buildkit`, `ubuntu/squid` and `registry:2` (every registry service) are pinned `tag@sha256:<index digest>` in docker-compose.yml, so a
 re-tagged upstream image (the squid tag name ends in `_edge`) cannot change a run. PinCheck only compares the
 `docker:<version>-dind` tag and the upstream pins of reference/SOURCES.md, so a moving tag would pass it, but any 40- or
 64-digit hex string in the harness files must be a SOURCES.md pin or listed in `NOT_PINS` of `reference/_gen/pins.py`
-(the three digests are, with the tag they belong to). To update one: pull the new tag, copy its index digest
-(`docker images --digests`) into docker-compose.yml and `NOT_PINS`. `registry:2` and the dind image are not pinned by digest.
+(the four digests are, with the tag they belong to). To update one: pull the new tag, copy its index digest
+(`docker images --digests`) into docker-compose.yml and `NOT_PINS`. The dind image is pinned by version tag only (PinCheck checks it against SOURCES.md).
+
+### Other engines and rootless (`Invoke-Build EngineMatrix`)
+
+`HARNESS_DIND_TAG` (read by harness-up, ps1 and sh) starts every dind node on `docker:<tag>` instead of the pinned
+default (`HARNESS_DIND_IMAGE` for compose; unset, nothing changes and PinCheck still checks the default). Examples:
+`27.5.1-dind`, `29.9.3-dind-rootless`. harness-up adjusts what the older or rootless image needs: engines before 27 have no
+`--feature` flag, so it is replaced by `--storage-driver=overlay2` (`HARNESS_DIND_FEATURE_OFF` / `_ON`; there is no
+containerd store to test there); a rootless image gets `/run` writable by uid 1000, and `--default-address-pool` on
+10.222.0.0/16, because a rootless daemon cannot see `swarmnet` and its first user-defined bridge network would otherwise
+take the same 172.18.0.0/16 and cut the route to the registry (`manager:12380`: "no route to host"). The health checks
+use TCP for the same reason (a rootless daemon's unix socket is not visible to the exec'd client).
+
+`Invoke-Build EngineMatrix` runs a fixed smoke set (provider configure, container, network, volume, image pull, compose
+local) through `Invoke-E2E.ps1 -Run` on the newest 25.x, 26.x, 27.x and 28.x dind tags and the rootless variant of the
+default engine, one result line per engine in `test/harness/.logs/enginematrix/results.txt`. Each engine has a hard limit
+(15 minutes, `ENGINEMATRIX_LIMIT_MIN`): a stuck engine fails its row and the harness is torn down. `ENGINEMATRIX_ONLY=rootless`
+runs only the tags containing that text. Start it through `build/Invoke-Logged.ps1` (cap 45).
 
 ### Proxy and remote BuildKit
 

@@ -379,7 +379,7 @@ func (r *registryImageResource) Delete(ctx context.Context, req resource.DeleteR
 	name := st.Name.ValueString()
 	cfg, _, err := r.pd.registryAuthConfigFor(name)
 	if err == nil {
-		err = registryImageDeleteRemote(ctx, name, st.Digest.ValueString(), cfg.Username, cfg.Password, st.InsecureSkipVerify.ValueBool())
+		err = registryImageDeleteRemote(ctx, r.pd, name, st.Digest.ValueString(), cfg.Username, cfg.Password, st.InsecureSkipVerify.ValueBool())
 	}
 	if err != nil {
 		resp.Diagnostics.AddWarning("Image not deleted from registry",
@@ -417,8 +417,20 @@ func registryImageIsLocal(host string) bool {
 	return ip != nil && ip.IsLoopback()
 }
 
-// registryImageDeleteRemote deletes manifest digest of name's repository.
-func registryImageDeleteRemote(ctx context.Context, name, digest, user, pass string, insecure bool) error {
+// registryImageDeleteRemote deletes manifest digest of name's repository. HTTPS
+// is tried first; plain HTTP only when that fails at the network level and the
+// registry is a loopback host or one the daemon lists as insecure (GET /info:
+// insecure-registries, the same rule as the registry data sources). A registry
+// the daemon does not list is never retried over HTTP.
+func registryImageDeleteRemote(ctx context.Context, pd *providerData, name, digest, user, pass string, insecure bool) error {
+	hc := &http.Client{Timeout: 60 * time.Second}
+	if insecure {
+		hc.Transport = &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}, Proxy: http.ProxyFromEnvironment} //nolint:gosec // user opt-in
+	}
+	return registryImageDeleteWith(ctx, pd, hc, name, digest, user, pass)
+}
+
+func registryImageDeleteWith(ctx context.Context, pd *providerData, hc *http.Client, name, digest, user, pass string) error {
 	domain, repo, _, err := imgRepoAndTag(name)
 	if err != nil {
 		return err
@@ -427,14 +439,12 @@ func registryImageDeleteRemote(ctx context.Context, name, digest, user, pass str
 		return errors.New("no digest in state")
 	}
 	host := registryImageAPIHost(domain)
-	hc := &http.Client{Timeout: 60 * time.Second}
-	if insecure {
-		hc.Transport = &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}, Proxy: http.ProxyFromEnvironment} //nolint:gosec // user opt-in
-	}
 	err = registryImageDeleteManifest(ctx, hc, "https://"+host, repo, digest, user, pass)
 	var netErr net.Error
 	var opErr *net.OpError
-	if err != nil && registryImageIsLocal(host) && (errors.As(err, &netErr) || errors.As(err, &opErr) || strings.Contains(err.Error(), "HTTP response to HTTPS client")) {
+	if err != nil && !regIsTLSVerifyError(err) &&
+		(errors.As(err, &netErr) || errors.As(err, &opErr) || strings.Contains(err.Error(), "HTTP response to HTTPS client")) &&
+		(registryImageIsLocal(host) || regDaemonDeclaresInsecure(ctx, pd, host)) {
 		err = registryImageDeleteManifest(ctx, hc, "http://"+host, repo, digest, user, pass)
 	}
 	return err

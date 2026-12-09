@@ -979,6 +979,15 @@ func (r *containerResource) Update(ctx context.Context, req resource.UpdateReque
 		uc.CpusetCpus = plan.CpusetCpus.ValueString()
 		uc.MemoryReservation = plan.MemoryReservation.ValueInt64()
 		ctrUpdateP53(plan, state, &uc.Resources)
+		if uc.Memory != 0 || uc.MemorySwap != 0 || uc.MemoryReservation != 0 {
+			// Ask the engine first: without memory or swap accounting the update only fails inside runc.
+			if info, err := r.pd.Client.Info(ctx, client.InfoOptions{}); err == nil {
+				if err := containerUpdateMemoryCapability(info.Info.MemoryLimit, info.Info.SwapLimit, uc.Resources); err != nil {
+					resp.Diagnostics.AddAttributeError(path.Root("memory"), "Engine cannot apply this memory limit", err.Error())
+					return
+				}
+			}
+		}
 		if _, err := r.pd.Client.ContainerUpdate(ctx, id, client.ContainerUpdateOptions{Resources: &uc.Resources, RestartPolicy: &uc.RestartPolicy}); err != nil {
 			resp.Diagnostics.AddError("Cannot update container", err.Error())
 			return
@@ -1063,4 +1072,24 @@ func (r *containerResource) ImportState(ctx context.Context, req resource.Import
 	insp := inspRes.Container
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), insp.ID)...)
 	resp.Diagnostics.Append(listSetIDIdentity(ctx, resp.Identity, insp.ID)...)
+}
+
+// containerUpdateMemoryCapability reports, in terms of the engine's own capability names (docker info:
+// "Memory limit support" / "Swap limit support"), why an update that sets memory, memory_reservation or
+// memory_swap cannot be applied, so the user does not get the raw runc error ("memory.swap.max: no such file or
+// directory"). It returns nil when the engine supports what the update sets.
+func containerUpdateMemoryCapability(memoryLimit, swapLimit bool, r container.Resources) error {
+	if !memoryLimit && (r.Memory != 0 || r.MemoryReservation != 0 || r.MemorySwap != 0) {
+		return errors.New("the Docker engine reports no memory limit support (docker info: MemoryLimit = false; the cgroup " +
+			"memory controller is not available to this daemon, as in rootless mode without cgroup v2 delegation), so memory, " +
+			"memory_reservation and memory_swap cannot be changed on a running container. Remove them from the " +
+			"configuration or run the container on an engine with memory limit support.")
+	}
+	if !swapLimit && r.MemorySwap != 0 {
+		return errors.New("the Docker engine reports no swap limit support (docker info: SwapLimit = false; the cgroup swap " +
+			"controller is not enabled, memory.swap.max does not exist), so a container update cannot set memory_swap, and " +
+			"changing memory sets it too. Enable swap accounting on the host, or run the container on an engine with swap " +
+			"limit support.")
+	}
+	return nil
 }

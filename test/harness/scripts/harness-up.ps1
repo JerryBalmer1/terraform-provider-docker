@@ -321,6 +321,25 @@ if ($plainIp) {
     Write-Warning 'harness-up: HARNESS_PLAIN_HTTP_HOST_IP=none: the plain-HTTP registry stays on 127.0.0.1 and TestAccAuthRegistryImagePlainHTTPRemote skips.'
 }
 
+# Engine matrix: HARNESS_DIND_TAG picks another docker:<tag> for every dind node (the pinned default in
+# docker-compose.yml stays untouched when it is unset). A '-rootless' tag also needs /run writable by uid 1000.
+if ($env:HARNESS_DIND_TAG) {
+    $env:HARNESS_DIND_IMAGE = "docker:$($env:HARNESS_DIND_TAG)"
+    $env:HARNESS_DIND_RUN_TMPFS = if ($env:HARNESS_DIND_TAG -match 'rootless') { '/run:uid=1000,gid=1000,mode=1777' } else { '/run' }
+    # Engines before 27 reject --feature (and have no containerd image store to switch): overlay2 stays, the flag goes.
+    $dindMajor = if ($env:HARNESS_DIND_TAG -match '^(\d+)\.') { [int]$Matches[1] } else { 99 }
+    $env:HARNESS_DIND_EXTRA = if ($env:HARNESS_DIND_TAG -match 'rootless') { '--default-address-pool=base=10.222.0.0/16,size=24' } else { '' }
+    $env:HARNESS_DIND_FEATURE_OFF = if ($dindMajor -lt 27) { '--storage-driver=overlay2' } else { '' }
+    $env:HARNESS_DIND_FEATURE_ON = $env:HARNESS_DIND_FEATURE_OFF
+    Write-Host "harness-up: dind nodes run $($env:HARNESS_DIND_IMAGE) (HARNESS_DIND_TAG)."
+} else {
+    $env:HARNESS_DIND_IMAGE = ''
+    $env:HARNESS_DIND_RUN_TMPFS = ''
+    $env:HARNESS_DIND_FEATURE_OFF = ''
+    $env:HARNESS_DIND_FEATURE_ON = ''
+    $env:HARNESS_DIND_EXTRA = ''
+}
+
 & docker compose -f $ComposeFile up -d --wait
 if ($LASTEXITCODE -ne 0) {
     throw "harness-up: 'docker compose up -d --wait' failed (exit $LASTEXITCODE)."

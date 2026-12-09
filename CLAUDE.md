@@ -74,7 +74,7 @@ README_resources.md (generated) lists every type by layer.
   - Logs, pid and status files live under `test/harness/.logs/<pass>/` (git-ignored). Nothing a pass needs lives under %TEMP%.
   - Start every long command through `build/Invoke-Logged.ps1 -Name <name> -CapMinutes <cap> -Command '<command>'` (add `-HarnessDown` for harness runs). It writes `<name>.pid` at start, `<name>.log` / `<name>.err.log`, and `<name>.exit` (exit code and duration) at the end. At the cap it kills the process tree, runs harness-down with `-HarnessDown`, and writes exit `124`.
   - Never wait on a file in a loop. Check at most once a minute: does `<name>.exit` exist, and is a PID in `<name>.pid` alive? No exit file and no live PID means the run crashed: stop waiting and report the last 30 lines of the log.
-  - Caps: ExampleTests 90 minutes, PairwiseTest 60, TestAcc 45, anything else 15. Never raise a cap. Never start a second run of the same task without saying why the first one failed.
+  - Caps: ExampleTests 90 minutes, PairwiseTest 60, TestAcc 45, EngineMatrix 45, anything else 15. Never raise a cap. Never start a second run of the same task without saying why the first one failed.
   - Run the PreRelease gates one at a time through the wrapper, not PreRelease as one long command. A session stops and reports after 3 hours of wall clock.
 - **Gate ledger** (Pass 6g): Test, TestAcc, ExampleTests and PairwiseTest skip a unit whose input hash equals the one recorded with its last pass, and report it as "skipped: unchanged since <commit>". The rules:
   - A unit runs when its hash changed, it has no row, its last run failed, or its inputs are unknown (the plan says why).
@@ -129,6 +129,7 @@ Invoke-Build ExampleTests        # every examples/**/<name>.tests.ps1 through Pe
 Invoke-Build ExampleValidate     # example tests as a validate-only dry run (no harness); ExampleModuleTest: the TfDockerTest module's own Pester tests
 Invoke-Build ExampleCoverage     # every registered type has an example and a test, or a deferred.d/examples.json entry (default task)
 Invoke-Build ManualTaskCheck     # no task in the default task, $PreReleaseTasks or CI depends on an underscore task (default task)
+Invoke-Build EngineMatrix        # smoke set on the newest 25.x-28.x dind tags and the rootless variant (HARNESS_DIND_TAG), one result line per engine in test/harness/.logs/enginematrix/results.txt; never fails on a failing engine
 Invoke-Build PairwiseTest        # tools/pairwise configs applied on the dind harness: inspect vs state, empty second plan, destroy; output under test/harness/.logs/pairwise (PairwiseGen: configs only)
 Invoke-Build _List               # manual scenarios (test/__manual); then _Up [-Swarm], _Init/_Plan/_Apply/_Destroy -Scenario <name>, _Down
 Invoke-Build Parity              # kreuzwerker parity: types + every attribute vs reference/_gen/renames.json (ParityCheck: + BUILD_REPORT.md [BLOCKED] lines, as CI)

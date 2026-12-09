@@ -3,6 +3,8 @@ package provider
 import (
 	"context"
 	"fmt"
+	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -148,6 +150,23 @@ resource "docker_container" "test" {
 }
 `, name, restart, mem)
 	}
+	// In-place update: restart policy and memory. An engine without swap or memory limit support (rootless Docker
+	// without the cgroup swap controller, for one) cannot apply the memory change: there the provider must fail the
+	// update with a diagnostic naming the missing capability instead of the raw runc error, and the step asserts that.
+	memoryUpdateStep := resource.TestStep{
+		Config: cfg("unless-stopped", 134217728),
+		Check: resource.ComposeAggregateTestCheckFunc(
+			resource.TestCheckResourceAttr("docker_container.test", "restart", "unless-stopped"),
+			resource.TestCheckResourceAttr("docker_container.test", "memory", "134217728"),
+		),
+	}
+	if info, err := c.Info(context.Background(), client.InfoOptions{}); err == nil && (!info.Info.SwapLimit || !info.Info.MemoryLimit) {
+		t.Logf("engine reports MemoryLimit=%v SwapLimit=%v: asserting the capability diagnostic instead of the memory update", info.Info.MemoryLimit, info.Info.SwapLimit)
+		memoryUpdateStep = resource.TestStep{
+			Config:      cfg("unless-stopped", 134217728),
+			ExpectError: regexp.MustCompile(`(?s)(swap|memory) limit support`),
+		}
+	}
 	hAccTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		CheckDestroy: func(s *terraform.State) error {
@@ -172,14 +191,7 @@ resource "docker_container" "test" {
 					resource.TestCheckNoResourceAttr("docker_container.test", "entrypoint"),
 				),
 			},
-			{
-				// In-place update: restart policy and memory.
-				Config: cfg("unless-stopped", 134217728),
-				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr("docker_container.test", "restart", "unless-stopped"),
-					resource.TestCheckResourceAttr("docker_container.test", "memory", "134217728"),
-				),
-			},
+			memoryUpdateStep,
 			{
 				ResourceName:            "docker_container.test",
 				ImportState:             true,
@@ -252,4 +264,36 @@ resource "docker_container" "c" {
 `,
 		}},
 	})
+}
+
+// TestContainerUpdateMemoryCapability: an update that sets memory or swap limits on an engine without that
+// support gets a diagnostic naming the capability, not the raw runc error.
+func TestContainerUpdateMemoryCapability(t *testing.T) {
+	mem := container.Resources{Memory: 128 << 20, MemorySwap: 256 << 20}
+	cases := []struct {
+		name               string
+		memLimit, swapLim  bool
+		r                  container.Resources
+		wantErr, wantInMsg string
+	}{
+		{"supported", true, true, mem, "", ""},
+		{"no swap limit", true, false, mem, "yes", "swap limit support"},
+		{"no memory limit", false, false, mem, "yes", "memory limit support"},
+		{"no swap limit, update sets no memory", true, false, container.Resources{CPUShares: 512}, "", ""},
+		{"no memory limit, update sets no memory", false, false, container.Resources{CPUShares: 512}, "", ""},
+		{"no swap limit, memory_reservation only", true, false, container.Resources{MemoryReservation: 64 << 20}, "", ""},
+	}
+	for _, c := range cases {
+		err := containerUpdateMemoryCapability(c.memLimit, c.swapLim, c.r)
+		if (err != nil) != (c.wantErr != "") {
+			t.Errorf("%s: err = %v", c.name, err)
+			continue
+		}
+		if err != nil && !strings.Contains(err.Error(), c.wantInMsg) {
+			t.Errorf("%s: %q does not name %q", c.name, err, c.wantInMsg)
+		}
+		if err != nil && strings.Contains(err.Error(), "runc") {
+			t.Errorf("%s: diagnostic mentions the raw runc error: %v", c.name, err)
+		}
+	}
 }

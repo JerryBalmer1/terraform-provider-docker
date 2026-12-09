@@ -131,6 +131,7 @@ NOT_PINS = {
     "beb4a68d9e4fe6b0f21ea774a0fde6c31f580dde6368939ed70100c5385b015e": "alpine/socat:1.8.0.3 image index digest (test/harness, not an upstream source)",
     "c5f8862f52499773af85bc07695b2379ef08e8002352b0df2c4864c91d78dabe": "moby/buildkit:v0.34.2 image index digest (test/harness, not an upstream source)",
     "3de2e64f0ca6efdac3e98557607dc0f23050037f3885016d5d5bfcf9950501b8": "ubuntu/squid:6.13-25.04_edge image index digest (test/harness, not an upstream source)",
+    "a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373": "registry:2 (2.8.3) image index digest (test/harness, not an upstream source)",
 }
 # (pin key, regex with one group = the version as written). The group must equal version(pins, key).
 VERSION_RULES = [

@@ -21,7 +21,7 @@ that exercises what is counted.
 |---|---|---|---|
 | Registered types | 139: 17 resources, 54 data sources, 52 actions, 4 ephemeral resources, 4 provider functions, 8 list resources | `internal/provider/registry_gen.go` (from `reference/inventory.json`) | `RegistryCheck`, `DocCountsCheck` |
 | Writable upstream fields (Engine API request bodies and query parameters, compose-spec, bake) | 1200: 1101 mapped to an attribute, 92 skipped with a reason, 7 partial, 0 gaps (mapped/skipped/partial: bake 30/0/0, compose 378/29/7, engine 693/63/0) | `reference/_gen/fieldmap.json` (`tools/fieldcov`) | `FieldCoverage` |
-| Acceptance tests (`func TestAcc*`) | 183 | `internal/provider/*_test.go` | `TestAcc` on the dind harness |
+| Acceptance tests (`func TestAcc*`) | 184 | `internal/provider/*_test.go` | `TestAcc` on the dind harness |
 | Compose fixtures diffed against the real compose CLI | 13 | `composeHashCompatFixtures` in `internal/provider/compose_hash_compat_test.go` + the non-swarm docker_compose blocks of `examples/resources/docker_compose/resource.tf` | `TestAccComposeParity` |
 | Examples applied, re-planned empty and destroyed | 140 | `examples/**/*.tests.ps1` | `ExampleTests` |
 | Pairwise configs (every value pair covered; fixed seed) | 74 (container 25, network 17, service 19, volume 13) | `go run ./tools/pairwise -gen` over `reference/_gen/pairwise/*.json` | `PairwiseTest` |

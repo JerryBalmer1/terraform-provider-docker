@@ -7,14 +7,14 @@ when a named check ran against a named environment at a named commit. Everything
 
 | area | rows | pass | fail | absent | blocked | not applicable | unverified | last checked |
 |---|---|---|---|---|---|---|---|---|
-| **all** | 219 | 191 | 0 | 9 | 12 | 0 | 7 | 2026-12-08T19:34:05-07:00 |
+| **all** | 219 | 193 | 0 | 9 | 10 | 0 | 7 | 2026-12-08T21:20:50-07:00 |
 | types/resources | 17 | 17 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:31-07:00 |
 | types/data-sources | 54 | 54 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:23-07:00 |
 | types/actions | 52 | 52 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T18:43:00-07:00 |
 | types/ephemeral-resources | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:24-07:00 |
 | types/list-resources | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:27-07:00 |
 | types/functions | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:25-07:00 |
-| connect | 15 | 8 | 0 | 2 | 5 | 0 | 0 | 2026-12-08T18:51:20-07:00 |
+| connect | 15 | 10 | 0 | 2 | 3 | 0 | 0 | 2026-12-08T21:20:50-07:00 |
 | auth | 6 | 5 | 0 | 0 | 1 | 0 | 0 | 2026-12-08T19:34:05-07:00 |
 | container | 11 | 7 | 0 | 1 | 3 | 0 | 0 | 2026-12-08T17:48:13-07:00 |
 | image | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 2026-12-08T18:30:36-07:00 |
@@ -30,8 +30,6 @@ when a named check ran against a named environment at a named commit. Everything
 | status | area | does it do this? | check | note |
 |---|---|---|---|---|
 | absent | connect | Honors ~/.ssh/config (Host aliases, IdentityFile) | Invoke-Build Test (unit gate) + new TestConnectVerify_sshConfigAliasNotHonored | A Host alias defined only in ~/.ssh/config does not resolve: the provider never reads ssh_config. Default identity files (~/.ssh/id_*) are honored (TestSSHDefaultIdentityFile) but not IdentityFile from the config. Test passes by asserting the alias is rejected. |
-| blocked | connect | Older Engine versions (24.x 25.x 26.x 27.x 28.x) |   | Needs a matrix of docker:<ver>-dind harness nodes (24.x-28.x); the harness runs one Engine (29.9.3, API 1.56). Note the default min_api_version 1.44 already excludes 24.x. |
-| blocked | connect | Rootless Docker |   | Needs a rootless dockerd (docker:dind-rootless image or a rootless host) in the harness; none exists and the harness is not rootless. |
 | blocked | connect | Podman socket (Docker-compatible API) |   | Needs a podman system service socket (podman in WSL or a Linux host); the Ubuntu WSL distro here has no podman and no Docker socket. |
 | blocked | connect | SELinux-enforcing host (bind mounts with :z/:Z) |   | Needs an SELinux-enforcing host (Fedora/Rocky VM) running dockerd; the Windows host and WSL2 kernel have no SELinux enforcement. |
 | blocked | connect | Windows containers (process / hyperv isolation) |   | Needs Docker Desktop switched to Windows containers (or a Windows Server host); the harness and Docker Desktop here run Linux containers only. Switching would take down the harness daemon. |
@@ -239,7 +237,7 @@ when a named check ran against a named environment at a named commit. Everything
 </details>
 
 <details>
-<summary><b>connect</b>: 8 pass, 0 fail, 2 absent, 5 blocked, 0 unverified of 15</summary>
+<summary><b>connect</b>: 10 pass, 0 fail, 2 absent, 3 blocked, 0 unverified of 15</summary>
 
 | status | does it do this? | claimed | kreuzwerker | check | environment | commit | checked at | note |
 |---|---|---|---|---|---|---|---|---|
@@ -252,8 +250,8 @@ when a named check ran against a named environment at a named commit. Everything
 | pass | Docker CLI contexts | yes | yes | Invoke-E2E.ps1 -Run TestAccConnectVerify_cliContext (new; Invoke-Logged connect-new) | harness manager dind Engine 29.9.3 API 1.56 + tlsnode (mutual TLS), Windows 11 host, Terraform 1.14.9; DOCKER_HOST empty, context only in DOCKER_CONFIG | fad7d10 | 2026-12-07T14:01:00-07:00 | Reaches the daemon through the provider context argument, then through currentContext in config.json. |
 | pass | Pin or floor the Engine API version | yes | no | Invoke-E2E.ps1 -Run TestAccConnectVerify_apiVersionPin\|TestAccConnectVerify_minAPIVersionFloor (new) + Invoke-Build Test TestConfigure*APIVersion* (existing) | harness manager dind Engine 29.9.3 API 1.56 + tlsnode (mutual TLS), Windows 11 host, Terraform 1.14.9 | fad7d10 | 2026-12-07T14:01:00-07:00 | api_version = 1.44 works against API 1.56 with an empty second plan; min_api_version = 9.99 is an error naming it, the default floor is accepted. |
 | pass | Works behind HTTPS_PROXY | yes | unverified | Invoke-E2E.ps1 -Run TestAccConnectVerify_httpsProxy (acceptance, replaces the in-process TestConnectVerify_httpsProxy) | harness proxy service (ubuntu/squid 6.13) in front of tlsnode (dind Engine 29.9.3 API 1.56, mutual TLS), Windows 11 host | 93a3d26+dirty | 2026-12-08T18:51:20-07:00 | docker_volume created and destroyed on tcp://tlsnode:2376 (resolvable only inside the harness network) through squid; its access log shows TCP_TUNNEL/200 CONNECT tlsnode:2376. A wrong CA behind the proxy fails with the provider TLS diagnostic naming the proxy host (and the x509 cause) |
-| blocked | Older Engine versions (24.x 25.x 26.x 27.x 28.x) | unverified | unverified |   |   |   | 2026-12-07T14:01:00-07:00 | Needs a matrix of docker:<ver>-dind harness nodes (24.x-28.x); the harness runs one Engine (29.9.3, API 1.56). Note the default min_api_version 1.44 already excludes 24.x. |
-| blocked | Rootless Docker | unverified | unverified |   |   |   | 2026-12-07T14:01:00-07:00 | Needs a rootless dockerd (docker:dind-rootless image or a rootless host) in the harness; none exists and the harness is not rootless. |
+| pass | Older Engine versions (24.x 25.x 26.x 27.x 28.x) | unverified | unverified | Invoke-Build EngineMatrix | dind 25.0.5 (API 1.44), 26.1.4 (1.45), 27.5.1 (1.47), 28.5.2 (1.51) | 5184c5a+dirty | 2026-12-08T21:20:50-07:00 | 25.0.5 7/7, 26.1.4 7/7, 27.5.1 7/7, 28.5.2 7/7 (min_api_version floor + api_version pin, container, network, volume, image pull, compose local); 24.x not run: default min_api_version 1.44 excludes it |
+| pass | Rootless Docker | unverified | unverified | Invoke-Build EngineMatrix | docker:29.9.3-dind-rootless (Engine 29.9.3 API 1.56), every node rootless | 5184c5a+dirty | 2026-12-08T21:20:49-07:00 | 7/7. TestAccContainer_basic asserts the new 'swap limit support' diagnostic instead of the memory update, because the rootless engine reports no swap limit support (memory.swap.max missing). Registry reachability fixed in the harness (default address pool 10.222.0.0/16) |
 | blocked | Podman socket (Docker-compatible API) | unverified | no |   |   |   | 2026-12-07T14:01:00-07:00 | Needs a podman system service socket (podman in WSL or a Linux host); the Ubuntu WSL distro here has no podman and no Docker socket. |
 | blocked | SELinux-enforcing host (bind mounts with :z/:Z) | unverified | unverified |   |   |   | 2026-12-07T14:01:00-07:00 | Needs an SELinux-enforcing host (Fedora/Rocky VM) running dockerd; the Windows host and WSL2 kernel have no SELinux enforcement. |
 | blocked | Windows containers (process / hyperv isolation) | unverified | unverified |   |   |   | 2026-12-07T14:01:00-07:00 | Needs Docker Desktop switched to Windows containers (or a Windows Server host); the harness and Docker Desktop here run Linux containers only. Switching would take down the harness daemon. |

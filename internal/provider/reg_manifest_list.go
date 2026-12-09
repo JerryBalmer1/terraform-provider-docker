@@ -626,7 +626,7 @@ func (r *regManifestListResource) Delete(ctx context.Context, req resource.Delet
 		return
 	}
 	user, pass := r.pd.p3RegistryCreds(p.Registry)
-	if err := registryImageDeleteRemote(ctx, name, st.Digest.ValueString(), user, pass, st.InsecureSkipVerify.ValueBool()); err != nil {
+	if err := registryImageDeleteRemote(ctx, r.pd, name, st.Digest.ValueString(), user, pass, st.InsecureSkipVerify.ValueBool()); err != nil {
 		resp.Diagnostics.AddWarning("Manifest list not deleted from registry",
 			fmt.Sprintf("%s was removed from Terraform state, but deleting %s from the registry failed: %v. "+
 				"Delete it manually or set keep_remotely = true.", name, st.Digest.ValueString(), err))

@@ -213,6 +213,25 @@ if [ -n "${PLAIN_IP}" ]; then
   echo "plainregistry: plain-HTTP registry published on non-loopback address ${PLAIN_REGISTRY}."
 fi
 
+# Engine matrix: HARNESS_DIND_TAG picks another docker:<tag> for every dind node (the pinned default in
+# docker-compose.yml stays untouched when it is unset). A '-rootless' tag also needs /run writable by uid 1000.
+if [ -n "${HARNESS_DIND_TAG:-}" ]; then
+  export HARNESS_DIND_IMAGE="docker:${HARNESS_DIND_TAG}"
+  case "${HARNESS_DIND_TAG}" in
+    *rootless*) export HARNESS_DIND_RUN_TMPFS='/run:uid=1000,gid=1000,mode=1777' ;;
+    *) export HARNESS_DIND_RUN_TMPFS='/run' ;;
+  esac
+  # Engines before 27 reject --feature (and have no containerd image store to switch): overlay2 stays, the flag goes.
+  case "${HARNESS_DIND_TAG}" in *rootless*) export HARNESS_DIND_EXTRA='--default-address-pool=base=10.222.0.0/16,size=24' ;; *) export HARNESS_DIND_EXTRA='' ;; esac
+  _major="${HARNESS_DIND_TAG%%.*}"
+  if [ "${_major}" -lt 27 ] 2>/dev/null; then
+    export HARNESS_DIND_FEATURE_OFF='--storage-driver=overlay2' HARNESS_DIND_FEATURE_ON='--storage-driver=overlay2'
+  fi
+  echo "harness-up: dind nodes run ${HARNESS_DIND_IMAGE} (HARNESS_DIND_TAG)."
+else
+  export HARNESS_DIND_IMAGE='' HARNESS_DIND_RUN_TMPFS='' HARNESS_DIND_FEATURE_OFF='' HARNESS_DIND_FEATURE_ON='' HARNESS_DIND_EXTRA=''
+fi
+
 docker compose -f "${COMPOSE_FILE}" up -d --wait
 
 # --wait relies on the healthchecks; additionally confirm each published
