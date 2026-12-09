@@ -126,7 +126,7 @@ SCAN = [
 ]
 # Hex tokens in scanned files that are not SOURCES.md pins, with the reason.
 NOT_PINS = {
-    "1e48613cd36acab30e9146aae6f036ea8e40a288": "kreuzwerker/docker v4.6.0 commit (tools/parity; a parity baseline, not a reference source)",
+    "1a313708c9213de9f600cdf1d22e6ea32919719c": "kreuzwerker/docker v4.7.0 commit (tools/parity; a parity baseline, not a reference source)",
     # Harness image digests (test/harness/docker-compose.yml): the multi-arch index digest of the tag next to each.
     "beb4a68d9e4fe6b0f21ea774a0fde6c31f580dde6368939ed70100c5385b015e": "alpine/socat:1.8.0.3 image index digest (test/harness, not an upstream source)",
     "c5f8862f52499773af85bc07695b2379ef08e8002352b0df2c4864c91d78dabe": "moby/buildkit:v0.34.2 image index digest (test/harness, not an upstream source)",

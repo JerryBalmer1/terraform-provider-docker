@@ -43,7 +43,7 @@ func TestKreuzwerkerAttrsEmbedded(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if d.Version != "v4.6.0" || d.Commit == "" {
+	if d.Version != "v4.7.0" || d.Commit == "" {
 		t.Errorf("version %q commit %q", d.Version, d.Commit)
 	}
 	// Every kreuzwerker type of the static list has attributes, and nothing else does.
@@ -190,7 +190,7 @@ func TestExtractAttrs(t *testing.T) {
 	}
 	var d paritydata.AttrsDoc
 	b, _ := os.ReadFile(out)
-	if err := json.Unmarshal(b, &d); err != nil || len(d.Attributes) != 5 || d.Commit != "abc" || d.Version != "v4.6.0" {
+	if err := json.Unmarshal(b, &d); err != nil || len(d.Attributes) != 5 || d.Commit != "abc" || d.Version != "v4.7.0" {
 		t.Errorf("written doc = %+v (%v)", d, err)
 	}
 	if code := run([]string{"-extract", filepath.Join(t.TempDir(), "missing")}, &o, &e); code != 2 {

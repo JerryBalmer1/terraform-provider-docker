@@ -117,6 +117,11 @@ HAND = [
 ("not-covered","Content trust (docker trust)","no","no","mine: inventory skip cli-only:trust","-"),
 ("not-covered","Checkpoint / restore","no","no","mine: inventory skip cli-only:checkpoint","-"),
 ("not-covered","CLI plugins: scout, model, mcp, sandbox, desktop, dhi, offload ...","no","no","mine: inventory skip plugin:*","-"),
+("parity-4.7","A container's CPU limit is read back from the daemon, and changing it updates in place","yes","yes","kz: fix #1017 in v4.7.0 (cpus). mine: nano_cpus, updated in place","TestAccContainerVerify47_cpusReadBack"),
+("parity-4.7","Every device ID in a GPU or device request is kept","yes","yes","kz: fix #1020 in v4.7.0 (gpus). mine: gpus = device=... and device_requests.device_ids","TestVerify47_deviceIDsKept; a daemon-side run needs a GPU or CDI spec"),
+("parity-4.7","Equivalent time durations (60s and 1m) produce no diff","yes","yes","kz: fix #1011 in v4.7.0 (diff suppress on healthcheck and service update_config durations). mine: keeps the configured spelling on read-back","TestAccContainerVerify47_durationSpelling, TestAccServiceVerify47_durationSpelling"),
+("parity-4.7","A swarm service with no endpoint spec yet is read without crashing","yes","yes","kz: fix #1008 in v4.7.0. mine: Spec.EndpointSpec nil is skipped on read","TestAccServiceVerify47_noEndpointSpec"),
+("parity-4.7","A config, secret, network or plugin leaves state only when the daemon says it is gone, not on a transient error","yes","yes","kz: fix #1025 in v4.7.0. mine: only a not-found error removes the resource","TestAcc{Network,DockerConfig,Secret,Plugin}Verify47_transientRead"),
 ("project","Maintainers","1","1","kz release notes v3.9.0 name one maintainer","-"),
 ("project","Latest release seen","0.1.1","4.7.0 (2026-11-11)","kz CHANGELOG.md in the clone","-"),
 ]
@@ -129,6 +134,23 @@ with open(os.path.join(out, "capability-matrix.csv"), "w", newline="", encoding=
     w.writerows(rows)
 
 # kreuzwerker changelog: every Feat and Fix that is not a dependency bump = a case to check against mine
+# Answers typed into the cases CSV ("handled?" and "test or note") survive regeneration: they are read back from
+# the existing file by case id (version + PR number, or version + a slug of the title when there is no PR).
+def case_id(ver, title, pr, seen):
+    base = f"{ver}-{pr}" if pr else f"{ver}-" + re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:40]
+    cid, n = base, 2
+    while cid in seen:
+        cid, n = f"{base}-{n}", n + 1
+    seen.add(cid)
+    return cid
+old_answers, _seen = {}, set()
+_cases_path = os.path.join(out, "kreuzwerker-changelog-cases.csv")
+if os.path.exists(_cases_path):
+    with open(_cases_path, newline="", encoding="utf-8") as f:
+        for r in list(csv.reader(f))[1:]:
+            cid = r[7] if len(r) > 7 and r[7] else case_id(r[0], r[3], r[4], _seen)
+            old_answers[cid] = (r[5], r[6])
+case_seen = set()
 cases, ver, date, sec = [], "", "", ""
 for line in open(os.path.join(kz, "CHANGELOG.md"), encoding="utf-8"):
     m = re.match(r"## \[(v[^\]]+)\].*\((\d{4}-\d\d-\d\d)\)", line)
@@ -140,10 +162,13 @@ for line in open(os.path.join(kz, "CHANGELOG.md"), encoding="utf-8"):
         if re.search(r"update (module|dependency)|\bdeps\b|digest", t, re.I): continue
         pr = re.search(r"\(#(\d+)\)", t)
         t = re.sub(r"\s*\(\[#\d+\].*$", "", t)
-        cases.append([ver, date, sec, t, pr.group(1) if pr else "", "", ""])
+        prn = pr.group(1) if pr else ""
+        cid = case_id(ver, t, prn, case_seen)
+        handled, note = old_answers.get(cid, ("", ""))
+        cases.append([ver, date, sec, t, prn, handled, note, cid])
 with open(os.path.join(out, "kreuzwerker-changelog-cases.csv"), "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f)
-    w.writerow(["kz version", "date", "type", "what they added or fixed", "PR", "mine: handled? (yes/no/n-a)", "test or note"])
+    w.writerow(["kz version", "date", "type", "what they added or fixed", "PR", "mine: handled? (yes/no/n-a)", "test or note", "id"])
     w.writerows(cases)
 print("matrix rows", len(rows), "| type rows", len(rows) - len(HAND), "| changelog cases", len(cases))
 

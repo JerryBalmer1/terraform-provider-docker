@@ -502,7 +502,7 @@ task GuideCheck {
     exec { & $GoExe run ./tools/parity -guide-check templates/guides/migrating-from-kreuzwerker.md.tmpl } -ErrorMessage 'Run Invoke-Build Guide, Docs.'
 }
 
-# Synopsis: kreuzwerker/docker v4.6.0 parity: every type, and every attribute against reference/_gen/renames.json (a gap: row fails).
+# Synopsis: kreuzwerker/docker v4.7.0 parity: every type, and every attribute against reference/_gen/renames.json (a gap: row fails).
 task Parity {
     requires -Variable GoExe
     exec { & $GoExe run ./tools/parity }

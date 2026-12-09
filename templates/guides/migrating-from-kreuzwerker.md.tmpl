@@ -2,17 +2,17 @@
 page_title: "Migrating from kreuzwerker/docker"
 subcategory: ""
 description: |-
-  Move existing kreuzwerker/docker v4.6.0 resources into this provider with moved blocks, without recreating the Docker objects.
+  Move existing kreuzwerker/docker v4.7.0 resources into this provider with moved blocks, without recreating the Docker objects.
 ---
 
 # Migrating from kreuzwerker/docker
 
-This provider moves the state of every kreuzwerker/docker v4.6.0 managed resource with a `moved` block: the Docker objects stay as they are, Terraform hands the kreuzwerker state to this provider, and this provider rewrites it into its own schema (renamed attributes, MB to bytes, blocks to maps, ...). Data sources and actions hold no state; only their configuration changes.
+This provider moves the state of every kreuzwerker/docker v4.7.0 managed resource with a `moved` block: the Docker objects stay as they are, Terraform hands the kreuzwerker state to this provider, and this provider rewrites it into its own schema (renamed attributes, MB to bytes, blocks to maps, ...). Data sources and actions hold no state; only their configuration changes.
 
 ## Requirements
 
 - **Terraform 1.8 or later.** See the next section.
-- **kreuzwerker/docker v4.6.0 state.** The move reads the state at kreuzwerker's latest schema version for each type (the table below). Run `terraform apply -refresh-only` once with kreuzwerker/docker v4.6.0 before migrating so older states are upgraded; a move from an older schema version fails with that instruction.
+- **kreuzwerker/docker v4.7.0 state.** The move reads the state at kreuzwerker's latest schema version for each type (the table below). Run `terraform apply -refresh-only` once with kreuzwerker/docker v4.7.0 before migrating so older states are upgraded; a move from an older schema version fails with that instruction.
 - **Different from and to addresses.** Terraform rejects a `moved` block whose `from` and `to` are the same address ("Redundant move statement"), so the resource label changes (`docker_container.web` to `docker_container.web_moved`). You can move it back to the old label later with an ordinary `moved` block (same provider, same type).
 
 ## Terraform 1.8 or later
@@ -34,7 +34,7 @@ terraform {
     # the state (terraform init installs the providers named in state anyway).
     kreuzwerker = {
       source  = "kreuzwerker/docker"
-      version = "4.6.0"
+      version = "4.7.0"
     }
   }
 }
@@ -52,14 +52,14 @@ Resources without a `provider` argument use the local name `docker`, which is no
 
 ## Steps
 
-1. Run `terraform apply -refresh-only` with kreuzwerker/docker v4.6.0 so every state is at its latest schema version.
+1. Run `terraform apply -refresh-only` with kreuzwerker/docker v4.7.0 so every state is at its latest schema version.
 2. Change `required_providers` as above and run `terraform init -upgrade`.
 3. For each resource (or a few at a time): give it a new label, rewrite its body with this provider's attribute names (tables below), drop any `provider = kreuzwerker` argument, and add a `moved` block from the old address.
 4. Run `terraform plan`. Terraform moves the state, refreshes it, and plans only real differences. Expect in-place updates where kreuzwerker stored an SDKv2 empty value ("" or an empty list) that this provider keeps as null, or where a default differs; a plan to replace a resource means its configuration differs in a "Forces replacement." attribute: fix the configuration rather than applying a replacement.
 5. `terraform apply`. When no resource uses kreuzwerker any more, remove it from `required_providers` and remove the `moved` blocks once every workspace has applied them.
 
 ```terraform
-# Before (kreuzwerker/docker v4.6.0)
+# Before (kreuzwerker/docker v4.7.0)
 resource "docker_container" "web" {
   name       = "web"
   image      = docker_image.nginx.image_id
@@ -279,6 +279,12 @@ Renamed or reshaped:
 | `remove_orphans` | `remove_orphans` | added (gap, Pass 5): . |
 
 Unchanged: `id`, `profiles`, `project_directory`, `wait`, `wait_timeout`.
+
+Dropped:
+
+| kreuzwerker | reason |
+|---|---|
+| `content_hash` | dropped: new in kreuzwerker v4.7.0 (#1003), SHA-256 of the listed files. Ours is `spec_hash`, a hash of the normalized project computed at plan time, so an edit to a listed file also shows in the plan; the first plan after a move recomputes it. |
 
 ### `docker_config`
 

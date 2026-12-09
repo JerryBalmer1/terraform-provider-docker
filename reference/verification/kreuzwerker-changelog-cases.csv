@@ -1,291 +1,291 @@
-kz version,date,type,what they added or fixed,PR,mine: handled? (yes/no/n-a),test or note
-v4.7.0,2026-11-11,Feat,Detect changes in Docker Compose (#1003),1003,,
-v4.7.0,2026-11-11,Fix,don't crash when a service has no endpoint spec yet (#1008),1008,,
-v4.7.0,2026-11-11,Fix,suppress equivalent time duration (#1011),1011,,
-v4.7.0,2026-11-11,Fix,read cpus back without replacing the container (#1017),1017,,
-v4.7.0,2026-11-11,Fix,keep all device IDs in gpus (#1020),1020,,
-v4.6.0,2026-09-01,Feat,Add support for device_cgroup_rules in docker_container (#976),976,,
-v4.6.0,2026-09-01,Feat,Support owner and group on container uploads (#997),997,,
-v4.6.0,2026-09-01,Fix,surface failed task logs on service converge timeout (#959),959,,
-v4.6.0,2026-09-01,Fix,keep docker_compose version labels non-empty (#964),964,,
-v4.6.0,2026-09-01,Fix,changing healthcheck should recreate container (#989),989,,
-v4.5.0,2026-06-18,Feat,Add no_compose build tag to allow cross-compile without CGO (#937),937,,
-v4.5.0,2026-06-18,Feat,Implement init for docker_service (#949),949,,
-v4.5.0,2026-06-18,Fix,Do not set attributes which are not present in docker_container config (#947),947,,
-v4.4.0,2026-05-15,Feat,add `docker_system_prune` Plugin Framework action (#928),928,,
-v4.4.0,2026-05-15,Feat,Add actions for Docker image save/load and container export (#931),931,,
-v4.4.0,2026-05-15,Fix,Align different docker urls to fix authentication issues (#927),927,,
-v4.4.0,2026-05-15,Fix,canonicalize registry addresses to prevent auth errors (#929),929,,
-v4.4.0,2026-05-15,Fix,Honor `host_path` in `docker_container.volumes` when both source fields are set (#930),930,,
-v4.4.0,2026-05-15,Fix,Use configured host instead of daemon host for dockercli client (#939),939,,
-v4.3.0,2026-05-10,Feat,expose provenance and sbom schema fields for buildx builds (#840),840,,
-v4.3.0,2026-05-10,Feat,Add docker_compose resource (#918),918,,
-v4.3.0,2026-05-10,Feat,Add plaintext `data_raw` input for human-readable `docker_config` diffs (#913),913,,
-v4.2.0,2026-04-14,Feat,Expose attached container network addresses in `docker_network` data source (#897),897,,
-v4.2.0,2026-04-14,Feat,Add docker import action (#900),900,,
-v4.2.0,2026-04-14,Feat,Implement docker registry image tags data source (#903),903,,
-v4.2.0,2026-04-14,Fix,Fix `docker_container.container_logs` to return demultiplexed log content (#899),899,,
-v4.2.0,2026-04-14,Fix,Normalize `docker_service` `max_failure_ratio` diffs to prevent `0` vs `0.0` drift (#901),901,,
-v4.2.0,2026-04-14,Fix,Fix flaky `docker_container` destroy by disabling link removal during delete (#902),902,,
-v4.1.0,2026-04-09,Feat,Implement docker_exec action (#885),885,,
-v4.1.0,2026-04-09,Feat,Allow `docker_registry_image.auth_config` to mirror provider `registry_auth` optional credentials (#887),887,,
-v4.1.0,2026-04-09,Feat,Add `platform` support to `docker_container` for cross-architecture emulation (#886),886,,
-v4.1.0,2026-04-09,Feat,Add Plugin Framework `docker_containers` data source for Docker container enumeration (#893),893,,
-v4.1.0,2026-04-09,Fix,Make container deletion idempotent for missing containers (#891),891,,
-v4.1.0,2026-04-09,Fix,Fix `docker_service` platform flattening hash to prevent platform list drift on updates (#892),892,,
-v4.0.0,2026-04-03,Feat,Add muxing to introduce new plugin framework (#838),838,,
-v4.0.0,2026-04-03,Feat,Multiple enhancements (#854),854,,
-v4.0.0,2026-04-03,Feat,Make buildx builder default (#855),855,,
-v4.0.0,2026-04-03,Feat,Add new docker container attributes (#857),857,,
-v4.0.0,2026-04-03,Feat,Add CDI device support (#762),762,,
-v4.0.0,2026-04-03,Feat,Implement proper parsing of GPU device requests when using gpus… (#881),881,,
-v4.0.0,2026-04-03,Feat,add selinux_relabel attribute to docker_container volumes (#883),883,,
-v4.0.0,2026-04-03,Fix,Refactor docker container state handling to properly restart when exited (#841),841,,
-v4.0.0,2026-04-03,Fix,docker container stopped ports (#842),842,,
-v4.0.0,2026-04-03,Fix,correctly set docker_container devices (#843),843,,
-v4.0.0,2026-04-03,Fix,Use DOCKER_CONFIG env same way as with docker cli (#849),849,,
-v4.0.0,2026-04-03,Fix,calculation of Dockerfile path in docker_image build (#853),853,,
-v4.0.0,2026-04-03,Fix,Handle size_bytes in tmpfs_options in docker_service (#882),882,,
-v4.0.0,2026-04-03,Fix,tests for healthcheck is not required for docker container resource (#834),834,,
-v3.9.0,2025-11-09,Feat,Implement caching of docker provider (#808),808,,
-v3.9.0,2025-11-09,Fix,docker_service label can be updated without recreate (#814),814,,
-v3.9.0,2025-11-09,Fix,test attribute of docker_service healthcheck is not required (#815),815,,
-v3.8.0,2025-10-08,Feat,Implement docker cluster volume (#793),793,,
-v3.8.0,2025-10-08,Feat,implement mac_address for networks_advanced (#794),794,,
-v3.8.0,2025-10-08,Feat,Add build option for additional contexts (#798),798,,
-v3.8.0,2025-10-08,Feat,Add build attribute for docker_registry_image (#805),805,,
-v3.8.0,2025-10-08,Fix,omit sending systempaths=unconfied to daemon (#796),796,,
-v3.8.0,2025-10-08,Fix,Recreate builder if deleted out-of-band (#797),797,,
-v3.7.0,2025-08-19,Feat,Add timeout support to docker_registry_image resource (#769),769,,
-v3.7.0,2025-08-19,Feat,Implement cache_from and cache_to for docker_image (#772),772,,
-v3.7.0,2025-08-19,Feat,Implement memory_reservation and network_mode enhancements (#773),773,,
-v3.7.0,2025-08-19,Fix,Correctly get and set nanoCPUs for docker_container (#771),771,,
-v3.6.2,2025-06-13,Fix,Typo in cgroup_parent handling (#746),746,,
-v3.6.2,2025-06-13,Fix,Reading non existant volume should recreate (#749),749,,
-v3.6.2,2025-06-13,Fix,Remove wrong buildkit version assignment (#747),747,,
-v3.6.1,2025-06-05,Feat,allow to set the cgroup parent for container (#609),609,,
-v3.6.0,2025-05-25,Feat,implement Buildx builder resource (#724),724,,
-v3.6.0,2025-05-25,Feat,Add implementaion of capabilities in docker servic (#727),727,,
-v3.6.0,2025-05-25,Feat,Implement correct cpu scheduler settings (#732),732,,
-v3.6.0,2025-05-25,Fix,Make endpoint validation less strict (#733),733,,
-v3.6.0,2025-05-25,Fix,Implement buildx fixes for general buildkit support and platform handling (#734),734,,
-v3.5.0,2025-05-06,Feat,Implement healthcheck start interval (#713),713,,
-v3.5.0,2025-05-06,Feat,Implement registry_image_manifests data source (#714),714,,
-v3.5.0,2025-05-06,Feat,Support registries that return empty auth scope #646,,,
-v3.5.0,2025-05-06,Feat,Implement using of buildx for docker_image (#717),717,,
-v3.4.0,2025-04-25,Feat,Implement volume_options subpath (#710),710,,
-v3.4.0,2025-04-25,Fix,Use auth_config block also for registry_image delete functionality (#708),708,,
-v3.4.0,2025-04-25,Fix,Improve container wait handling (#709),709,,
-v3.4.0,2025-04-25,Fix,Prevent recreation of image name is intentionally set to a fixed value (#711),711,,
-v3.3.0,2025-04-19,Feat,Implement auth_config for docker_registry_image (#701),701,,
-v3.3.0,2025-04-19,Feat,Implement tag triggers for docker_tag resource (#702),702,,
-v3.3.0,2025-04-19,Feat,disable_docker_daemon_check for provider (#703),703,,
-v3.3.0,2025-04-19,Feat,Implement support for docker context (#704),704,,
-v3.3.0,2025-04-19,Fix,Store correctly ports from server (#698),698,,
-v3.2.0,2025-04-16,Feat,Add support for build-secrets (#604),604,,
-v3.2.0,2025-04-16,Feat,Implement docker_image timeouts (#692),692,,
-v3.2.0,2025-04-16,Feat,Implement upload permissions in docker_container resource (#693),693,,
-v3.2.0,2025-04-16,Fix,Authentication to ECR public (#690),690,,
-v3.1.0,2025-04-14,Feat,support setting cpu shares (#575),575,,
-v3.1.0,2025-04-14,Fix,Set correct default network driver and fix a test (#677),677,,
-v3.1.0,2025-04-14,Fix,Compress build context before sending it to Docker (#461),461,,
-v3.1.0,2025-04-14,Fix,Use build_args everywhere and update documentation (#681),681,,
-v3.0.2,2023-03-17,Feat,add MAC address to state (#523),523,,
-v3.0.2,2023-03-17,Fix,Implement proxy support. (#529),529,,
-v3.0.1,2023-01-13,Fix,Access health of container correctly. (#506),506,,
-v3.0.0,2023-01-13,Feat,Prepare v3 release (#503),503,,
-v2.25.0,2023-01-05,Feat,Add sysctl implementation to container of docker_service. (#499),499,,
-v2.25.0,2023-01-05,Feat,Add platform attribute to docker_image resource (#500),500,,
-v2.25.0,2023-01-05,Feat,add alias for networks (#241),241,,
-v2.25.0,2023-01-05,Feat,Migrate build block to `docker_image` (#501),501,,
-v2.24.0,2022-12-23,Feat,add IPAM options block for docker networks (#491),491,,
-v2.24.0,2022-12-23,Feat,Support registries with disabled auth (#494),494,,
-v2.24.0,2022-12-23,Feat,Add triggers attribute to docker_registry_image (#496),496,,
-v2.24.0,2022-12-23,Feat,cgroupns support (#497),497,,
-v2.24.0,2022-12-23,Fix,Pin data source specific tag test to older tag.,,,
-v2.23.1,2022-11-23,Fix,Set OS_ARCH from GOHOSTOS and GOHOSTARCH (#477),477,,
-v2.23.1,2022-11-23,Fix,Handle Auth Header Scopes (#482),482,,
-v2.23.1,2022-11-23,Fix,Update shasum of busybox:1.35.0 tag in test.,,,
-v2.23.0,2022-11-02,Feat,add docker logs data source (#471),471,,
-v2.23.0,2022-11-02,Feat,wait container healthy state (#467),467,,
-v2.23.0,2022-11-02,Fix,Correct provider name to match the public registry (#462),462,,
-v2.23.0,2022-11-02,Fix,Update shasum of busybox:1.35.0 tag,,,
-v2.23.0,2022-11-02,Fix,Update shasum of busybox:1.35.0 tag in test.,,,
-v2.22.0,2022-09-20,Feat,Configurable timeout for docker_container resource stateChangeConf (#454),454,,
-v2.22.0,2022-09-20,Fix,oauth authorization support for azurecr (#451),451,,
-v2.21.0,2022-09-05,Feat,Update used goversion to 1.18. (#449),449,,
-v2.21.0,2022-09-05,Feat,Add image_id attribute to docker_image resource. (#450),450,,
-v2.21.0,2022-09-05,Fix,Remove reading part of docker_tag resource. (#448),448,,
-v2.21.0,2022-09-05,Fix,Replace deprecated .latest attribute with new image_id. (#453),453,,
-v2.20.3,2022-08-31,Fix,Adding Support for Windows Paths in Bash (#438),438,,
-v2.20.2,2022-08-10,Fix,Check the operating system for determining the default Docker socket (#427),427,,
-v2.20.1,2022-08-10,Feat,Implement triggers attribute for docker_image. (#425),425,,
-v2.20.1,2022-08-10,Fix,Add ForceTrue to docker_image name attribute. (#421),421,,
-v2.20.0,2022-07-28,Feat,Implement support for insecure registries (#414),414,,
-v2.20.0,2022-07-28,Feat,Implementation of `docker_tag` resource. (#418),418,,
-v2.19.0,2022-07-15,Feat,Add gpu flag to docker_container resource (#405),405,,
-v2.19.0,2022-07-15,Fix,ECR authentication (#409),409,,
-v2.19.0,2022-07-15,Fix,Enable authentication to multiple registries again. (#400),400,,
-v2.18.1,2022-07-14,Fix,Enables having a Dockerfile outside the context (#402),402,,
-v2.18.1,2022-07-14,Fix,Throw errors when any part of docker config file handling goes wrong. (#406),406,,
-v2.18.1,2022-07-14,Fix,Improve searchLocalImages error handling. (#407),407,,
-v2.18.0,2022-07-11,Feat,"add runtime, stop_signal and stop_timeout properties to the docker_container resource (#364)",364,,
-v2.18.0,2022-07-11,Fix,"compare relative paths when excluding, fixes kreuzwerker#280 (#397)",397,,
-v2.18.0,2022-07-11,Fix,Switch to proper go tools mechanism to fix website-* workflows. (#399),399,,
-v2.18.0,2022-07-11,Fix,Correctly handle build files and context for docker_registry_image (#398),398,,
-v2.17.0,2022-06-23,Feat,Enable buildkit when client has support. (#387),387,,
-v2.17.0,2022-06-23,Fix,correct authentication for ghcr.io registry(#349),349,,
-v2.17.0,2022-06-23,Fix,Pipeline updates (#390),390,,
-v2.17.0,2022-06-23,Fix,update go package files directly on master to fix build.,,,
-v2.16.0,2022-01-24,Feat,add parameter for SSH options (#335),335,,
-v2.16.0,2022-01-24,Fix,fmt of go files for go 1.17,,,
-v2.16.0,2022-01-24,Fix,Fixed typo (#310),310,,
-v2.16.0,2022-01-24,Fix,remove log_driver's default value and make log_driver `computed` (#270),270,,
-v2.16.0,2022-01-24,Fix,add nil check of DriverConfig (#315),315,,
-v2.16.0,2022-01-24,Fix,pass container rm flag (#322),322,,
-v2.15.0,2021-08-11,Feat,add container storage opts (#258),258,,
-v2.15.0,2021-08-11,Fix,add current timestamp for file upload to container (#259),259,,
-v2.14.0,2021-07-09,Feat,support terraform v1 (#242),242,,
-v2.14.0,2021-07-09,Fix,fix/service bind options (#234),234,,
-v2.14.0,2021-07-09,Fix,Update the URL of the docker hub registry (#230),230,,
-v2.14.0,2021-07-09,Fix,consider .dockerignore in image build (#240),240,,
-v2.13.0,2021-06-22,Fix,fix/service image name (#212),212,,
-v2.13.0,2021-06-22,Fix,fix/service delete deadline (#227),227,,
-v2.12.1,2021-05-26,Fix,service state upgradeV2 for empty auth,,,
-v2.12.1,2021-05-26,Fix,add service host flattener with space split (#205),205,,
-v2.12.0,2021-05-23,Feat,migrate to terraform-sdk v2 (#102),102,,
-v2.12.0,2021-05-23,Feat,support darwin arm builds and golang 1.16 (#140),140,,
-v2.12.0,2021-05-23,Feat,feat/doc generation (#193),193,,
-v2.12.0,2021-05-23,Fix,"set ""ForceNew: true"" to labelSchema (#152)",152,,
-v2.12.0,2021-05-23,Fix,search local images with Docker image ID (#151),151,,
-v2.12.0,2021-05-23,Fix,fix/workflows (#169),169,,
-v2.12.0,2021-05-23,Fix,fix/move helpers (#170),170,,
-v2.12.0,2021-05-23,Fix,assign map to rawState when it is nil to prevent panic (#180),180,,
-v2.12.0,2021-05-23,Fix,remove gpg key from action to make it work in forks,,,
-v2.12.0,2021-05-23,Fix,skip sign on compile action,,,
-v2.12.0,2021-05-23,Fix,replace for loops with StateChangeConf (#182),182,,
-v2.12.0,2021-05-23,Fix,test spaces for windows (#190),190,,
-v2.12.0,2021-05-23,Fix,rewriting tar header fields (#198),198,,
-v2.11.0,2021-01-22,Feat,add ability to lint/check of links in documentation locally (#98),98,,
-v2.11.0,2021-01-22,Feat,add local semantic commit validation (#99),99,,
-v2.11.0,2021-01-22,Feat,add force_remove option to r/image (#104),104,,
-v2.11.0,2021-01-22,Feat,support max replicas of Docker Service Task Spec (#112),112,,
-v2.11.0,2021-01-22,Feat,supports Docker plugin (#35),35,,
-v2.11.0,2021-01-22,Feat,add properties -it (tty and stdin_opn) to docker container,,,
-v2.11.0,2021-01-22,Fix,image label for workflows,,,
-v2.11.0,2021-01-22,Fix,adds issues path in links,,,
-v2.11.0,2021-01-22,Fix,"set ""latest"" to tag when tag isn't specified (#117)",117,,
-v2.9.0,2020-12-25,Feat,adds support for init process injection for containers. (#300),300,,
-v2.9.0,2020-12-25,Feat,adds security_opts to container config. (#308),308,,
-v2.9.0,2020-12-25,Feat,adds support for OCI manifests (#316),316,,
-v2.9.0,2020-12-25,Fix,workdir null behavior (#320),320,,
-v2.9.0,2020-12-25,Fix,treat null user as a no-op (#318),318,,
-v2.9.0,2020-12-25,Fix,allow healthcheck to be computed as container can specify (#312),312,,
-v2.9.0,2020-12-25,Fix,changing mounts requires ForceNew (#314),314,,
-v2.9.0,2020-12-25,Fix,Fix crash,,,
-v2.9.0,2020-12-25,Fix,remove all azure cps,,,
-v2.8.0,2020-11-11,Feat,Add Issue Template,,,
-v2.8.0,2020-11-11,Feat,Added Docker links support to the docker_container resource.,,,
-v2.8.0,2020-11-11,Feat,Add docker container network settings to output attribute,,,
-v2.8.0,2020-11-11,Feat,Added support for more complexly images repos such as images on a private registry that are stored as namespace/name,,,
-v2.8.0,2020-11-11,Feat,Add privileged option to docker container resource,,,
-v2.8.0,2020-11-11,Feat,Add network_mode support to docker,,,
-v2.8.0,2020-11-11,Feat,Add support of custom networks in docker,,,
-v2.8.0,2020-11-11,Feat,Add the networks entry,,,
-v2.8.0,2020-11-11,Feat,Add Elem and Set to the network set,,,
-v2.8.0,2020-11-11,Feat,Add `destroy_grace_seconds` option to stop container before delete (#7513),7513,,
-v2.8.0,2020-11-11,Feat,Allow Windows Docker containers to map volumes (#13584),13584,,
-v2.8.0,2020-11-11,Feat,Added Docker links support to the docker_container resource.,,,
-v2.8.0,2020-11-11,Feat,Add privileged option to docker container resource,,,
-v2.8.0,2020-11-11,Feat,Add network_mode support to docker,,,
-v2.8.0,2020-11-11,Feat,Add support of custom networks in docker,,,
-v2.8.0,2020-11-11,Feat,Add the networks entry,,,
-v2.8.0,2020-11-11,Feat,Add `destroy_grace_seconds` option to stop container before delete (#7513),7513,,
-v2.8.0,2020-11-11,Feat,Adding back the GNUmakefile test-compile step,,,
-v2.8.0,2020-11-11,Feat,Feat/private registry support (#21),21,,
-v2.8.0,2020-11-11,Feat,Allow the awslogs log driver (#28),28,,
-v2.8.0,2020-11-11,Feat,Feat/swarm 2 refactorings (#38),38,,
-v2.8.0,2020-11-11,Feat,Feat/swarm 3 acc test infra (#39),39,,
-v2.8.0,2020-11-11,Feat,Add support to attach devices to containers (#54),54,,
-v2.8.0,2020-11-11,Feat,Add ability to upload executable files (#55),55,,
-v2.8.0,2020-11-11,Feat,Add Ulimits to containers (#35),35,,
-v2.8.0,2020-11-11,Feat,Feat/swarm 4 new resources (#40),40,,
-v2.8.0,2020-11-11,Feat,Adds warning about the link feature,,,
-v2.8.0,2020-11-11,Feat,Add support for running tests on Windows (#90),90,,
-v2.8.0,2020-11-11,Feat,Adds pid and namespace mode (#96),96,,
-v2.8.0,2020-11-11,Feat,Add labels to support docker stacks (#92),92,,
-v2.8.0,2020-11-11,Feat,Add rm and attach options to execute short-lived containers (#106),106,,
-v2.8.0,2020-11-11,Feat,Adds asc sorting to container ports flattening to fix blinking test.,,,
-v2.8.0,2020-11-11,Feat,Add container healthcheck,,,
-v2.8.0,2020-11-11,Feat,Adds container healthcheck.,,,
-v2.8.0,2020-11-11,Feat,Add capability to not start container (create only),,,
-v2.8.0,2020-11-11,Feat,Add test,,,
-v2.8.0,2020-11-11,Feat,Adds the docker container start flag. Closes #62.,,,
-v2.8.0,2020-11-11,Feat,Adds cpu_set to containers. Closes #41,,,
-v2.8.0,2020-11-11,Feat,Adds container static IPv4/IPv6 address. Marks network and network_alias as deprecated. Closes #105.,,,
-v2.8.0,2020-11-11,Feat,Add logs attribute to get container logs when attach option is enabled,,,
-v2.8.0,2020-11-11,Feat,Adds container logs option. Closes #108.,,,
-v2.8.0,2020-11-11,Feat,Add ssh protocol (copy) (#153). Closes #112,153,,
-v2.8.0,2020-11-11,Feat,Adds cross-platform support for generic Docker credential helper. (#159),159,,
-v2.8.0,2020-11-11,Feat,Add support for sysctls (#172),172,,
-v2.8.0,2020-11-11,Feat,adds container working dir (#181),181,,
-v2.8.0,2020-11-11,Feat,add container ipc mode. (#182),182,,
-v2.8.0,2020-11-11,Feat,Add support for group-add (#192),192,,
-v2.8.0,2020-11-11,Feat,Add `shm_size' attribute for `docker_container' resource. (#190),190,,
-v2.8.0,2020-11-11,Feat,Add support for readonly containers (#206),206,,
-v2.8.0,2020-11-11,Feat,adds import for resources (#196),196,,
-v2.8.0,2020-11-11,Feat,"make UID, GID, & mode for secrets and configs configurable (#231)",231,,
-v2.8.0,2020-11-11,Feat,adds config file content as plain string (#232),232,,
-v2.8.0,2020-11-11,Feat,support to import some docker_container's attributes (#234),234,,
-v2.8.0,2020-11-11,Feat,supports to update docker_container (#236),236,,
-v2.8.0,2020-11-11,Feat,allow use of source file instead of content / content_base64 (#240),240,,
-v2.8.0,2020-11-11,Feat,adds complete support for Docker credential helpers (#253),253,,
-v2.8.0,2020-11-11,Feat,adds docker Image build feature (#283),283,,
-v2.8.0,2020-11-11,Feat,conditionally adding port binding (#293).,293,,
-v2.8.0,2020-11-11,Feat,Expose IPv6 properties as attributes,,,
-v2.8.0,2020-11-11,Fix,Fix a serious problem when using links.,,,
-v2.8.0,2020-11-11,Fix,Fix Repository attribute in docker client PullOptions for private registries.,,,
-v2.8.0,2020-11-11,Fix,fix resource constraint specs,,,
-v2.8.0,2020-11-11,Fix,Fixing yet more gofmt errors with imports,,,
-v2.8.0,2020-11-11,Fix,Fix typo,,,
-v2.8.0,2020-11-11,Fix,Fix docker test assertions regarding latest tag,,,
-v2.8.0,2020-11-11,Fix,Fix Image Destroy bug. #3609 #3771,,,
-v2.8.0,2020-11-11,Fix,Fix(docs) Correct spelling error in Docker documentation,,,
-v2.8.0,2020-11-11,Fix,Fix #1402,,,
-v2.8.0,2020-11-11,Fix,Fix Changelog Links Script for docker provider,,,
-v2.8.0,2020-11-11,Fix,Fixing link in README,,,
-v2.8.0,2020-11-11,Fix,Fixing logo,,,
-v2.8.0,2020-11-11,Fix,Fixes layout and notes in docs. (#26),26,,
-v2.8.0,2020-11-11,Fix,Fixing build and private image,,,
-v2.8.0,2020-11-11,Fix,Fixed test for ulimits on containers,,,
-v2.8.0,2020-11-11,Fix,Fix service flatteners (#66),66,,
-v2.8.0,2020-11-11,Fix,Fix/map to slice expander (#82),82,,
-v2.8.0,2020-11-11,Fix,Fix/cert material (#91),91,,
-v2.8.0,2020-11-11,Fix,fixes ports on containers (#95),95,,
-v2.8.0,2020-11-11,Fix,Fix other tests as port internal/external are not strings but int,,,
-v2.8.0,2020-11-11,Fix,Fixes bug introduced from merge of #106,,,
-v2.8.0,2020-11-11,Fix,Fixes dependencies for old docker client and tests introduced by merge of #49.,,,
-v2.8.0,2020-11-11,Fix,Fix incorrect indentation for container in docs (#126),126,,
-v2.8.0,2020-11-11,Fix,Fix container ports issue for asc ordering (#115),115,,
-v2.8.0,2020-11-11,Fix,Normalize a blank string to 0.0.0.0 (#128),128,,
-v2.8.0,2020-11-11,Fix,Fix syntax error in docker_service example and make all examples adhere to terraform fmt (#137),137,,
-v2.8.0,2020-11-11,Fix,Fixes for image pulling and local registry (#143),143,,
-v2.8.0,2020-11-11,Fix,Fixes for flaky tests (#154),154,,
-v2.8.0,2020-11-11,Fix,fix website / containers / mount vs mounts (#162),162,,
-v2.8.0,2020-11-11,Fix,Fix no-op in container when all 'ports' blocks are deleted. (#168),168,,
-v2.8.0,2020-11-11,Fix,destroy_grace_seconds are considered (#179),179,,
-v2.8.0,2020-11-11,Fix,service env truncation for multiple delimiters (#193),193,,
-v2.8.0,2020-11-11,Fix,binary upload as base 64 content (#194),194,,
-v2.8.0,2020-11-11,Fix,fix service test mount set key,,,
-v2.8.0,2020-11-11,Fix,label for network and volume after improt,,,
-v2.8.0,2020-11-11,Fix,fix sprintf formatter,,,
-v2.8.0,2020-11-11,Fix,replica to 0 in current schema. Closes #221,,,
-v2.8.0,2020-11-11,Fix,ports flattening (#233),233,,
-v2.8.0,2020-11-11,Fix,corrects IPAM config read on the data provider (#229),229,,
-v2.8.0,2020-11-11,Fix,service endpoint spec flattening,,,
-v2.8.0,2020-11-11,Fix,prevent force recreate of container about some attributes (#269),269,,
-v2.8.0,2020-11-11,Fix,pins docker registry for tests to v2.7.0,,,
-v2.8.0,2020-11-11,Fix,panic to migrate schema of docker_container from v1 to v2 (#271). Closes #264,271,,
-v2.8.0,2020-11-11,Fix,port objects with the same internal port but different protocol trigger recreation of container (#274),274,,
-v2.8.0,2020-11-11,Fix,duplicated buildImage function,,,
-v2.8.0,2020-11-11,Fix,ignores 'remove_volumes' on container import,,,
+kz version,date,type,what they added or fixed,PR,mine: handled? (yes/no/n-a),test or note,id
+v4.7.0,2026-11-11,Feat,Detect changes in Docker Compose (#1003),1003,,,v4.7.0-1003
+v4.7.0,2026-11-11,Fix,don't crash when a service has no endpoint spec yet (#1008),1008,,,v4.7.0-1008
+v4.7.0,2026-11-11,Fix,suppress equivalent time duration (#1011),1011,,,v4.7.0-1011
+v4.7.0,2026-11-11,Fix,read cpus back without replacing the container (#1017),1017,,,v4.7.0-1017
+v4.7.0,2026-11-11,Fix,keep all device IDs in gpus (#1020),1020,,,v4.7.0-1020
+v4.6.0,2026-09-01,Feat,Add support for device_cgroup_rules in docker_container (#976),976,,,v4.6.0-976
+v4.6.0,2026-09-01,Feat,Support owner and group on container uploads (#997),997,,,v4.6.0-997
+v4.6.0,2026-09-01,Fix,surface failed task logs on service converge timeout (#959),959,,,v4.6.0-959
+v4.6.0,2026-09-01,Fix,keep docker_compose version labels non-empty (#964),964,,,v4.6.0-964
+v4.6.0,2026-09-01,Fix,changing healthcheck should recreate container (#989),989,,,v4.6.0-989
+v4.5.0,2026-06-18,Feat,Add no_compose build tag to allow cross-compile without CGO (#937),937,,,v4.5.0-937
+v4.5.0,2026-06-18,Feat,Implement init for docker_service (#949),949,,,v4.5.0-949
+v4.5.0,2026-06-18,Fix,Do not set attributes which are not present in docker_container config (#947),947,,,v4.5.0-947
+v4.4.0,2026-05-15,Feat,add `docker_system_prune` Plugin Framework action (#928),928,,,v4.4.0-928
+v4.4.0,2026-05-15,Feat,Add actions for Docker image save/load and container export (#931),931,,,v4.4.0-931
+v4.4.0,2026-05-15,Fix,Align different docker urls to fix authentication issues (#927),927,,,v4.4.0-927
+v4.4.0,2026-05-15,Fix,canonicalize registry addresses to prevent auth errors (#929),929,,,v4.4.0-929
+v4.4.0,2026-05-15,Fix,Honor `host_path` in `docker_container.volumes` when both source fields are set (#930),930,,,v4.4.0-930
+v4.4.0,2026-05-15,Fix,Use configured host instead of daemon host for dockercli client (#939),939,,,v4.4.0-939
+v4.3.0,2026-05-10,Feat,expose provenance and sbom schema fields for buildx builds (#840),840,,,v4.3.0-840
+v4.3.0,2026-05-10,Feat,Add docker_compose resource (#918),918,,,v4.3.0-918
+v4.3.0,2026-05-10,Feat,Add plaintext `data_raw` input for human-readable `docker_config` diffs (#913),913,,,v4.3.0-913
+v4.2.0,2026-04-14,Feat,Expose attached container network addresses in `docker_network` data source (#897),897,,,v4.2.0-897
+v4.2.0,2026-04-14,Feat,Add docker import action (#900),900,,,v4.2.0-900
+v4.2.0,2026-04-14,Feat,Implement docker registry image tags data source (#903),903,,,v4.2.0-903
+v4.2.0,2026-04-14,Fix,Fix `docker_container.container_logs` to return demultiplexed log content (#899),899,,,v4.2.0-899
+v4.2.0,2026-04-14,Fix,Normalize `docker_service` `max_failure_ratio` diffs to prevent `0` vs `0.0` drift (#901),901,,,v4.2.0-901
+v4.2.0,2026-04-14,Fix,Fix flaky `docker_container` destroy by disabling link removal during delete (#902),902,,,v4.2.0-902
+v4.1.0,2026-04-09,Feat,Implement docker_exec action (#885),885,,,v4.1.0-885
+v4.1.0,2026-04-09,Feat,Allow `docker_registry_image.auth_config` to mirror provider `registry_auth` optional credentials (#887),887,,,v4.1.0-887
+v4.1.0,2026-04-09,Feat,Add `platform` support to `docker_container` for cross-architecture emulation (#886),886,,,v4.1.0-886
+v4.1.0,2026-04-09,Feat,Add Plugin Framework `docker_containers` data source for Docker container enumeration (#893),893,,,v4.1.0-893
+v4.1.0,2026-04-09,Fix,Make container deletion idempotent for missing containers (#891),891,,,v4.1.0-891
+v4.1.0,2026-04-09,Fix,Fix `docker_service` platform flattening hash to prevent platform list drift on updates (#892),892,,,v4.1.0-892
+v4.0.0,2026-04-03,Feat,Add muxing to introduce new plugin framework (#838),838,,,v4.0.0-838
+v4.0.0,2026-04-03,Feat,Multiple enhancements (#854),854,,,v4.0.0-854
+v4.0.0,2026-04-03,Feat,Make buildx builder default (#855),855,,,v4.0.0-855
+v4.0.0,2026-04-03,Feat,Add new docker container attributes (#857),857,,,v4.0.0-857
+v4.0.0,2026-04-03,Feat,Add CDI device support (#762),762,,,v4.0.0-762
+v4.0.0,2026-04-03,Feat,Implement proper parsing of GPU device requests when using gpus… (#881),881,,,v4.0.0-881
+v4.0.0,2026-04-03,Feat,add selinux_relabel attribute to docker_container volumes (#883),883,,,v4.0.0-883
+v4.0.0,2026-04-03,Fix,Refactor docker container state handling to properly restart when exited (#841),841,,,v4.0.0-841
+v4.0.0,2026-04-03,Fix,docker container stopped ports (#842),842,,,v4.0.0-842
+v4.0.0,2026-04-03,Fix,correctly set docker_container devices (#843),843,,,v4.0.0-843
+v4.0.0,2026-04-03,Fix,Use DOCKER_CONFIG env same way as with docker cli (#849),849,,,v4.0.0-849
+v4.0.0,2026-04-03,Fix,calculation of Dockerfile path in docker_image build (#853),853,,,v4.0.0-853
+v4.0.0,2026-04-03,Fix,Handle size_bytes in tmpfs_options in docker_service (#882),882,,,v4.0.0-882
+v4.0.0,2026-04-03,Fix,tests for healthcheck is not required for docker container resource (#834),834,,,v4.0.0-834
+v3.9.0,2025-11-09,Feat,Implement caching of docker provider (#808),808,,,v3.9.0-808
+v3.9.0,2025-11-09,Fix,docker_service label can be updated without recreate (#814),814,,,v3.9.0-814
+v3.9.0,2025-11-09,Fix,test attribute of docker_service healthcheck is not required (#815),815,,,v3.9.0-815
+v3.8.0,2025-10-08,Feat,Implement docker cluster volume (#793),793,,,v3.8.0-793
+v3.8.0,2025-10-08,Feat,implement mac_address for networks_advanced (#794),794,,,v3.8.0-794
+v3.8.0,2025-10-08,Feat,Add build option for additional contexts (#798),798,,,v3.8.0-798
+v3.8.0,2025-10-08,Feat,Add build attribute for docker_registry_image (#805),805,,,v3.8.0-805
+v3.8.0,2025-10-08,Fix,omit sending systempaths=unconfied to daemon (#796),796,,,v3.8.0-796
+v3.8.0,2025-10-08,Fix,Recreate builder if deleted out-of-band (#797),797,,,v3.8.0-797
+v3.7.0,2025-08-19,Feat,Add timeout support to docker_registry_image resource (#769),769,,,v3.7.0-769
+v3.7.0,2025-08-19,Feat,Implement cache_from and cache_to for docker_image (#772),772,,,v3.7.0-772
+v3.7.0,2025-08-19,Feat,Implement memory_reservation and network_mode enhancements (#773),773,,,v3.7.0-773
+v3.7.0,2025-08-19,Fix,Correctly get and set nanoCPUs for docker_container (#771),771,,,v3.7.0-771
+v3.6.2,2025-06-13,Fix,Typo in cgroup_parent handling (#746),746,,,v3.6.2-746
+v3.6.2,2025-06-13,Fix,Reading non existant volume should recreate (#749),749,,,v3.6.2-749
+v3.6.2,2025-06-13,Fix,Remove wrong buildkit version assignment (#747),747,,,v3.6.2-747
+v3.6.1,2025-06-05,Feat,allow to set the cgroup parent for container (#609),609,,,v3.6.1-609
+v3.6.0,2025-05-25,Feat,implement Buildx builder resource (#724),724,,,v3.6.0-724
+v3.6.0,2025-05-25,Feat,Add implementaion of capabilities in docker servic (#727),727,,,v3.6.0-727
+v3.6.0,2025-05-25,Feat,Implement correct cpu scheduler settings (#732),732,,,v3.6.0-732
+v3.6.0,2025-05-25,Fix,Make endpoint validation less strict (#733),733,,,v3.6.0-733
+v3.6.0,2025-05-25,Fix,Implement buildx fixes for general buildkit support and platform handling (#734),734,,,v3.6.0-734
+v3.5.0,2025-05-06,Feat,Implement healthcheck start interval (#713),713,,,v3.5.0-713
+v3.5.0,2025-05-06,Feat,Implement registry_image_manifests data source (#714),714,,,v3.5.0-714
+v3.5.0,2025-05-06,Feat,Support registries that return empty auth scope #646,,,,v3.5.0-support-registries-that-return-empty-aut
+v3.5.0,2025-05-06,Feat,Implement using of buildx for docker_image (#717),717,,,v3.5.0-717
+v3.4.0,2025-04-25,Feat,Implement volume_options subpath (#710),710,,,v3.4.0-710
+v3.4.0,2025-04-25,Fix,Use auth_config block also for registry_image delete functionality (#708),708,,,v3.4.0-708
+v3.4.0,2025-04-25,Fix,Improve container wait handling (#709),709,,,v3.4.0-709
+v3.4.0,2025-04-25,Fix,Prevent recreation of image name is intentionally set to a fixed value (#711),711,,,v3.4.0-711
+v3.3.0,2025-04-19,Feat,Implement auth_config for docker_registry_image (#701),701,,,v3.3.0-701
+v3.3.0,2025-04-19,Feat,Implement tag triggers for docker_tag resource (#702),702,,,v3.3.0-702
+v3.3.0,2025-04-19,Feat,disable_docker_daemon_check for provider (#703),703,,,v3.3.0-703
+v3.3.0,2025-04-19,Feat,Implement support for docker context (#704),704,,,v3.3.0-704
+v3.3.0,2025-04-19,Fix,Store correctly ports from server (#698),698,,,v3.3.0-698
+v3.2.0,2025-04-16,Feat,Add support for build-secrets (#604),604,,,v3.2.0-604
+v3.2.0,2025-04-16,Feat,Implement docker_image timeouts (#692),692,,,v3.2.0-692
+v3.2.0,2025-04-16,Feat,Implement upload permissions in docker_container resource (#693),693,,,v3.2.0-693
+v3.2.0,2025-04-16,Fix,Authentication to ECR public (#690),690,,,v3.2.0-690
+v3.1.0,2025-04-14,Feat,support setting cpu shares (#575),575,,,v3.1.0-575
+v3.1.0,2025-04-14,Fix,Set correct default network driver and fix a test (#677),677,,,v3.1.0-677
+v3.1.0,2025-04-14,Fix,Compress build context before sending it to Docker (#461),461,,,v3.1.0-461
+v3.1.0,2025-04-14,Fix,Use build_args everywhere and update documentation (#681),681,,,v3.1.0-681
+v3.0.2,2023-03-17,Feat,add MAC address to state (#523),523,,,v3.0.2-523
+v3.0.2,2023-03-17,Fix,Implement proxy support. (#529),529,,,v3.0.2-529
+v3.0.1,2023-01-13,Fix,Access health of container correctly. (#506),506,,,v3.0.1-506
+v3.0.0,2023-01-13,Feat,Prepare v3 release (#503),503,,,v3.0.0-503
+v2.25.0,2023-01-05,Feat,Add sysctl implementation to container of docker_service. (#499),499,,,v2.25.0-499
+v2.25.0,2023-01-05,Feat,Add platform attribute to docker_image resource (#500),500,,,v2.25.0-500
+v2.25.0,2023-01-05,Feat,add alias for networks (#241),241,,,v2.25.0-241
+v2.25.0,2023-01-05,Feat,Migrate build block to `docker_image` (#501),501,,,v2.25.0-501
+v2.24.0,2022-12-23,Feat,add IPAM options block for docker networks (#491),491,,,v2.24.0-491
+v2.24.0,2022-12-23,Feat,Support registries with disabled auth (#494),494,,,v2.24.0-494
+v2.24.0,2022-12-23,Feat,Add triggers attribute to docker_registry_image (#496),496,,,v2.24.0-496
+v2.24.0,2022-12-23,Feat,cgroupns support (#497),497,,,v2.24.0-497
+v2.24.0,2022-12-23,Fix,Pin data source specific tag test to older tag.,,,,v2.24.0-pin-data-source-specific-tag-test-to-old
+v2.23.1,2022-11-23,Fix,Set OS_ARCH from GOHOSTOS and GOHOSTARCH (#477),477,,,v2.23.1-477
+v2.23.1,2022-11-23,Fix,Handle Auth Header Scopes (#482),482,,,v2.23.1-482
+v2.23.1,2022-11-23,Fix,Update shasum of busybox:1.35.0 tag in test.,,,,v2.23.1-update-shasum-of-busybox-1-35-0-tag-in-t
+v2.23.0,2022-11-02,Feat,add docker logs data source (#471),471,,,v2.23.0-471
+v2.23.0,2022-11-02,Feat,wait container healthy state (#467),467,,,v2.23.0-467
+v2.23.0,2022-11-02,Fix,Correct provider name to match the public registry (#462),462,,,v2.23.0-462
+v2.23.0,2022-11-02,Fix,Update shasum of busybox:1.35.0 tag,,,,v2.23.0-update-shasum-of-busybox-1-35-0-tag
+v2.23.0,2022-11-02,Fix,Update shasum of busybox:1.35.0 tag in test.,,,,v2.23.0-update-shasum-of-busybox-1-35-0-tag-in-t
+v2.22.0,2022-09-20,Feat,Configurable timeout for docker_container resource stateChangeConf (#454),454,,,v2.22.0-454
+v2.22.0,2022-09-20,Fix,oauth authorization support for azurecr (#451),451,,,v2.22.0-451
+v2.21.0,2022-09-05,Feat,Update used goversion to 1.18. (#449),449,,,v2.21.0-449
+v2.21.0,2022-09-05,Feat,Add image_id attribute to docker_image resource. (#450),450,,,v2.21.0-450
+v2.21.0,2022-09-05,Fix,Remove reading part of docker_tag resource. (#448),448,,,v2.21.0-448
+v2.21.0,2022-09-05,Fix,Replace deprecated .latest attribute with new image_id. (#453),453,,,v2.21.0-453
+v2.20.3,2022-08-31,Fix,Adding Support for Windows Paths in Bash (#438),438,,,v2.20.3-438
+v2.20.2,2022-08-10,Fix,Check the operating system for determining the default Docker socket (#427),427,,,v2.20.2-427
+v2.20.1,2022-08-10,Feat,Implement triggers attribute for docker_image. (#425),425,,,v2.20.1-425
+v2.20.1,2022-08-10,Fix,Add ForceTrue to docker_image name attribute. (#421),421,,,v2.20.1-421
+v2.20.0,2022-07-28,Feat,Implement support for insecure registries (#414),414,,,v2.20.0-414
+v2.20.0,2022-07-28,Feat,Implementation of `docker_tag` resource. (#418),418,,,v2.20.0-418
+v2.19.0,2022-07-15,Feat,Add gpu flag to docker_container resource (#405),405,,,v2.19.0-405
+v2.19.0,2022-07-15,Fix,ECR authentication (#409),409,,,v2.19.0-409
+v2.19.0,2022-07-15,Fix,Enable authentication to multiple registries again. (#400),400,,,v2.19.0-400
+v2.18.1,2022-07-14,Fix,Enables having a Dockerfile outside the context (#402),402,,,v2.18.1-402
+v2.18.1,2022-07-14,Fix,Throw errors when any part of docker config file handling goes wrong. (#406),406,,,v2.18.1-406
+v2.18.1,2022-07-14,Fix,Improve searchLocalImages error handling. (#407),407,,,v2.18.1-407
+v2.18.0,2022-07-11,Feat,"add runtime, stop_signal and stop_timeout properties to the docker_container resource (#364)",364,,,v2.18.0-364
+v2.18.0,2022-07-11,Fix,"compare relative paths when excluding, fixes kreuzwerker#280 (#397)",397,,,v2.18.0-397
+v2.18.0,2022-07-11,Fix,Switch to proper go tools mechanism to fix website-* workflows. (#399),399,,,v2.18.0-399
+v2.18.0,2022-07-11,Fix,Correctly handle build files and context for docker_registry_image (#398),398,,,v2.18.0-398
+v2.17.0,2022-06-23,Feat,Enable buildkit when client has support. (#387),387,,,v2.17.0-387
+v2.17.0,2022-06-23,Fix,correct authentication for ghcr.io registry(#349),349,,,v2.17.0-349
+v2.17.0,2022-06-23,Fix,Pipeline updates (#390),390,,,v2.17.0-390
+v2.17.0,2022-06-23,Fix,update go package files directly on master to fix build.,,,,v2.17.0-update-go-package-files-directly-on-mast
+v2.16.0,2022-01-24,Feat,add parameter for SSH options (#335),335,,,v2.16.0-335
+v2.16.0,2022-01-24,Fix,fmt of go files for go 1.17,,,,v2.16.0-fmt-of-go-files-for-go-1-17
+v2.16.0,2022-01-24,Fix,Fixed typo (#310),310,,,v2.16.0-310
+v2.16.0,2022-01-24,Fix,remove log_driver's default value and make log_driver `computed` (#270),270,,,v2.16.0-270
+v2.16.0,2022-01-24,Fix,add nil check of DriverConfig (#315),315,,,v2.16.0-315
+v2.16.0,2022-01-24,Fix,pass container rm flag (#322),322,,,v2.16.0-322
+v2.15.0,2021-08-11,Feat,add container storage opts (#258),258,,,v2.15.0-258
+v2.15.0,2021-08-11,Fix,add current timestamp for file upload to container (#259),259,,,v2.15.0-259
+v2.14.0,2021-07-09,Feat,support terraform v1 (#242),242,,,v2.14.0-242
+v2.14.0,2021-07-09,Fix,fix/service bind options (#234),234,,,v2.14.0-234
+v2.14.0,2021-07-09,Fix,Update the URL of the docker hub registry (#230),230,,,v2.14.0-230
+v2.14.0,2021-07-09,Fix,consider .dockerignore in image build (#240),240,,,v2.14.0-240
+v2.13.0,2021-06-22,Fix,fix/service image name (#212),212,,,v2.13.0-212
+v2.13.0,2021-06-22,Fix,fix/service delete deadline (#227),227,,,v2.13.0-227
+v2.12.1,2021-05-26,Fix,service state upgradeV2 for empty auth,,,,v2.12.1-service-state-upgradev2-for-empty-auth
+v2.12.1,2021-05-26,Fix,add service host flattener with space split (#205),205,,,v2.12.1-205
+v2.12.0,2021-05-23,Feat,migrate to terraform-sdk v2 (#102),102,,,v2.12.0-102
+v2.12.0,2021-05-23,Feat,support darwin arm builds and golang 1.16 (#140),140,,,v2.12.0-140
+v2.12.0,2021-05-23,Feat,feat/doc generation (#193),193,,,v2.12.0-193
+v2.12.0,2021-05-23,Fix,"set ""ForceNew: true"" to labelSchema (#152)",152,,,v2.12.0-152
+v2.12.0,2021-05-23,Fix,search local images with Docker image ID (#151),151,,,v2.12.0-151
+v2.12.0,2021-05-23,Fix,fix/workflows (#169),169,,,v2.12.0-169
+v2.12.0,2021-05-23,Fix,fix/move helpers (#170),170,,,v2.12.0-170
+v2.12.0,2021-05-23,Fix,assign map to rawState when it is nil to prevent panic (#180),180,,,v2.12.0-180
+v2.12.0,2021-05-23,Fix,remove gpg key from action to make it work in forks,,,,v2.12.0-remove-gpg-key-from-action-to-make-it-wo
+v2.12.0,2021-05-23,Fix,skip sign on compile action,,,,v2.12.0-skip-sign-on-compile-action
+v2.12.0,2021-05-23,Fix,replace for loops with StateChangeConf (#182),182,,,v2.12.0-182
+v2.12.0,2021-05-23,Fix,test spaces for windows (#190),190,,,v2.12.0-190
+v2.12.0,2021-05-23,Fix,rewriting tar header fields (#198),198,,,v2.12.0-198
+v2.11.0,2021-01-22,Feat,add ability to lint/check of links in documentation locally (#98),98,,,v2.11.0-98
+v2.11.0,2021-01-22,Feat,add local semantic commit validation (#99),99,,,v2.11.0-99
+v2.11.0,2021-01-22,Feat,add force_remove option to r/image (#104),104,,,v2.11.0-104
+v2.11.0,2021-01-22,Feat,support max replicas of Docker Service Task Spec (#112),112,,,v2.11.0-112
+v2.11.0,2021-01-22,Feat,supports Docker plugin (#35),35,,,v2.11.0-35
+v2.11.0,2021-01-22,Feat,add properties -it (tty and stdin_opn) to docker container,,,,v2.11.0-add-properties-it-tty-and-stdin-opn-to-d
+v2.11.0,2021-01-22,Fix,image label for workflows,,,,v2.11.0-image-label-for-workflows
+v2.11.0,2021-01-22,Fix,adds issues path in links,,,,v2.11.0-adds-issues-path-in-links
+v2.11.0,2021-01-22,Fix,"set ""latest"" to tag when tag isn't specified (#117)",117,,,v2.11.0-117
+v2.9.0,2020-12-25,Feat,adds support for init process injection for containers. (#300),300,,,v2.9.0-300
+v2.9.0,2020-12-25,Feat,adds security_opts to container config. (#308),308,,,v2.9.0-308
+v2.9.0,2020-12-25,Feat,adds support for OCI manifests (#316),316,,,v2.9.0-316
+v2.9.0,2020-12-25,Fix,workdir null behavior (#320),320,,,v2.9.0-320
+v2.9.0,2020-12-25,Fix,treat null user as a no-op (#318),318,,,v2.9.0-318
+v2.9.0,2020-12-25,Fix,allow healthcheck to be computed as container can specify (#312),312,,,v2.9.0-312
+v2.9.0,2020-12-25,Fix,changing mounts requires ForceNew (#314),314,,,v2.9.0-314
+v2.9.0,2020-12-25,Fix,Fix crash,,,,v2.9.0-fix-crash
+v2.9.0,2020-12-25,Fix,remove all azure cps,,,,v2.9.0-remove-all-azure-cps
+v2.8.0,2020-11-11,Feat,Add Issue Template,,,,v2.8.0-add-issue-template
+v2.8.0,2020-11-11,Feat,Added Docker links support to the docker_container resource.,,,,v2.8.0-added-docker-links-support-to-the-docker
+v2.8.0,2020-11-11,Feat,Add docker container network settings to output attribute,,,,v2.8.0-add-docker-container-network-settings-to
+v2.8.0,2020-11-11,Feat,Added support for more complexly images repos such as images on a private registry that are stored as namespace/name,,,,v2.8.0-added-support-for-more-complexly-images-
+v2.8.0,2020-11-11,Feat,Add privileged option to docker container resource,,,,v2.8.0-add-privileged-option-to-docker-containe
+v2.8.0,2020-11-11,Feat,Add network_mode support to docker,,,,v2.8.0-add-network-mode-support-to-docker
+v2.8.0,2020-11-11,Feat,Add support of custom networks in docker,,,,v2.8.0-add-support-of-custom-networks-in-docker
+v2.8.0,2020-11-11,Feat,Add the networks entry,,,,v2.8.0-add-the-networks-entry
+v2.8.0,2020-11-11,Feat,Add Elem and Set to the network set,,,,v2.8.0-add-elem-and-set-to-the-network-set
+v2.8.0,2020-11-11,Feat,Add `destroy_grace_seconds` option to stop container before delete (#7513),7513,,,v2.8.0-7513
+v2.8.0,2020-11-11,Feat,Allow Windows Docker containers to map volumes (#13584),13584,,,v2.8.0-13584
+v2.8.0,2020-11-11,Feat,Added Docker links support to the docker_container resource.,,,,v2.8.0-added-docker-links-support-to-the-docker-2
+v2.8.0,2020-11-11,Feat,Add privileged option to docker container resource,,,,v2.8.0-add-privileged-option-to-docker-containe-2
+v2.8.0,2020-11-11,Feat,Add network_mode support to docker,,,,v2.8.0-add-network-mode-support-to-docker-2
+v2.8.0,2020-11-11,Feat,Add support of custom networks in docker,,,,v2.8.0-add-support-of-custom-networks-in-docker-2
+v2.8.0,2020-11-11,Feat,Add the networks entry,,,,v2.8.0-add-the-networks-entry-2
+v2.8.0,2020-11-11,Feat,Add `destroy_grace_seconds` option to stop container before delete (#7513),7513,,,v2.8.0-7513-2
+v2.8.0,2020-11-11,Feat,Adding back the GNUmakefile test-compile step,,,,v2.8.0-adding-back-the-gnumakefile-test-compile
+v2.8.0,2020-11-11,Feat,Feat/private registry support (#21),21,,,v2.8.0-21
+v2.8.0,2020-11-11,Feat,Allow the awslogs log driver (#28),28,,,v2.8.0-28
+v2.8.0,2020-11-11,Feat,Feat/swarm 2 refactorings (#38),38,,,v2.8.0-38
+v2.8.0,2020-11-11,Feat,Feat/swarm 3 acc test infra (#39),39,,,v2.8.0-39
+v2.8.0,2020-11-11,Feat,Add support to attach devices to containers (#54),54,,,v2.8.0-54
+v2.8.0,2020-11-11,Feat,Add ability to upload executable files (#55),55,,,v2.8.0-55
+v2.8.0,2020-11-11,Feat,Add Ulimits to containers (#35),35,,,v2.8.0-35
+v2.8.0,2020-11-11,Feat,Feat/swarm 4 new resources (#40),40,,,v2.8.0-40
+v2.8.0,2020-11-11,Feat,Adds warning about the link feature,,,,v2.8.0-adds-warning-about-the-link-feature
+v2.8.0,2020-11-11,Feat,Add support for running tests on Windows (#90),90,,,v2.8.0-90
+v2.8.0,2020-11-11,Feat,Adds pid and namespace mode (#96),96,,,v2.8.0-96
+v2.8.0,2020-11-11,Feat,Add labels to support docker stacks (#92),92,,,v2.8.0-92
+v2.8.0,2020-11-11,Feat,Add rm and attach options to execute short-lived containers (#106),106,,,v2.8.0-106
+v2.8.0,2020-11-11,Feat,Adds asc sorting to container ports flattening to fix blinking test.,,,,v2.8.0-adds-asc-sorting-to-container-ports-flat
+v2.8.0,2020-11-11,Feat,Add container healthcheck,,,,v2.8.0-add-container-healthcheck
+v2.8.0,2020-11-11,Feat,Adds container healthcheck.,,,,v2.8.0-adds-container-healthcheck
+v2.8.0,2020-11-11,Feat,Add capability to not start container (create only),,,,v2.8.0-add-capability-to-not-start-container-cr
+v2.8.0,2020-11-11,Feat,Add test,,,,v2.8.0-add-test
+v2.8.0,2020-11-11,Feat,Adds the docker container start flag. Closes #62.,,,,v2.8.0-adds-the-docker-container-start-flag-clo
+v2.8.0,2020-11-11,Feat,Adds cpu_set to containers. Closes #41,,,,v2.8.0-adds-cpu-set-to-containers-closes-41
+v2.8.0,2020-11-11,Feat,Adds container static IPv4/IPv6 address. Marks network and network_alias as deprecated. Closes #105.,,,,v2.8.0-adds-container-static-ipv4-ipv6-address-
+v2.8.0,2020-11-11,Feat,Add logs attribute to get container logs when attach option is enabled,,,,v2.8.0-add-logs-attribute-to-get-container-logs
+v2.8.0,2020-11-11,Feat,Adds container logs option. Closes #108.,,,,v2.8.0-adds-container-logs-option-closes-108
+v2.8.0,2020-11-11,Feat,Add ssh protocol (copy) (#153). Closes #112,153,,,v2.8.0-153
+v2.8.0,2020-11-11,Feat,Adds cross-platform support for generic Docker credential helper. (#159),159,,,v2.8.0-159
+v2.8.0,2020-11-11,Feat,Add support for sysctls (#172),172,,,v2.8.0-172
+v2.8.0,2020-11-11,Feat,adds container working dir (#181),181,,,v2.8.0-181
+v2.8.0,2020-11-11,Feat,add container ipc mode. (#182),182,,,v2.8.0-182
+v2.8.0,2020-11-11,Feat,Add support for group-add (#192),192,,,v2.8.0-192
+v2.8.0,2020-11-11,Feat,Add `shm_size' attribute for `docker_container' resource. (#190),190,,,v2.8.0-190
+v2.8.0,2020-11-11,Feat,Add support for readonly containers (#206),206,,,v2.8.0-206
+v2.8.0,2020-11-11,Feat,adds import for resources (#196),196,,,v2.8.0-196
+v2.8.0,2020-11-11,Feat,"make UID, GID, & mode for secrets and configs configurable (#231)",231,,,v2.8.0-231
+v2.8.0,2020-11-11,Feat,adds config file content as plain string (#232),232,,,v2.8.0-232
+v2.8.0,2020-11-11,Feat,support to import some docker_container's attributes (#234),234,,,v2.8.0-234
+v2.8.0,2020-11-11,Feat,supports to update docker_container (#236),236,,,v2.8.0-236
+v2.8.0,2020-11-11,Feat,allow use of source file instead of content / content_base64 (#240),240,,,v2.8.0-240
+v2.8.0,2020-11-11,Feat,adds complete support for Docker credential helpers (#253),253,,,v2.8.0-253
+v2.8.0,2020-11-11,Feat,adds docker Image build feature (#283),283,,,v2.8.0-283
+v2.8.0,2020-11-11,Feat,conditionally adding port binding (#293).,293,,,v2.8.0-293
+v2.8.0,2020-11-11,Feat,Expose IPv6 properties as attributes,,,,v2.8.0-expose-ipv6-properties-as-attributes
+v2.8.0,2020-11-11,Fix,Fix a serious problem when using links.,,,,v2.8.0-fix-a-serious-problem-when-using-links
+v2.8.0,2020-11-11,Fix,Fix Repository attribute in docker client PullOptions for private registries.,,,,v2.8.0-fix-repository-attribute-in-docker-clien
+v2.8.0,2020-11-11,Fix,fix resource constraint specs,,,,v2.8.0-fix-resource-constraint-specs
+v2.8.0,2020-11-11,Fix,Fixing yet more gofmt errors with imports,,,,v2.8.0-fixing-yet-more-gofmt-errors-with-import
+v2.8.0,2020-11-11,Fix,Fix typo,,,,v2.8.0-fix-typo
+v2.8.0,2020-11-11,Fix,Fix docker test assertions regarding latest tag,,,,v2.8.0-fix-docker-test-assertions-regarding-lat
+v2.8.0,2020-11-11,Fix,Fix Image Destroy bug. #3609 #3771,,,,v2.8.0-fix-image-destroy-bug-3609-3771
+v2.8.0,2020-11-11,Fix,Fix(docs) Correct spelling error in Docker documentation,,,,v2.8.0-fix-docs-correct-spelling-error-in-docke
+v2.8.0,2020-11-11,Fix,Fix #1402,,,,v2.8.0-fix-1402
+v2.8.0,2020-11-11,Fix,Fix Changelog Links Script for docker provider,,,,v2.8.0-fix-changelog-links-script-for-docker-pr
+v2.8.0,2020-11-11,Fix,Fixing link in README,,,,v2.8.0-fixing-link-in-readme
+v2.8.0,2020-11-11,Fix,Fixing logo,,,,v2.8.0-fixing-logo
+v2.8.0,2020-11-11,Fix,Fixes layout and notes in docs. (#26),26,,,v2.8.0-26
+v2.8.0,2020-11-11,Fix,Fixing build and private image,,,,v2.8.0-fixing-build-and-private-image
+v2.8.0,2020-11-11,Fix,Fixed test for ulimits on containers,,,,v2.8.0-fixed-test-for-ulimits-on-containers
+v2.8.0,2020-11-11,Fix,Fix service flatteners (#66),66,,,v2.8.0-66
+v2.8.0,2020-11-11,Fix,Fix/map to slice expander (#82),82,,,v2.8.0-82
+v2.8.0,2020-11-11,Fix,Fix/cert material (#91),91,,,v2.8.0-91
+v2.8.0,2020-11-11,Fix,fixes ports on containers (#95),95,,,v2.8.0-95
+v2.8.0,2020-11-11,Fix,Fix other tests as port internal/external are not strings but int,,,,v2.8.0-fix-other-tests-as-port-internal-externa
+v2.8.0,2020-11-11,Fix,Fixes bug introduced from merge of #106,,,,v2.8.0-fixes-bug-introduced-from-merge-of-106
+v2.8.0,2020-11-11,Fix,Fixes dependencies for old docker client and tests introduced by merge of #49.,,,,v2.8.0-fixes-dependencies-for-old-docker-client
+v2.8.0,2020-11-11,Fix,Fix incorrect indentation for container in docs (#126),126,,,v2.8.0-126
+v2.8.0,2020-11-11,Fix,Fix container ports issue for asc ordering (#115),115,,,v2.8.0-115
+v2.8.0,2020-11-11,Fix,Normalize a blank string to 0.0.0.0 (#128),128,,,v2.8.0-128
+v2.8.0,2020-11-11,Fix,Fix syntax error in docker_service example and make all examples adhere to terraform fmt (#137),137,,,v2.8.0-137
+v2.8.0,2020-11-11,Fix,Fixes for image pulling and local registry (#143),143,,,v2.8.0-143
+v2.8.0,2020-11-11,Fix,Fixes for flaky tests (#154),154,,,v2.8.0-154
+v2.8.0,2020-11-11,Fix,fix website / containers / mount vs mounts (#162),162,,,v2.8.0-162
+v2.8.0,2020-11-11,Fix,Fix no-op in container when all 'ports' blocks are deleted. (#168),168,,,v2.8.0-168
+v2.8.0,2020-11-11,Fix,destroy_grace_seconds are considered (#179),179,,,v2.8.0-179
+v2.8.0,2020-11-11,Fix,service env truncation for multiple delimiters (#193),193,,,v2.8.0-193
+v2.8.0,2020-11-11,Fix,binary upload as base 64 content (#194),194,,,v2.8.0-194
+v2.8.0,2020-11-11,Fix,fix service test mount set key,,,,v2.8.0-fix-service-test-mount-set-key
+v2.8.0,2020-11-11,Fix,label for network and volume after improt,,,,v2.8.0-label-for-network-and-volume-after-impro
+v2.8.0,2020-11-11,Fix,fix sprintf formatter,,,,v2.8.0-fix-sprintf-formatter
+v2.8.0,2020-11-11,Fix,replica to 0 in current schema. Closes #221,,,,v2.8.0-replica-to-0-in-current-schema-closes-22
+v2.8.0,2020-11-11,Fix,ports flattening (#233),233,,,v2.8.0-233
+v2.8.0,2020-11-11,Fix,corrects IPAM config read on the data provider (#229),229,,,v2.8.0-229
+v2.8.0,2020-11-11,Fix,service endpoint spec flattening,,,,v2.8.0-service-endpoint-spec-flattening
+v2.8.0,2020-11-11,Fix,prevent force recreate of container about some attributes (#269),269,,,v2.8.0-269
+v2.8.0,2020-11-11,Fix,pins docker registry for tests to v2.7.0,,,,v2.8.0-pins-docker-registry-for-tests-to-v2-7-0
+v2.8.0,2020-11-11,Fix,panic to migrate schema of docker_container from v1 to v2 (#271). Closes #264,271,,,v2.8.0-271
+v2.8.0,2020-11-11,Fix,port objects with the same internal port but different protocol trigger recreation of container (#274),274,,,v2.8.0-274
+v2.8.0,2020-11-11,Fix,duplicated buildImage function,,,,v2.8.0-duplicated-buildimage-function
+v2.8.0,2020-11-11,Fix,ignores 'remove_volumes' on container import,,,,v2.8.0-ignores-remove-volumes-on-container-impo

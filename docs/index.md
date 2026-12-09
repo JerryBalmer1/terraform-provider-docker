@@ -135,7 +135,7 @@ result.
 - [Container state: running, created, exited](https://registry.terraform.io/providers/JerryBalmer1/docker/latest/docs/guides/container-state):
   how `docker_container` keeps a container running, created or exited, and how one-shot runs work.
 - [Migrating from kreuzwerker/docker](https://registry.terraform.io/providers/JerryBalmer1/docker/latest/docs/guides/migrating-from-kreuzwerker):
-  every kreuzwerker/docker v4.6.0 type and attribute mapped to its counterpart here, or dropped with a reason.
+  every kreuzwerker/docker v4.7.0 type and attribute mapped to its counterpart here, or dropped with a reason.
 
 A generated agent skill with the dependency rules, the attributes that force replacement and a worked cold-start
 example lives in `.claude/skills/terraform-provider-docker/SKILL.md` in the provider repository.

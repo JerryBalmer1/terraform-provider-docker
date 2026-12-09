@@ -1,16 +1,16 @@
-// Package paritydata is the hand-maintained list of kreuzwerker/docker v4.6.0
+// Package paritydata is the hand-maintained list of kreuzwerker/docker v4.7.0
 // types and this provider's coverage of each, plus the types only this
 // provider has. tools/parity prints and checks it; tools/genskill uses it for
 // the docker-cli-map skill. Update it whenever a type lands or changes status.
 //
-// Source of the kreuzwerker list (tag v4.6.0, commit 1e48613c):
+// Source of the kreuzwerker list (tag v4.7.0, commit 1a313708):
 //
-//	https://github.com/kreuzwerker/terraform-provider-docker/tree/v4.6.0/docs
-//	https://github.com/kreuzwerker/terraform-provider-docker/blob/v4.6.0/internal/provider/provider.go
-//	https://github.com/kreuzwerker/terraform-provider-docker/blob/v4.6.0/internal/provider/framework_provider.go
-//	https://registry.terraform.io/providers/kreuzwerker/docker/4.6.0/docs
+//	https://github.com/kreuzwerker/terraform-provider-docker/tree/v4.7.0/docs
+//	https://github.com/kreuzwerker/terraform-provider-docker/blob/v4.7.0/internal/provider/provider.go
+//	https://github.com/kreuzwerker/terraform-provider-docker/blob/v4.7.0/internal/provider/framework_provider.go
+//	https://registry.terraform.io/providers/kreuzwerker/docker/4.7.0/docs
 //
-// kreuzwerker v4.6.0 registers no ephemeral resources, list resources or
+// kreuzwerker v4.7.0 registers no ephemeral resources, list resources or
 // provider functions.
 package paritydata
 
@@ -35,7 +35,7 @@ const (
 	Function   Kind = "function"
 )
 
-// Entry is one kreuzwerker v4.6.0 type and how this provider covers it.
+// Entry is one kreuzwerker v4.7.0 type and how this provider covers it.
 type Entry struct {
 	Kind   Kind
 	Name   string
@@ -43,18 +43,18 @@ type Entry struct {
 	Note   string
 }
 
-// Extra is a type this provider has that kreuzwerker v4.6.0 does not.
+// Extra is a type this provider has that kreuzwerker v4.7.0 does not.
 type Extra struct {
 	Kind Kind
 	Name string
 	Note string
 }
 
-// Kreuzwerker is every type kreuzwerker/docker v4.6.0 registers (12
+// Kreuzwerker is every type kreuzwerker/docker v4.7.0 registers (12
 // resources, 8 data sources, 6 actions), with this provider's status as of
 // the Pass 3 plan.
 var Kreuzwerker = []Entry{
-	// Resources (docs/resources at v4.6.0).
+	// Resources (docs/resources at v4.7.0).
 	{Resource, "docker_buildx_builder", Partial, "docker-container driver only (no kubernetes/remote drivers)"},
 	{Resource, "docker_compose", Partial, "parsed in-process with compose-go into Engine API objects (local or swarm mode), no compose plugin; no build/develop/watch/hooks; see also tools/compose2stack"},
 	{Resource, "docker_config", Have, ""},
@@ -68,7 +68,7 @@ var Kreuzwerker = []Entry{
 	{Resource, "docker_tag", Have, ""},
 	{Resource, "docker_volume", Have, ""},
 
-	// Data sources (docs/data-sources at v4.6.0).
+	// Data sources (docs/data-sources at v4.7.0).
 	{DataSource, "docker_containers", Have, ""},
 	{DataSource, "docker_image", Have, ""},
 	{DataSource, "docker_logs", Have, "renamed data docker_container_logs in Pass 5 (Q6)"},
@@ -78,7 +78,7 @@ var Kreuzwerker = []Entry{
 	{DataSource, "docker_registry_image_manifests", Have, ""},
 	{DataSource, "docker_registry_image_tags", Have, ""},
 
-	// Actions (docs/actions at v4.6.0).
+	// Actions (docs/actions at v4.7.0).
 	{Action, "docker_container_export", Have, ""},
 	{Action, "docker_exec", Have, ""},
 	{Action, "docker_image_import", Have, ""},

@@ -24,8 +24,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	check := fs.String("check", "", "path of BUILD_REPORT.md: also exit 1 unless every missing kreuzwerker type appears on a line containing [BLOCKED]")
 	renames := fs.String("renames", "", "path of renames.json (default: reference/_gen/renames.json under the module root)")
 	typesOnly := fs.Bool("types-only", false, "print the type table only; skip the attribute check")
-	extract := fs.String("extract", "", "path of a kreuzwerker v4.6.0 checkout: rewrite paritydata/"+paritydata.KreuzwerkerAttrsFile+" from its docs/ and exit")
-	commit := fs.String("commit", "1e48613cd36acab30e9146aae6f036ea8e40a288", "with -extract: the checkout's commit, recorded in the file")
+	extract := fs.String("extract", "", "path of a kreuzwerker v4.7.0 checkout: rewrite paritydata/"+paritydata.KreuzwerkerAttrsFile+" from its docs/ and exit")
+	commit := fs.String("commit", "1a313708c9213de9f600cdf1d22e6ea32919719c", "with -extract: the checkout's commit, recorded in the file")
 	out := fs.String("out", "", "with -extract: output path (default tools/parity/paritydata/"+paritydata.KreuzwerkerAttrsFile+" under the module root)")
 	extractPrev := fs.String("extract-previous", "", "path of a genskill reference directory (.claude/skills/terraform-provider-docker/reference as of -commit): rewrite paritydata/"+paritydata.PreviousAttrsFile+" from it and exit")
 	reference := fs.String("reference", "", "with the attribute check: the current genskill reference directory (default .claude/skills/terraform-provider-docker/reference under the module root)")
@@ -119,7 +119,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 			return 2
 		}
 		probs, counts := CheckAttrs(attrs.Attributes, doc)
-		fmt.Fprintf(stdout, "\n%d kreuzwerker v4.6.0 attributes: %d mapped, %d dropped with a reason, %d open\n",
+		fmt.Fprintf(stdout, "\n%d kreuzwerker v4.7.0 attributes: %d mapped, %d dropped with a reason, %d open\n",
 			len(attrs.Attributes), counts["mapped"], counts["dropped"], len(probs))
 		if len(probs) > 0 {
 			PrintAttrProblems(stderr, probs)

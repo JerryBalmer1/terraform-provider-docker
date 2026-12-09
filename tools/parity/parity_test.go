@@ -16,9 +16,9 @@ func TestStaticListValid(t *testing.T) {
 	for _, e := range kreuzwerker {
 		counts[e.Kind]++
 	}
-	// kreuzwerker/docker v4.6.0: 12 resources, 8 data sources, 6 actions.
+	// kreuzwerker/docker v4.7.0: 12 resources, 8 data sources, 6 actions.
 	if counts[Resource] != 12 || counts[DataSource] != 8 || counts[Action] != 6 {
-		t.Errorf("kreuzwerker v4.6.0 counts changed: %v", counts)
+		t.Errorf("kreuzwerker v4.7.0 counts changed: %v", counts)
 	}
 }
 

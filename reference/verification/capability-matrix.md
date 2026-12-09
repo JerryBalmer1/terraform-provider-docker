@@ -22,6 +22,7 @@ A `yes` is a claim from docs until the verified column is filled.
 | compose | 11 | 1 | 0 | 7 | 0 |
 | terraform | 7 | 4 | 2 | 3 | 0 |
 | not-covered | 5 | 0 | 0 | 5 | 0 |
+| parity-4.7 | 5 | 0 | 0 | 0 | 0 |
 | project | 2 | 0 | 0 | 0 | 0 |
 
 <details>
@@ -358,6 +359,19 @@ A `yes` is a claim from docs until the verified column is filled.
 | Content trust (docker trust) | no | no | mine: inventory skip cli-only:trust | - |   |
 | Checkpoint / restore | no | no | mine: inventory skip cli-only:checkpoint | - |   |
 | CLI plugins: scout, model, mcp, sandbox, desktop, dhi, offload ... | no | no | mine: inventory skip plugin:* | - |   |
+
+</details>
+
+<details>
+<summary><b>parity-4.7</b> (5 rows)</summary>
+
+| does it do this? | JerryBalmer1/docker | kreuzwerker/docker | evidence | how to verify | verified (date + how) |
+|---|---|---|---|---|---|
+| A container's CPU limit is read back from the daemon, and changing it updates in place | yes | yes | kz: fix #1017 in v4.7.0 (cpus). mine: nano_cpus, updated in place | TestAccContainerVerify47_cpusReadBack |   |
+| Every device ID in a GPU or device request is kept | yes | yes | kz: fix #1020 in v4.7.0 (gpus). mine: gpus = device=... and device_requests.device_ids | TestVerify47_deviceIDsKept; a daemon-side run needs a GPU or CDI spec |   |
+| Equivalent time durations (60s and 1m) produce no diff | yes | yes | kz: fix #1011 in v4.7.0 (diff suppress on healthcheck and service update_config durations). mine: keeps the configured spelling on read-back | TestAccContainerVerify47_durationSpelling, TestAccServiceVerify47_durationSpelling |   |
+| A swarm service with no endpoint spec yet is read without crashing | yes | yes | kz: fix #1008 in v4.7.0. mine: Spec.EndpointSpec nil is skipped on read | TestAccServiceVerify47_noEndpointSpec |   |
+| A config, secret, network or plugin leaves state only when the daemon says it is gone, not on a transient error | yes | yes | kz: fix #1025 in v4.7.0. mine: only a not-found error removes the resource | TestAcc{Network,DockerConfig,Secret,Plugin}Verify47_transientRead |   |
 
 </details>
 

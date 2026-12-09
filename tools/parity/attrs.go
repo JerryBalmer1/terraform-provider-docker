@@ -1,6 +1,6 @@
 package main
 
-// Attribute-level parity: every kreuzwerker/docker v4.6.0 attribute must
+// Attribute-level parity: every kreuzwerker/docker v4.7.0 attribute must
 // appear in reference/_gen/renames.json, either mapped (our_attr set) or
 // dropped (our_attr null) with a real reason. A dropped row whose reason
 // starts with "gap:" is open work and fails the check; an attribute we
@@ -222,13 +222,13 @@ func extractFile(path, typ string) ([]paritydata.Attr, error) {
 	return out, sc.Err()
 }
 
-// WriteAttrs writes the attribute list in the kreuzwerker_v4.6.0_attrs.json layout.
+// WriteAttrs writes the attribute list in the kreuzwerker_v4.7.0_attrs.json layout.
 func WriteAttrs(path, commit string, attrs []paritydata.Attr) error {
 	doc := paritydata.AttrsDoc{
-		About: "Every attribute of every kreuzwerker/docker v4.6.0 resource, data source and action, extracted from its " +
+		About: "Every attribute of every kreuzwerker/docker v4.7.0 resource, data source and action, extracted from its " +
 			"tfplugindocs output (docs/) by `go run ./tools/parity -extract <checkout>`; do not hand-edit. " +
 			"tools/parity checks each one against reference/_gen/renames.json.",
-		Version:    "v4.6.0",
+		Version:    "v4.7.0",
 		Commit:     commit,
 		Attributes: attrs,
 	}

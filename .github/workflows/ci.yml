@@ -77,7 +77,7 @@ jobs:
         shell: pwsh
         run: Invoke-Build Check
 
-      # kreuzwerker/docker v4.6.0 parity: types and every attribute against reference/_gen/renames.json;
+      # kreuzwerker/docker v4.7.0 parity: types and every attribute against reference/_gen/renames.json;
       # fails when a type marked missing has no [BLOCKED] line naming it in BUILD_REPORT.md. GuideCheck:
       # the migration guide template matches renames.json.
       - name: Invoke-Build ParityCheck, GuideCheck

@@ -1,11 +1,11 @@
-// Command parity checks this provider against kreuzwerker/docker v4.6.0.
+// Command parity checks this provider against kreuzwerker/docker v4.7.0.
 //
 // Types: it prints which kreuzwerker types this provider has, has partially
 // or is missing, plus the types only this provider has (hand-maintained in
 // tools/parity/paritydata).
 //
 // Attributes: every attribute of every kreuzwerker resource, data source and
-// action (paritydata/kreuzwerker_v4.6.0_attrs.json, extracted once from the
+// action (paritydata/kreuzwerker_v4.7.0_attrs.json, extracted once from the
 // kreuzwerker docs) must appear in reference/_gen/renames.json, either mapped
 // (our_attr set) or dropped (our_attr null) with a reason. A dropped row whose
 // reason starts with "gap:" is open work and fails the check; an attribute
@@ -17,7 +17,7 @@
 //	                                               # has no [BLOCKED] line naming it
 //	go run ./tools/parity -types-only              # table only
 //	go run ./tools/parity -renames other.json      # check another renames file
-//	go run ./tools/parity -extract <kreuzwerker v4.6.0 checkout>
+//	go run ./tools/parity -extract <kreuzwerker v4.7.0 checkout>
 //	                                               # regenerate the attribute list
 //	go run ./tools/parity -guide templates/guides/migrating-from-kreuzwerker.md.tmpl
 //	                                               # regenerate the migration guide template
@@ -66,7 +66,7 @@ var (
 // Print writes the parity table and a summary.
 func Print(w io.Writer, entries []Entry, extra []Extra) error {
 	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
-	fmt.Fprintln(tw, "KIND\tTYPE (kreuzwerker/docker v4.6.0)\tSTATUS\tNOTE")
+	fmt.Fprintln(tw, "KIND\tTYPE (kreuzwerker/docker v4.7.0)\tSTATUS\tNOTE")
 	counts := map[Status]int{}
 	for _, e := range entries {
 		counts[e.Status]++

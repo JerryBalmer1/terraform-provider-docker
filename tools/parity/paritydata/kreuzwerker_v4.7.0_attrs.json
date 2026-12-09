@@ -1,7 +1,7 @@
 {
-  "about": "Every attribute of every kreuzwerker/docker v4.6.0 resource, data source and action, extracted from its tfplugindocs output (docs/) by `go run ./tools/parity -extract \u003ccheckout\u003e`; do not hand-edit. tools/parity checks each one against reference/_gen/renames.json.",
-  "version": "v4.6.0",
-  "commit": "1e48613cd36acab30e9146aae6f036ea8e40a288",
+  "about": "Every attribute of every kreuzwerker/docker v4.7.0 resource, data source and action, extracted from its tfplugindocs output (docs/) by `go run ./tools/parity -extract \u003ccheckout\u003e`; do not hand-edit. tools/parity checks each one against reference/_gen/renames.json.",
+  "version": "v4.7.0",
+  "commit": "1a313708c9213de9f600cdf1d22e6ea32919719c",
   "attributes": [
     {
       "type": "docker_buildx_builder",
@@ -326,6 +326,11 @@
     {
       "type": "docker_compose",
       "path": "wait_timeout",
+      "kind": "String"
+    },
+    {
+      "type": "docker_compose",
+      "path": "content_hash",
       "kind": "String"
     },
     {
