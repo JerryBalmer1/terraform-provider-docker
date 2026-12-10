@@ -116,72 +116,72 @@
 </details>
 
 <details>
-<summary><b>v2.x</b> (195 cases, 102 answered)</summary>
+<summary><b>v2.x</b> (195 cases, 195 answered)</summary>
 
 | kz version | date | type | what they added or fixed | PR | mine: handled? (yes/no/n-a) | test or note | id |
 |---|---|---|---|---|---|---|---|
-| v2.25.0 | 2023-01-05 | Feat | Add sysctl implementation to container of docker_service. (#499) | 499 |   |   | v2.25.0-499 |
-| v2.25.0 | 2023-01-05 | Feat | Add platform attribute to docker_image resource (#500) | 500 |   |   | v2.25.0-500 |
-| v2.25.0 | 2023-01-05 | Feat | add alias for networks (#241) | 241 |   |   | v2.25.0-241 |
-| v2.25.0 | 2023-01-05 | Feat | Migrate build block to `docker_image` (#501) | 501 |   |   | v2.25.0-501 |
-| v2.24.0 | 2022-12-23 | Feat | add IPAM options block for docker networks (#491) | 491 |   |   | v2.24.0-491 |
-| v2.24.0 | 2022-12-23 | Feat | Support registries with disabled auth (#494) | 494 |   |   | v2.24.0-494 |
-| v2.24.0 | 2022-12-23 | Feat | Add triggers attribute to docker_registry_image (#496) | 496 |   |   | v2.24.0-496 |
-| v2.24.0 | 2022-12-23 | Feat | cgroupns support (#497) | 497 |   |   | v2.24.0-497 |
+| v2.25.0 | 2023-01-05 | Feat | Add sysctl implementation to container of docker_service. (#499) | 499 | yes | TestAccServiceP3_laneCAttributes (sysctls on docker_service, read back from the daemon spec), TestServiceFakeDaemonP2Attributes | v2.25.0-499 |
+| v2.25.0 | 2023-01-05 | Feat | Add platform attribute to docker_image resource (#500) | 500 | yes | TestImageBuildOptions (docker_image platform feeds the build; build.platform wins over it) | v2.25.0-500 |
+| v2.25.0 | 2023-01-05 | Feat | add alias for networks (#241) | 241 | yes | TestAccServiceP3_laneCAttributes (service networks map with aliases, checked on the daemon spec) | v2.25.0-241 |
+| v2.25.0 | 2023-01-05 | Feat | Migrate build block to `docker_image` (#501) | 501 | yes | TestAccImageBuild (docker_image build block builds an image); TestImageBuildOptions | v2.25.0-501 |
+| v2.24.0 | 2022-12-23 | Feat | add IPAM options block for docker networks (#491) | 491 | yes | TestObjNetworkResourceCRUD (ipam_options sent in IPAM.Options on create) | v2.24.0-491 |
+| v2.24.0 | 2022-12-23 | Feat | Support registries with disabled auth (#494) | 494 | yes | TestRegistryImageDeleteManifestBasicAndStatus / TestAccRegistryImage (harness registry:2 without auth is read, pushed and deleted with no challenge) | v2.24.0-494 |
+| v2.24.0 | 2022-12-23 | Feat | Add triggers attribute to docker_registry_image (#496) | 496 | yes | TestAccRegistryImage (triggers on docker_registry_image), TestRegRegistryImageResourceLifecycle | v2.24.0-496 |
+| v2.24.0 | 2022-12-23 | Feat | cgroupns support (#497) | 497 | yes | TestContainerP2ExpandFlattenRoundTrip (cgroupns_mode = private lands in HostConfig.CgroupnsMode) | v2.24.0-497 |
 | v2.24.0 | 2022-12-23 | Fix | Pin data source specific tag test to older tag. |   | n-a | their test fixture pin, not provider behaviour | v2.24.0-pin-data-source-specific-tag-test-to-old |
 | v2.23.1 | 2022-11-23 | Fix | Set OS_ARCH from GOHOSTOS and GOHOSTARCH (#477) | 477 | n-a | their Makefile/release build variables | v2.23.1-477 |
 | v2.23.1 | 2022-11-23 | Fix | Handle Auth Header Scopes (#482) | 482 | yes | TestRegistryImageParseChallenge (Bearer challenge with a comma inside the quoted scope) | v2.23.1-482 |
 | v2.23.1 | 2022-11-23 | Fix | Update shasum of busybox:1.35.0 tag in test. |   | n-a | their test fixture digest | v2.23.1-update-shasum-of-busybox-1-35-0-tag-in-t |
-| v2.23.0 | 2022-11-02 | Feat | add docker logs data source (#471) | 471 |   |   | v2.23.0-471 |
-| v2.23.0 | 2022-11-02 | Feat | wait container healthy state (#467) | 467 |   |   | v2.23.0-467 |
+| v2.23.0 | 2022-11-02 | Feat | add docker logs data source (#471) | 471 | yes | TestAccP3LogsDataSource (data.docker_container_logs) | v2.23.0-471 |
+| v2.23.0 | 2022-11-02 | Feat | wait container healthy state (#467) | 467 | yes | TestAccContainer_basic (wait = true + wait_timeout with a healthcheck) | v2.23.0-467 |
 | v2.23.0 | 2022-11-02 | Fix | Correct provider name to match the public registry (#462) | 462 | n-a | their provider registry naming; ours is JerryBalmer1/docker by decision | v2.23.0-462 |
 | v2.23.0 | 2022-11-02 | Fix | Update shasum of busybox:1.35.0 tag |   | n-a | their test fixture digest | v2.23.0-update-shasum-of-busybox-1-35-0-tag |
 | v2.23.0 | 2022-11-02 | Fix | Update shasum of busybox:1.35.0 tag in test. |   | n-a | their test fixture digest | v2.23.0-update-shasum-of-busybox-1-35-0-tag-in-t |
-| v2.22.0 | 2022-09-20 | Feat | Configurable timeout for docker_container resource stateChangeConf (#454) | 454 |   |   | v2.22.0-454 |
+| v2.22.0 | 2022-09-20 | Feat | Configurable timeout for docker_container resource stateChangeConf (#454) | 454 | no | kreuzwerker's timeouts block (create/update/delete) is dropped (renames.json); this provider has wait_timeout (healthy / exited wait) but no per-operation timeouts block | v2.22.0-454 |
 | v2.22.0 | 2022-09-20 | Fix | oauth authorization support for azurecr (#451) | 451 | needs-test | Azure ACR: p3FetchToken only does the GET token flow with basic creds; no test with an ACR-style challenge or identity token against /oauth2/token. Test: fake ACR registry whose realm requires an identity token (refresh token) and check docker_registry_image data source / push authenticates | v2.22.0-451 |
-| v2.21.0 | 2022-09-05 | Feat | Update used goversion to 1.18. (#449) | 449 |   |   | v2.21.0-449 |
-| v2.21.0 | 2022-09-05 | Feat | Add image_id attribute to docker_image resource. (#450) | 450 |   |   | v2.21.0-450 |
+| v2.21.0 | 2022-09-05 | Feat | Update used goversion to 1.18. (#449) | 449 | n-a | Go toolchain version bump of their build | v2.21.0-449 |
+| v2.21.0 | 2022-09-05 | Feat | Add image_id attribute to docker_image resource. (#450) | 450 | needs-test | image_id is folded into id (renames.json: image_id -> id); no test asserts docker_image.id equals the daemon image ID after pull: add a TestAccImagePull check comparing id to ImageInspect.ID | v2.21.0-450 |
 | v2.21.0 | 2022-09-05 | Fix | Remove reading part of docker_tag resource. (#448) | 448 | needs-test | tag Read tolerates a missing source image (tagCurrent treats NotFound as ok) but TestTagResourceFakeEngine does not read with the source image gone and the target present; test that Read does not error | v2.21.0-448 |
 | v2.21.0 | 2022-09-05 | Fix | Replace deprecated .latest attribute with new image_id. (#453) | 453 | n-a | their deprecated .latest attribute replaced by image_id; ours has no .latest (docker_image attribute dropped in renames.json), docs/examples only | v2.21.0-453 |
 | v2.20.3 | 2022-08-31 | Fix | Adding Support for Windows Paths in Bash (#438) | 438 | n-a | their regexp validator for a Windows-path attribute; no equivalent validator in this provider | v2.20.3-438 |
 | v2.20.2 | 2022-08-10 | Fix | Check the operating system for determining the default Docker socket (#427) | 427 | no | defaultDockerHost is the constant unix:///var/run/docker.sock on every OS (provider.go:33, client.go:64); no OS check, so on Windows without host/DOCKER_HOST/context the provider uses a unix socket instead of npipe:////./pipe/docker_engine. TestAccNpipeSmoke sets npipe explicitly | v2.20.2-427 |
-| v2.20.1 | 2022-08-10 | Feat | Implement triggers attribute for docker_image. (#425) | 425 |   |   | v2.20.1-425 |
+| v2.20.1 | 2022-08-10 | Feat | Implement triggers attribute for docker_image. (#425) | 425 | needs-test | docker_image.triggers is in the schema (TestImageResourceSchemas only): apply, change a trigger value, assert the image resource is replaced (re-pulled/rebuilt) | v2.20.1-425 |
 | v2.20.1 | 2022-08-10 | Fix | Add ForceTrue to docker_image name attribute. (#421) | 421 | needs-test | docker_image.name has RequiresReplace (image_resource.go:117,129) but TestImageResourceSchemas does not assert it. Test: plan a name change and expect replace | v2.20.1-421 |
-| v2.20.0 | 2022-07-28 | Feat | Implement support for insecure registries (#414) | 414 |   |   | v2.20.0-414 |
-| v2.20.0 | 2022-07-28 | Feat | Implementation of `docker_tag` resource. (#418) | 418 |   |   | v2.20.0-418 |
-| v2.19.0 | 2022-07-15 | Feat | Add gpu flag to docker_container resource (#405) | 405 |   |   | v2.19.0-405 |
+| v2.20.0 | 2022-07-28 | Feat | Implement support for insecure registries (#414) | 414 | yes | TestAccAuthRegistryImagePlainHTTPRemote and TestAccRegistryImageDataInsecureSkipVerify (plain HTTP / unverifiable TLS registries) | v2.20.0-414 |
+| v2.20.0 | 2022-07-28 | Feat | Implementation of `docker_tag` resource. (#418) | 418 | yes | TestAccTag_basic | v2.20.0-418 |
+| v2.19.0 | 2022-07-15 | Feat | Add gpu flag to docker_container resource (#405) | 405 | yes | TestAccContainerP3_gpusNoDriver (gpus = "all" reaches the daemon as a device request; asserts the nvidia-driver error, as the harness has no GPU) | v2.19.0-405 |
 | v2.19.0 | 2022-07-15 | Fix | ECR authentication (#409) | 409 | needs-test | ECR: a Basic challenge is answered with registry_auth user/password (p3Authorize) but no test uses an ECR-style registry (AWS user + token); test registry_auth with a Basic-challenge fake registry | v2.19.0-409 |
 | v2.19.0 | 2022-07-15 | Fix | Enable authentication to multiple registries again. (#400) | 400 | yes | TestAllRegistryCredentials (several registry_auth entries plus config.json entries resolved together) | v2.19.0-400 |
 | v2.18.1 | 2022-07-14 | Fix | Enables having a Dockerfile outside the context (#402) | 402 | yes | TestImageDockerfileOutsideContext | v2.18.1-402 |
 | v2.18.1 | 2022-07-14 | Fix | Throw errors when any part of docker config file handling goes wrong. (#406) | 406 | yes | TestRegistryAuthConfigSources (unreadable/missing config.json for a requested registry is an error, not skipped) | v2.18.1-406 |
 | v2.18.1 | 2022-07-14 | Fix | Improve searchLocalImages error handling. (#407) | 407 | needs-test | isNotFound is separated from other inspect errors in image Read, but no test that a non-404 ImageInspect error surfaces as a diagnostic. Test: fake Engine returning 500 on image inspect, docker_image and docker_image data source Read | v2.18.1-407 |
-| v2.18.0 | 2022-07-11 | Feat | add runtime, stop_signal and stop_timeout properties to the docker_container resource (#364) | 364 |   |   | v2.18.0-364 |
+| v2.18.0 | 2022-07-11 | Feat | add runtime, stop_signal and stop_timeout properties to the docker_container resource (#364) | 364 | yes | TestAccContainerP3_laneCAttributes (stop_signal, stop_timeout read back from the daemon); TestContainerP2ExpandFlattenRoundTrip (runtime to HostConfig.Runtime) | v2.18.0-364 |
 | v2.18.0 | 2022-07-11 | Fix | compare relative paths when excluding, fixes kreuzwerker#280 (#397) | 397 | yes | TestImageCollectContextDockerignore (build context excludes by context-relative path; registry image push builds through docker_image) | v2.18.0-397 |
 | v2.18.0 | 2022-07-11 | Fix | Switch to proper go tools mechanism to fix website-* workflows. (#399) | 399 | n-a | their website CI workflow tooling | v2.18.0-399 |
 | v2.18.0 | 2022-07-11 | Fix | Correctly handle build files and context for docker_registry_image (#398) | 398 | needs-test | docker_registry_image has no build block here (build is docker_image); TestImageCollectContextDockerignore asserts tar mode is readable, but no test that a build context with executable/odd permission files builds. Test: context with 0755 and 0600 files built on the harness, file modes inside the image | v2.18.0-398 |
-| v2.17.0 | 2022-06-23 | Feat | Enable buildkit when client has support. (#387) | 387 |   |   | v2.17.0-387 |
+| v2.17.0 | 2022-06-23 | Feat | Enable buildkit when client has support. (#387) | 387 | yes | TestAccImageBuildKit (BuildKit used when the daemon supports it), TestImageBuildOptions | v2.17.0-387 |
 | v2.17.0 | 2022-06-23 | Fix | correct authentication for ghcr.io registry(#349) | 349 | needs-test | ghcr.io: ours uses the standard Bearer token flow with PAT as basic credentials; no ghcr-specific test. Test: ghcr-style fake registry token endpoint accepting PAT basic auth | v2.17.0-349 |
 | v2.17.0 | 2022-06-23 | Fix | Pipeline updates (#390) | 390 | n-a | their CI pipeline | v2.17.0-390 |
 | v2.17.0 | 2022-06-23 | Fix | update go package files directly on master to fix build. |   | n-a | their build fix | v2.17.0-update-go-package-files-directly-on-mast |
-| v2.16.0 | 2022-01-24 | Feat | add parameter for SSH options (#335) | 335 |   |   | v2.16.0-335 |
+| v2.16.0 | 2022-01-24 | Feat | add parameter for SSH options (#335) | 335 | n-a | ssh_opts of their provider block drives the ssh CLI; this provider's SSH is pure Go (TestConnectVerify_noPerResourceDaemon, TestConnectVerify_sshWithoutSSHBinary) | v2.16.0-335 |
 | v2.16.0 | 2022-01-24 | Fix | fmt of go files for go 1.17 |   | n-a | gofmt only | v2.16.0-fmt-of-go-files-for-go-1-17 |
 | v2.16.0 | 2022-01-24 | Fix | Fixed typo (#310) | 310 | n-a | typo fix | v2.16.0-310 |
 | v2.16.0 | 2022-01-24 | Fix | remove log_driver's default value and make log_driver `computed` (#270) | 270 | needs-test | docker_container logging.driver is optional with no default (daemon default reported on import only); no test that an apply with no logging block plans empty afterwards. Test: container without logging, second plan empty (container_acc_p3_test.go ignores logging) | v2.16.0-270 |
 | v2.16.0 | 2022-01-24 | Fix | add nil check of DriverConfig (#315) | 315 | needs-test | container_expand.go guards DriverConfig nil (lines 446, 603) but TestCtr* expand/flatten tests only use mounts with driver_config set. Test: flatten a volume mount whose VolumeOptions.DriverConfig is nil | v2.16.0-315 |
 | v2.16.0 | 2022-01-24 | Fix | pass container rm flag (#322) | 322 | yes | TestCtrModifyPlanState (auto_remove + exited container plans a new one; auto_remove is passed to HostConfig in ctr_gap.go) | v2.16.0-322 |
-| v2.15.0 | 2021-08-11 | Feat | add container storage opts (#258) | 258 |   |   | v2.15.0-258 |
+| v2.15.0 | 2021-08-11 | Feat | add container storage opts (#258) | 258 | yes | TestContainerP2ExpandFlattenRoundTrip (storage_opt size lands in HostConfig.StorageOpt) | v2.15.0-258 |
 | v2.15.0 | 2021-08-11 | Fix | add current timestamp for file upload to container (#259) | 259 | needs-test | container_upload.go sets ModTime: now on the tar header but no test asserts the file mtime in the container. Test: upload a file and inspect its mtime is recent (not epoch) | v2.15.0-259 |
-| v2.14.0 | 2021-07-09 | Feat | support terraform v1 (#242) | 242 |   |   | v2.14.0-242 |
-| v2.14.0 | 2021-07-09 | Fix | fix/service bind options (#234) | 234 | needs-test | cited TestAccServiceP53_containerFields could not run: Docker daemon not reachable. Re-run it with -SwarmInit (service mounts with bind_options) | v2.14.0-234 |
+| v2.14.0 | 2021-07-09 | Feat | support terraform v1 (#242) | 242 | n-a | Terraform 1.0 support of their SDK build | v2.14.0-242 |
+| v2.14.0 | 2021-07-09 | Fix | fix/service bind options (#234) | 234 | yes | TestAccServiceP53_containerFields (passed on the harness with -SwarmInit) | v2.14.0-234 |
 | v2.14.0 | 2021-07-09 | Fix | Update the URL of the docker hub registry (#230) | 230 | yes | TestRegistryImageIsLocal (registryImageAPIHost docker.io -> registry-1.docker.io; normalizeRegistry maps all Hub spellings) | v2.14.0-230 |
 | v2.14.0 | 2021-07-09 | Fix | consider .dockerignore in image build (#240) | 240 | yes | TestImageCollectContextDockerignore | v2.14.0-240 |
 | v2.13.0 | 2021-06-22 | Fix | fix/service image name (#212) | 212 | n-a | their docs/example for the docker_image data source feeding a service; data source covered by TestImageDataSourceApply | v2.13.0-212 |
 | v2.13.0 | 2021-06-22 | Fix | fix/service delete deadline (#227) | 227 | needs-test | service delete waits per stop_grace_period; kz fix ignored a 0s grace period and a 'timeout while waiting' error on delete. Test: delete a service with stop_grace_period = 0s and one whose task is slow to stop | v2.13.0-227 |
 | v2.12.1 | 2021-05-26 | Fix | service state upgradeV2 for empty auth |   | n-a | their SDKv2 state upgrader | v2.12.1-service-state-upgradev2-for-empty-auth |
 | v2.12.1 | 2021-05-26 | Fix | add service host flattener with space split (#205) | 205 | yes | TestServiceHostsFromSwarm and TestServiceP2ExpandSpotChecks (swarmkit 'ip host' form) | v2.12.1-205 |
-| v2.12.0 | 2021-05-23 | Feat | migrate to terraform-sdk v2 (#102) | 102 |   |   | v2.12.0-102 |
-| v2.12.0 | 2021-05-23 | Feat | support darwin arm builds and golang 1.16 (#140) | 140 |   |   | v2.12.0-140 |
-| v2.12.0 | 2021-05-23 | Feat | feat/doc generation (#193) | 193 |   |   | v2.12.0-193 |
+| v2.12.0 | 2021-05-23 | Feat | migrate to terraform-sdk v2 (#102) | 102 | n-a | migration of their provider to terraform-plugin-sdk v2; this provider is on plugin-framework | v2.12.0-102 |
+| v2.12.0 | 2021-05-23 | Feat | support darwin arm builds and golang 1.16 (#140) | 140 | n-a | their release builds (darwin arm64, Go 1.16); this provider's matrix is .goreleaser.yml / ReleaseCheck | v2.12.0-140 |
+| v2.12.0 | 2021-05-23 | Feat | feat/doc generation (#193) | 193 | n-a | their documentation generation tooling; docs here come from tfplugindocs via Invoke-Build Docs | v2.12.0-193 |
 | v2.12.0 | 2021-05-23 | Fix | set "ForceNew: true" to labelSchema (#152) | 152 | needs-test | labels RequiresReplace exists on docker_image (image_resource.go:184); other types' labels forcing replacement not asserted. Test: plan label changes on container/network/volume expecting replace vs in-place per contract | v2.12.0-152 |
 | v2.12.0 | 2021-05-23 | Fix | search local images with Docker image ID (#151) | 151 | needs-test | docker_image resolves a local image by name via ImageInspect; no test that an image referenced by ID (sha256:...) is found. Test: docker_image name = image ID of an existing local image | v2.12.0-151 |
 | v2.12.0 | 2021-05-23 | Fix | fix/workflows (#169) | 169 | n-a | their CI workflows | v2.12.0-169 |
@@ -192,83 +192,83 @@
 | v2.12.0 | 2021-05-23 | Fix | replace for loops with StateChangeConf (#182) | 182 | n-a | their SDKv2 StateChangeConf refactor; framework provider uses its own waiters | v2.12.0-182 |
 | v2.12.0 | 2021-05-23 | Fix | test spaces for windows (#190) | 190 | n-a | their Windows test fixture fix | v2.12.0-190 |
 | v2.12.0 | 2021-05-23 | Fix | rewriting tar header fields (#198) | 198 | yes | TestImageContextDigest (digest ignores mtime-only changes) and TestImageTarFirstBlockIsPlainHeader | v2.12.0-198 |
-| v2.11.0 | 2021-01-22 | Feat | add ability to lint/check of links in documentation locally (#98) | 98 |   |   | v2.11.0-98 |
-| v2.11.0 | 2021-01-22 | Feat | add local semantic commit validation (#99) | 99 |   |   | v2.11.0-99 |
-| v2.11.0 | 2021-01-22 | Feat | add force_remove option to r/image (#104) | 104 |   |   | v2.11.0-104 |
-| v2.11.0 | 2021-01-22 | Feat | support max replicas of Docker Service Task Spec (#112) | 112 |   |   | v2.11.0-112 |
-| v2.11.0 | 2021-01-22 | Feat | supports Docker plugin (#35) | 35 |   |   | v2.11.0-35 |
-| v2.11.0 | 2021-01-22 | Feat | add properties -it (tty and stdin_opn) to docker container |   |   |   | v2.11.0-add-properties-it-tty-and-stdin-opn-to-d |
+| v2.11.0 | 2021-01-22 | Feat | add ability to lint/check of links in documentation locally (#98) | 98 | n-a | their local documentation link check tooling | v2.11.0-98 |
+| v2.11.0 | 2021-01-22 | Feat | add local semantic commit validation (#99) | 99 | n-a | their local semantic commit validation | v2.11.0-99 |
+| v2.11.0 | 2021-01-22 | Feat | add force_remove option to r/image (#104) | 104 | yes | TestImageRemove (force removal succeeds on a conflict, fails without force); docker_image.force_remove in TestAccImagePull | v2.11.0-104 |
+| v2.11.0 | 2021-01-22 | Feat | support max replicas of Docker Service Task Spec (#112) | 112 | needs-test | docker_service placement.max_replicas is in the schema and the Move test (TestMoveServicePass5Schema) only: create a replicated service with placement { max_replicas = 1 } on the harness and compare Spec.TaskTemplate.Placement.MaxReplicas | v2.11.0-112 |
+| v2.11.0 | 2021-01-22 | Feat | supports Docker plugin (#35) | 35 | yes | TestAccPlugin_basic (docker_plugin install, disable, configure, import), TestAccWPluginCreateEnable | v2.11.0-35 |
+| v2.11.0 | 2021-01-22 | Feat | add properties -it (tty and stdin_opn) to docker container |   | yes | TestAccContainerP3_laneCAttributes (tty and stdin_open read back from Config) | v2.11.0-add-properties-it-tty-and-stdin-opn-to-d |
 | v2.11.0 | 2021-01-22 | Fix | image label for workflows |   | n-a | their CI | v2.11.0-image-label-for-workflows |
 | v2.11.0 | 2021-01-22 | Fix | adds issues path in links |   | n-a | their docs/changelog tooling | v2.11.0-adds-issues-path-in-links |
-| v2.11.0 | 2021-01-22 | Fix | set "latest" to tag when tag isn't specified (#117) | 117 | needs-test | cited TestAccImagePull could not run: Docker daemon not reachable. Re-run it on the harness (name without tag pulls latest) | v2.11.0-117 |
-| v2.9.0 | 2020-12-25 | Feat | adds support for init process injection for containers. (#300) | 300 |   |   | v2.9.0-300 |
-| v2.9.0 | 2020-12-25 | Feat | adds security_opts to container config. (#308) | 308 |   |   | v2.9.0-308 |
-| v2.9.0 | 2020-12-25 | Feat | adds support for OCI manifests (#316) | 316 |   |   | v2.9.0-316 |
+| v2.11.0 | 2021-01-22 | Fix | set "latest" to tag when tag isn't specified (#117) | 117 | yes | TestAccImagePull (passed on the harness) | v2.11.0-117 |
+| v2.9.0 | 2020-12-25 | Feat | adds support for init process injection for containers. (#300) | 300 | yes | TestAccContainerP5_gapAttributes (init = true on the container) | v2.9.0-300 |
+| v2.9.0 | 2020-12-25 | Feat | adds security_opts to container config. (#308) | 308 | yes | TestAccContainerP3_laneCAttributes (security_opt read back from HostConfig) | v2.9.0-308 |
+| v2.9.0 | 2020-12-25 | Feat | adds support for OCI manifests (#316) | 316 | yes | TestP3RegistryImageManifestsIndex and TestRegManifestsAttestations (OCI index and manifest media types) | v2.9.0-316 |
 | v2.9.0 | 2020-12-25 | Fix | workdir null behavior (#320) | 320 | yes | TestContainerFromInspectSubtractsImageDefaults (image WORKDIR not reported when working_dir unset) | v2.9.0-320 |
 | v2.9.0 | 2020-12-25 | Fix | treat null user as a no-op (#318) | 318 | needs-test | user unset must not diff against the image's USER; TestContainerFromInspectSubtractsImageDefaults has no image User. Test: image with USER, container without user, empty plan | v2.9.0-318 |
 | v2.9.0 | 2020-12-25 | Fix | allow healthcheck to be computed as container can specify (#312) | 312 | yes | TestContainerFromInspectSubtractsImageDefaults (image HEALTHCHECK not reported, no diff) | v2.9.0-312 |
 | v2.9.0 | 2020-12-25 | Fix | changing mounts requires ForceNew (#314) | 314 | needs-test | changing mounts on docker_container: check it forces replacement; TestCtrModifyPlanState and TestContainerUploadNeedsReplace do not cover mounts. Test: plan a mounts change and expect replace | v2.9.0-314 |
 | v2.9.0 | 2020-12-25 | Fix | Fix crash |   | needs-test | kz crash: network aux_address map copied before d.Set. Ours: TestNetworkFlattenIPAM / TestNetworkDataFromInspect cover ipam_config; data source test has no aux_address. Test: network data source of a network with AuxiliaryAddresses | v2.9.0-fix-crash |
 | v2.9.0 | 2020-12-25 | Fix | remove all azure cps |   | n-a | their CI/test infra removal | v2.9.0-remove-all-azure-cps |
-| v2.8.0 | 2020-11-11 | Feat | Add Issue Template |   |   |   | v2.8.0-add-issue-template |
-| v2.8.0 | 2020-11-11 | Feat | Added Docker links support to the docker_container resource. |   |   |   | v2.8.0-added-docker-links-support-to-the-docker |
-| v2.8.0 | 2020-11-11 | Feat | Add docker container network settings to output attribute |   |   |   | v2.8.0-add-docker-container-network-settings-to |
-| v2.8.0 | 2020-11-11 | Feat | Added support for more complexly images repos such as images on a private registry that are stored as namespace/name |   |   |   | v2.8.0-added-support-for-more-complexly-images- |
-| v2.8.0 | 2020-11-11 | Feat | Add privileged option to docker container resource |   |   |   | v2.8.0-add-privileged-option-to-docker-containe |
-| v2.8.0 | 2020-11-11 | Feat | Add network_mode support to docker |   |   |   | v2.8.0-add-network-mode-support-to-docker |
-| v2.8.0 | 2020-11-11 | Feat | Add support of custom networks in docker |   |   |   | v2.8.0-add-support-of-custom-networks-in-docker |
-| v2.8.0 | 2020-11-11 | Feat | Add the networks entry |   |   |   | v2.8.0-add-the-networks-entry |
-| v2.8.0 | 2020-11-11 | Feat | Add Elem and Set to the network set |   |   |   | v2.8.0-add-elem-and-set-to-the-network-set |
-| v2.8.0 | 2020-11-11 | Feat | Add `destroy_grace_seconds` option to stop container before delete (#7513) | 7513 |   |   | v2.8.0-7513 |
-| v2.8.0 | 2020-11-11 | Feat | Allow Windows Docker containers to map volumes (#13584) | 13584 |   |   | v2.8.0-13584 |
-| v2.8.0 | 2020-11-11 | Feat | Added Docker links support to the docker_container resource. |   |   |   | v2.8.0-added-docker-links-support-to-the-docker-2 |
-| v2.8.0 | 2020-11-11 | Feat | Add privileged option to docker container resource |   |   |   | v2.8.0-add-privileged-option-to-docker-containe-2 |
-| v2.8.0 | 2020-11-11 | Feat | Add network_mode support to docker |   |   |   | v2.8.0-add-network-mode-support-to-docker-2 |
-| v2.8.0 | 2020-11-11 | Feat | Add support of custom networks in docker |   |   |   | v2.8.0-add-support-of-custom-networks-in-docker-2 |
-| v2.8.0 | 2020-11-11 | Feat | Add the networks entry |   |   |   | v2.8.0-add-the-networks-entry-2 |
-| v2.8.0 | 2020-11-11 | Feat | Add `destroy_grace_seconds` option to stop container before delete (#7513) | 7513 |   |   | v2.8.0-7513-2 |
-| v2.8.0 | 2020-11-11 | Feat | Adding back the GNUmakefile test-compile step |   |   |   | v2.8.0-adding-back-the-gnumakefile-test-compile |
-| v2.8.0 | 2020-11-11 | Feat | Feat/private registry support (#21) | 21 |   |   | v2.8.0-21 |
-| v2.8.0 | 2020-11-11 | Feat | Allow the awslogs log driver (#28) | 28 |   |   | v2.8.0-28 |
-| v2.8.0 | 2020-11-11 | Feat | Feat/swarm 2 refactorings (#38) | 38 |   |   | v2.8.0-38 |
-| v2.8.0 | 2020-11-11 | Feat | Feat/swarm 3 acc test infra (#39) | 39 |   |   | v2.8.0-39 |
-| v2.8.0 | 2020-11-11 | Feat | Add support to attach devices to containers (#54) | 54 |   |   | v2.8.0-54 |
-| v2.8.0 | 2020-11-11 | Feat | Add ability to upload executable files (#55) | 55 |   |   | v2.8.0-55 |
-| v2.8.0 | 2020-11-11 | Feat | Add Ulimits to containers (#35) | 35 |   |   | v2.8.0-35 |
-| v2.8.0 | 2020-11-11 | Feat | Feat/swarm 4 new resources (#40) | 40 |   |   | v2.8.0-40 |
-| v2.8.0 | 2020-11-11 | Feat | Adds warning about the link feature |   |   |   | v2.8.0-adds-warning-about-the-link-feature |
-| v2.8.0 | 2020-11-11 | Feat | Add support for running tests on Windows (#90) | 90 |   |   | v2.8.0-90 |
-| v2.8.0 | 2020-11-11 | Feat | Adds pid and namespace mode (#96) | 96 |   |   | v2.8.0-96 |
-| v2.8.0 | 2020-11-11 | Feat | Add labels to support docker stacks (#92) | 92 |   |   | v2.8.0-92 |
-| v2.8.0 | 2020-11-11 | Feat | Add rm and attach options to execute short-lived containers (#106) | 106 |   |   | v2.8.0-106 |
-| v2.8.0 | 2020-11-11 | Feat | Adds asc sorting to container ports flattening to fix blinking test. |   |   |   | v2.8.0-adds-asc-sorting-to-container-ports-flat |
-| v2.8.0 | 2020-11-11 | Feat | Add container healthcheck |   |   |   | v2.8.0-add-container-healthcheck |
-| v2.8.0 | 2020-11-11 | Feat | Adds container healthcheck. |   |   |   | v2.8.0-adds-container-healthcheck |
-| v2.8.0 | 2020-11-11 | Feat | Add capability to not start container (create only) |   |   |   | v2.8.0-add-capability-to-not-start-container-cr |
-| v2.8.0 | 2020-11-11 | Feat | Add test |   |   |   | v2.8.0-add-test |
-| v2.8.0 | 2020-11-11 | Feat | Adds the docker container start flag. Closes #62. |   |   |   | v2.8.0-adds-the-docker-container-start-flag-clo |
-| v2.8.0 | 2020-11-11 | Feat | Adds cpu_set to containers. Closes #41 |   |   |   | v2.8.0-adds-cpu-set-to-containers-closes-41 |
-| v2.8.0 | 2020-11-11 | Feat | Adds container static IPv4/IPv6 address. Marks network and network_alias as deprecated. Closes #105. |   |   |   | v2.8.0-adds-container-static-ipv4-ipv6-address- |
-| v2.8.0 | 2020-11-11 | Feat | Add logs attribute to get container logs when attach option is enabled |   |   |   | v2.8.0-add-logs-attribute-to-get-container-logs |
-| v2.8.0 | 2020-11-11 | Feat | Adds container logs option. Closes #108. |   |   |   | v2.8.0-adds-container-logs-option-closes-108 |
-| v2.8.0 | 2020-11-11 | Feat | Add ssh protocol (copy) (#153). Closes #112 | 153 |   |   | v2.8.0-153 |
-| v2.8.0 | 2020-11-11 | Feat | Adds cross-platform support for generic Docker credential helper. (#159) | 159 |   |   | v2.8.0-159 |
-| v2.8.0 | 2020-11-11 | Feat | Add support for sysctls (#172) | 172 |   |   | v2.8.0-172 |
-| v2.8.0 | 2020-11-11 | Feat | adds container working dir (#181) | 181 |   |   | v2.8.0-181 |
-| v2.8.0 | 2020-11-11 | Feat | add container ipc mode. (#182) | 182 |   |   | v2.8.0-182 |
-| v2.8.0 | 2020-11-11 | Feat | Add support for group-add (#192) | 192 |   |   | v2.8.0-192 |
-| v2.8.0 | 2020-11-11 | Feat | Add `shm_size' attribute for `docker_container' resource. (#190) | 190 |   |   | v2.8.0-190 |
-| v2.8.0 | 2020-11-11 | Feat | Add support for readonly containers (#206) | 206 |   |   | v2.8.0-206 |
-| v2.8.0 | 2020-11-11 | Feat | adds import for resources (#196) | 196 |   |   | v2.8.0-196 |
-| v2.8.0 | 2020-11-11 | Feat | make UID, GID, & mode for secrets and configs configurable (#231) | 231 |   |   | v2.8.0-231 |
-| v2.8.0 | 2020-11-11 | Feat | adds config file content as plain string (#232) | 232 |   |   | v2.8.0-232 |
-| v2.8.0 | 2020-11-11 | Feat | support to import some docker_container's attributes (#234) | 234 |   |   | v2.8.0-234 |
-| v2.8.0 | 2020-11-11 | Feat | supports to update docker_container (#236) | 236 |   |   | v2.8.0-236 |
-| v2.8.0 | 2020-11-11 | Feat | allow use of source file instead of content / content_base64 (#240) | 240 |   |   | v2.8.0-240 |
-| v2.8.0 | 2020-11-11 | Feat | adds complete support for Docker credential helpers (#253) | 253 |   |   | v2.8.0-253 |
-| v2.8.0 | 2020-11-11 | Feat | adds docker Image build feature (#283) | 283 |   |   | v2.8.0-283 |
-| v2.8.0 | 2020-11-11 | Feat | conditionally adding port binding (#293). | 293 |   |   | v2.8.0-293 |
-| v2.8.0 | 2020-11-11 | Feat | Expose IPv6 properties as attributes |   |   |   | v2.8.0-expose-ipv6-properties-as-attributes |
+| v2.8.0 | 2020-11-11 | Feat | Add Issue Template |   | n-a | their GitHub issue template | v2.8.0-add-issue-template |
+| v2.8.0 | 2020-11-11 | Feat | Added Docker links support to the docker_container resource. |   | yes | TestCtrP53ReadHelpers (links read back from inspect as name:alias), TestAccComposeLifecycleK (links applied to HostConfig.Links) | v2.8.0-added-docker-links-support-to-the-docker |
+| v2.8.0 | 2020-11-11 | Feat | Add docker container network settings to output attribute |   | yes | TestContainerFlattenNetworks (networks map gets ip_address, gateway, mac_address, ipv6 fields read from inspect) | v2.8.0-add-docker-container-network-settings-to |
+| v2.8.0 | 2020-11-11 | Feat | Added support for more complexly images repos such as images on a private registry that are stored as namespace/name |   | yes | TestAccRegistryImage (pushes and reads tfacc/<name> repositories on the harness registry) | v2.8.0-added-support-for-more-complexly-images- |
+| v2.8.0 | 2020-11-11 | Feat | Add privileged option to docker container resource |   | needs-test | docker_container.privileged is in the schema and the expand tests (TestContainerP2ExpandFlattenRoundTrip, TestContainerPlanOnly) never set it true: create with privileged = true and assert HostConfig.Privileged from inspect | v2.8.0-add-privileged-option-to-docker-containe |
+| v2.8.0 | 2020-11-11 | Feat | Add network_mode support to docker |   | yes | TestContainerP2ExpandFlattenRoundTrip (network_mode lands in HostConfig.NetworkMode), TestContainerFlattenNetworks | v2.8.0-add-network-mode-support-to-docker |
+| v2.8.0 | 2020-11-11 | Feat | Add support of custom networks in docker |   | yes | TestAccContainer_basic (networks map with aliases attached at create), TestAccContainerP5_networksInPlace (connect/disconnect in place) | v2.8.0-add-support-of-custom-networks-in-docker |
+| v2.8.0 | 2020-11-11 | Feat | Add the networks entry |   | yes | TestAccContainer_basic (networks map with aliases attached at create), TestAccContainerP5_networksInPlace (connect/disconnect in place) | v2.8.0-add-the-networks-entry |
+| v2.8.0 | 2020-11-11 | Feat | Add Elem and Set to the network set |   | n-a | Terraform SDK schema detail of their networks set; networks here is a map (TestAccContainer_basic) | v2.8.0-add-elem-and-set-to-the-network-set |
+| v2.8.0 | 2020-11-11 | Feat | Add `destroy_grace_seconds` option to stop container before delete (#7513) | 7513 | no | kreuzwerker's destroy_grace_seconds is dropped (renames.json): destroy force-removes the container, stop_timeout covers graceful stops; no stop-before-delete grace attribute | v2.8.0-7513 |
+| v2.8.0 | 2020-11-11 | Feat | Allow Windows Docker containers to map volumes (#13584) | 13584 | needs-test | mounts.target has no Windows-path rule either way and nothing tests it: plan a docker_container with a mount target such as C:\data (and a bind source C:\host) and assert the plan succeeds and expand puts both strings into HostConfig.Mounts | v2.8.0-13584 |
+| v2.8.0 | 2020-11-11 | Feat | Added Docker links support to the docker_container resource. |   | yes | TestCtrP53ReadHelpers (links read back from inspect as name:alias), TestAccComposeLifecycleK (links applied to HostConfig.Links) | v2.8.0-added-docker-links-support-to-the-docker-2 |
+| v2.8.0 | 2020-11-11 | Feat | Add privileged option to docker container resource |   | needs-test | docker_container.privileged is in the schema and the expand tests (TestContainerP2ExpandFlattenRoundTrip, TestContainerPlanOnly) never set it true: create with privileged = true and assert HostConfig.Privileged from inspect | v2.8.0-add-privileged-option-to-docker-containe-2 |
+| v2.8.0 | 2020-11-11 | Feat | Add network_mode support to docker |   | yes | TestContainerP2ExpandFlattenRoundTrip (network_mode lands in HostConfig.NetworkMode), TestContainerFlattenNetworks | v2.8.0-add-network-mode-support-to-docker-2 |
+| v2.8.0 | 2020-11-11 | Feat | Add support of custom networks in docker |   | yes | TestAccContainer_basic (networks map with aliases attached at create), TestAccContainerP5_networksInPlace (connect/disconnect in place) | v2.8.0-add-support-of-custom-networks-in-docker-2 |
+| v2.8.0 | 2020-11-11 | Feat | Add the networks entry |   | yes | TestAccContainer_basic (networks map with aliases attached at create), TestAccContainerP5_networksInPlace (connect/disconnect in place) | v2.8.0-add-the-networks-entry-2 |
+| v2.8.0 | 2020-11-11 | Feat | Add `destroy_grace_seconds` option to stop container before delete (#7513) | 7513 | no | kreuzwerker's destroy_grace_seconds is dropped (renames.json): destroy force-removes the container, stop_timeout covers graceful stops; no stop-before-delete grace attribute | v2.8.0-7513-2 |
+| v2.8.0 | 2020-11-11 | Feat | Adding back the GNUmakefile test-compile step |   | n-a | their GNUmakefile build step | v2.8.0-adding-back-the-gnumakefile-test-compile |
+| v2.8.0 | 2020-11-11 | Feat | Feat/private registry support (#21) | 21 | yes | TestAccAuthRegistryCredentialsConfigJSON, TestRegistryAuthExplicitAndEnv (private registry credentials) | v2.8.0-21 |
+| v2.8.0 | 2020-11-11 | Feat | Allow the awslogs log driver (#28) | 28 | needs-test | logging.driver is a free string, but no test sends awslogs: expand a docker_container with logging { driver = "awslogs" options = { awslogs-region = "eu-west-1" } } and assert HostConfig.LogConfig carries both (unit, fake engine) | v2.8.0-28 |
+| v2.8.0 | 2020-11-11 | Feat | Feat/swarm 2 refactorings (#38) | 38 | n-a | their swarm refactoring commit, no user-visible behaviour | v2.8.0-38 |
+| v2.8.0 | 2020-11-11 | Feat | Feat/swarm 3 acc test infra (#39) | 39 | n-a | their swarm acceptance-test infrastructure | v2.8.0-39 |
+| v2.8.0 | 2020-11-11 | Feat | Add support to attach devices to containers (#54) | 54 | yes | TestAccContainerP3_laneCAttributes (devices path_on_host / path_in_container / cgroup_permissions read back from HostConfig.Devices) | v2.8.0-54 |
+| v2.8.0 | 2020-11-11 | Feat | Add ability to upload executable files (#55) | 55 | yes | TestContainerUploadTar (mode 0744 for executables), TestAccContainerVerify_filesOwner (mode, uid, gid on the live container) | v2.8.0-55 |
+| v2.8.0 | 2020-11-11 | Feat | Add Ulimits to containers (#35) | 35 | yes | TestAccContainer_basic (ulimits nofile applied, empty plan after refresh), TestContainerPlanOnly | v2.8.0-35 |
+| v2.8.0 | 2020-11-11 | Feat | Feat/swarm 4 new resources (#40) | 40 | yes | TestAccSecretBasic, TestAccDockerConfigBasic, TestAccServiceBasic (docker_secret, docker_config, docker_service; swarm pass) | v2.8.0-40 |
+| v2.8.0 | 2020-11-11 | Feat | Adds warning about the link feature |   | n-a | documentation warning | v2.8.0-adds-warning-about-the-link-feature |
+| v2.8.0 | 2020-11-11 | Feat | Add support for running tests on Windows (#90) | 90 | n-a | their test runs on Windows | v2.8.0-90 |
+| v2.8.0 | 2020-11-11 | Feat | Adds pid and namespace mode (#96) | 96 | yes | TestContainerP2ExpandFlattenRoundTrip (pid_mode, ipc_mode and userns_mode land in HostConfig) | v2.8.0-96 |
+| v2.8.0 | 2020-11-11 | Feat | Add labels to support docker stacks (#92) | 92 | needs-test | labels on network/volume/secret/container are covered (TestAccNetwork_basic, TestAccContainer_basic); docker_network attachable and ingress have only a Move-schema test (TestMoveNetwork): create an attachable overlay network on the swarm manager and assert NetworkInspect Attachable | v2.8.0-92 |
+| v2.8.0 | 2020-11-11 | Feat | Add rm and attach options to execute short-lived containers (#106) | 106 | yes | TestAccContainerP53_exited (state = exited one-shot run, exit_code), auto_remove in TestCtrSchema/TestCtrValidateState | v2.8.0-106 |
+| v2.8.0 | 2020-11-11 | Feat | Adds asc sorting to container ports flattening to fix blinking test. |   | yes | TestContainerExpandPorts, TestContainerFlattenPortsImport (ports flatten in stable order) | v2.8.0-adds-asc-sorting-to-container-ports-flat |
+| v2.8.0 | 2020-11-11 | Feat | Add container healthcheck |   | yes | TestAccContainer_basic (healthcheck test/interval/retries plus wait until healthy), TestAccContainerVerify47_durationSpelling | v2.8.0-add-container-healthcheck |
+| v2.8.0 | 2020-11-11 | Feat | Adds container healthcheck. |   | yes | TestAccContainer_basic (healthcheck test/interval/retries plus wait until healthy), TestAccContainerVerify47_durationSpelling | v2.8.0-adds-container-healthcheck |
+| v2.8.0 | 2020-11-11 | Feat | Add capability to not start container (create only) |   | yes | TestAccContainerP53_createdNotStarted (state = created) | v2.8.0-add-capability-to-not-start-container-cr |
+| v2.8.0 | 2020-11-11 | Feat | Add test |   | n-a | a test added to their repo, no provider behaviour | v2.8.0-add-test |
+| v2.8.0 | 2020-11-11 | Feat | Adds the docker container start flag. Closes #62. |   | yes | TestAccContainerP53_createdNotStarted (start = false is state = created per renames.json) | v2.8.0-adds-the-docker-container-start-flag-clo |
+| v2.8.0 | 2020-11-11 | Feat | Adds cpu_set to containers. Closes #41 |   | yes | TestContainerP2ExpandFlattenRoundTrip (cpuset_cpus = 0-1 lands in HostConfig.CpusetCpus) | v2.8.0-adds-cpu-set-to-containers-closes-41 |
+| v2.8.0 | 2020-11-11 | Feat | Adds container static IPv4/IPv6 address. Marks network and network_alias as deprecated. Closes #105. |   | yes | TestAccContainerP3_ipv6Address (networks ipv6_address), TestCtrEndpointFromModel (ipv4_address / ipv6_address into EndpointSettings.IPAMConfig) | v2.8.0-adds-container-static-ipv4-ipv6-address- |
+| v2.8.0 | 2020-11-11 | Feat | Add logs attribute to get container logs when attach option is enabled |   | yes | TestAccContainerP53_exited (state = exited captures the run's output in logs / log_entries), TestAccP3LogsDataSource | v2.8.0-add-logs-attribute-to-get-container-logs |
+| v2.8.0 | 2020-11-11 | Feat | Adds container logs option. Closes #108. |   | yes | TestAccContainerP53_exited (logs captured), TestAccP3LogsDataSource (data.docker_container_logs); kreuzwerker's logs flag itself is dropped for state = exited | v2.8.0-adds-container-logs-option-closes-108 |
+| v2.8.0 | 2020-11-11 | Feat | Add ssh protocol (copy) (#153). Closes #112 | 153 | yes | TestConnectVerify_sshWithoutSSHBinary (ssh:// host connected in pure Go) | v2.8.0-153 |
+| v2.8.0 | 2020-11-11 | Feat | Adds cross-platform support for generic Docker credential helper. (#159) | 159 | yes | TestCredentialHelperProtocolR, TestAccAuthCredentialHelperPull (credential helper, allow_credential_helpers = true) | v2.8.0-159 |
+| v2.8.0 | 2020-11-11 | Feat | Add support for sysctls (#172) | 172 | yes | TestAccContainerP3_laneCAttributes (sysctls read back from HostConfig.Sysctls) | v2.8.0-172 |
+| v2.8.0 | 2020-11-11 | Feat | adds container working dir (#181) | 181 | needs-test | docker_container.working_dir is in the schema; only image-default subtraction is tested (TestContainerFromInspectSubtractsImageDefaults): create with working_dir = "/tmp" and assert Config.WorkingDir from inspect | v2.8.0-181 |
+| v2.8.0 | 2020-11-11 | Feat | add container ipc mode. (#182) | 182 | yes | TestContainerP2ExpandFlattenRoundTrip (ipc_mode = shareable lands in HostConfig.IpcMode) | v2.8.0-182 |
+| v2.8.0 | 2020-11-11 | Feat | Add support for group-add (#192) | 192 | yes | TestAccContainerP5_gapAttributes (group_add = [audio] read back from HostConfig.GroupAdd) | v2.8.0-192 |
+| v2.8.0 | 2020-11-11 | Feat | Add `shm_size' attribute for `docker_container' resource. (#190) | 190 | yes | TestAccContainerP5_gapAttributes (shm_size = 134217728 read back from HostConfig.ShmSize) | v2.8.0-190 |
+| v2.8.0 | 2020-11-11 | Feat | Add support for readonly containers (#206) | 206 | yes | TestAccContainerP3_laneCAttributes (read_only = true read back as ReadonlyRootfs) | v2.8.0-206 |
+| v2.8.0 | 2020-11-11 | Feat | adds import for resources (#196) | 196 | yes | TestAccContainer_basic, TestAccContainerP3_laneCAttributes, TestAccContainerP3_capabilities (ImportStateVerify on docker_container); TestAccSecretBasic / TestAccNetwork_basic imports | v2.8.0-196 |
+| v2.8.0 | 2020-11-11 | Feat | make UID, GID, & mode for secrets and configs configurable (#231) | 231 | needs-test | docker_service secrets/configs have uid, gid and mode in the schema (renames.json) but no test sets them: create a service with a secret and a config with uid = "1000", gid = "1000", mode = 292 and compare Spec.TaskTemplate.ContainerSpec.Secrets[].File on the daemon | v2.8.0-231 |
+| v2.8.0 | 2020-11-11 | Feat | adds config file content as plain string (#232) | 232 | no | docker_config.data is base64 only (use base64encode()); there is no plain-string data_raw attribute. The Move from kreuzwerker converts data_raw to base64 (renames.json) | v2.8.0-232 |
+| v2.8.0 | 2020-11-11 | Feat | support to import some docker_container's attributes (#234) | 234 | yes | TestAccContainer_basic (import with ImportStateVerify), TestCtrP53ReadHelpers (links, ports and mounts read back on import) | v2.8.0-234 |
+| v2.8.0 | 2020-11-11 | Feat | supports to update docker_container (#236) | 236 | yes | TestAccContainer_basic (restart and memory updated in place), TestAccContainerP5_networksInPlace | v2.8.0-236 |
+| v2.8.0 | 2020-11-11 | Feat | allow use of source file instead of content / content_base64 (#240) | 240 | yes | TestContainerUploadTar (files.source read from a local file, mode applied), TestContainerUploadErrors (missing source) | v2.8.0-240 |
+| v2.8.0 | 2020-11-11 | Feat | adds complete support for Docker credential helpers (#253) | 253 | yes | TestCredentialHelperProtocolR, TestAccAuthCredentialHelperPull, TestAllRegistryCredentials | v2.8.0-253 |
+| v2.8.0 | 2020-11-11 | Feat | adds docker Image build feature (#283) | 283 | yes | TestAccImageBuild, TestAccImageBuildStages (docker_image build block) | v2.8.0-283 |
+| v2.8.0 | 2020-11-11 | Feat | conditionally adding port binding (#293). | 293 | yes | TestContainerExpandPorts (a port with no host_port/host_ip is exposed only, no PortBinding) | v2.8.0-293 |
+| v2.8.0 | 2020-11-11 | Feat | Expose IPv6 properties as attributes |   | yes | TestAccContainerP3_ipv6Address (global_ipv6_address, ipv6_gateway), TestContainerFlattenNetworks | v2.8.0-expose-ipv6-properties-as-attributes |
 | v2.8.0 | 2020-11-11 | Fix | Fix a serious problem when using links. |   | n-a | their container-name lookup by ContainerList scan; ours inspects by ID/name through the Engine, no list-and-match (container_resource.go has no ContainerList) | v2.8.0-fix-a-serious-problem-when-using-links |
 | v2.8.0 | 2020-11-11 | Fix | Fix Repository attribute in docker client PullOptions for private registries. |   | n-a | their go-dockerclient PullOptions bug; ours pulls through the moby client with the full reference | v2.8.0-fix-repository-attribute-in-docker-clien |
 | v2.8.0 | 2020-11-11 | Fix | fix resource constraint specs |   | n-a | their test-only change | v2.8.0-fix-resource-constraint-specs |
@@ -286,7 +286,7 @@
 | v2.8.0 | 2020-11-11 | Fix | Fixed test for ulimits on containers |   | n-a | their test fix | v2.8.0-fixed-test-for-ulimits-on-containers |
 | v2.8.0 | 2020-11-11 | Fix | Fix service flatteners (#66) | 66 | yes | TestServiceExpandFlattenRoundTrip and TestServiceFlattenMinimalNoSpuriousBlocks | v2.8.0-66 |
 | v2.8.0 | 2020-11-11 | Fix | Fix/map to slice expander (#82) | 82 | needs-test | kz dropped empty keys in map->slice expander; containerEnvToSlice/svcEnvList do not skip empty keys and no test. Test: env with an empty key | v2.8.0-82 |
-| v2.8.0 | 2020-11-11 | Fix | Fix/cert material (#91) | 91 | needs-test | cited TestAccProviderP3_TLS could not run: Docker daemon not reachable (Invoke-E2E: docker info failed). Unit TestResolveEndpoint only covers DOCKER_CERT_PATH. Re-run TestAccProviderP3_TLS (tls ca/cert/key as PEM content) on the harness | v2.8.0-91 |
+| v2.8.0 | 2020-11-11 | Fix | Fix/cert material (#91) | 91 | yes | TestAccProviderP3_TLS (passed on the harness, mutual-TLS daemon) | v2.8.0-91 |
 | v2.8.0 | 2020-11-11 | Fix | fixes ports on containers (#95) | 95 | yes | TestContainerFlattenPortsImport (ports read back from the daemon) | v2.8.0-95 |
 | v2.8.0 | 2020-11-11 | Fix | Fix other tests as port internal/external are not strings but int |   | n-a | their test fix | v2.8.0-fix-other-tests-as-port-internal-externa |
 | v2.8.0 | 2020-11-11 | Fix | Fixes bug introduced from merge of #106 |   | n-a | their test-only change | v2.8.0-fixes-bug-introduced-from-merge-of-106 |

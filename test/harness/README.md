@@ -293,6 +293,22 @@ harness running).
 If the Docker daemon is not reachable it prints a one-line error and exits 1
 before touching compose or `.env`.
 
+### Docker Desktop auto-start (PowerShell scripts only)
+
+`Invoke-E2E.ps1` and `harness-up.ps1` share `scripts/HarnessDocker.ps1`. When `docker info` fails they start Docker
+Desktop themselves if all of these hold: the OS is Windows, `DOCKER_HOST` is not `tcp://` or `ssh://` (a remote daemon is
+not ours to start), `Docker Desktop.exe` is installed under `%ProgramFiles%\Docker\Docker`, and auto-start is not turned off.
+They print one line saying so, then poll `docker info` every 3 seconds. On timeout they fail with the usual "not reachable"
+message plus how long they waited. In every other case the failure is the old one.
+
+| Variable | Effect |
+|---|---|
+| `HARNESS_DOCKER_AUTOSTART` | `0`, `false`, `off` or `no` turns auto-start off. |
+| `HARNESS_DOCKER_START_TIMEOUT_SEC` | Wait limit in seconds (default 180). |
+
+`harness-up.sh` keeps its behaviour: it fails fast when the daemon is down and never starts anything. The decision and
+the wait loop are covered by `scripts/HarnessDocker.Tests.ps1` (Pester, docker calls mocked; `Invoke-Build HarnessScriptTest`).
+
 From the repository root:
 
 ```powershell

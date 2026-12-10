@@ -92,10 +92,11 @@ if (-not (Get-Command go -ErrorAction SilentlyContinue)) {
 }
 $savedDockerHost = $env:DOCKER_HOST
 if ($savedDockerHost -eq 'tcp://127.0.0.1:12375') { $env:DOCKER_HOST = $null }  # stale harness value
-$null = & docker info --format '{{.ServerVersion}}' 2>&1
-if ($LASTEXITCODE -ne 0) {
+. (Join-Path $HarnessDir 'scripts/HarnessDocker.ps1')
+$dockerState = Ensure-HarnessDocker
+if (-not $dockerState.Ok) {
     $env:DOCKER_HOST = $savedDockerHost
-    Write-Host 'Invoke-E2E: the Docker daemon is not reachable (`docker info` failed). Start Docker Desktop / dockerd and retry. Nothing was started.' -ForegroundColor Red
+    Write-Host ('Invoke-E2E: the Docker daemon is not reachable (`docker info` failed). Start Docker Desktop / dockerd and retry. Nothing was started.' + $(if ($dockerState.Detail) { ' ' + $dockerState.Detail } else { '' })) -ForegroundColor Red
     exit 1
 }
 

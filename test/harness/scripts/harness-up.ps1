@@ -94,12 +94,14 @@ if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
 # Check with the ambient context, not a stale DOCKER_HOST left by an earlier run.
 $savedDockerHost = $env:DOCKER_HOST
 if ($savedDockerHost -eq $HarnessEnv.DOCKER_HOST) { $env:DOCKER_HOST = $null }
-$infoOut = & docker info --format '{{.ServerVersion}}' 2>&1
-$infoExit = $LASTEXITCODE
-if ($infoExit -ne 0) {
+. (Join-Path $PSScriptRoot 'HarnessDocker.ps1')
+$dockerState = Ensure-HarnessDocker
+$infoOut = $dockerState.Output
+$infoExit = $dockerState.ExitCode
+if (-not $dockerState.Ok) {
     $env:DOCKER_HOST = $savedDockerHost
-    $msg = ($infoOut | Out-String).Trim()
-    throw "harness-up: the Docker daemon is not reachable (docker info exit $infoExit). Start Docker Desktop / dockerd and retry.`n$msg"
+    $msg = $dockerState.Output
+    throw "harness-up: the Docker daemon is not reachable (docker info exit $infoExit). Start Docker Desktop / dockerd and retry. $($dockerState.Detail)`n$msg"
 }
 Write-Host "Host Docker daemon $(($infoOut | Out-String).Trim()) reachable."
 

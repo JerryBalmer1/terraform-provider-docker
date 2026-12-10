@@ -102,6 +102,15 @@ task ExampleModuleTest {
     exec { & $ps -NoProfile -Command $script }
 }
 
+# Synopsis: Pester tests of test/harness/scripts/HarnessDocker.ps1 (Docker Desktop auto-start decision and wait), docker calls mocked.
+task HarnessScriptTest {
+    $tests = Join-Path $BuildRoot 'test/harness/scripts/HarnessDocker.Tests.ps1'
+    requires -Path $tests
+    $ps = (Get-Process -Id $PID).Path
+    $script = "Import-Module Pester -MinimumVersion 5.0; `$c = New-PesterConfiguration; `$c.Run.Path = '$tests'; `$c.Run.Exit = `$true; `$c.Output.Verbosity = 'Normal'; Invoke-Pester -Configuration `$c"
+    exec { & $ps -NoProfile -Command $script }
+}
+
 # Synopsis: Every example test as a dry run, no harness: its edited copy (Replace, RemoveBlock, Files) through terraform init + validate with the local provider. (Pass 6b Lane E)
 # Harness variables get placeholder values, so the edits apply as on the harness. TPD_EXAMPLE_INCLUDE limits it as for ExampleTests.
 task ExampleValidate {
