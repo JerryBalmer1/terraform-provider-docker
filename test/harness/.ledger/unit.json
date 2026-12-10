@@ -75,11 +75,11 @@
     },
     {
       "key": "tools/genskill",
-      "hash": "bde55b7b4581372cbd54492074ecb82ec519351cd80f68479235f3759c23f374",
+      "hash": "c0f2843259dbb11e27aeeb52100df2df7b3694ee5c243463c7b63669ed166d15",
       "status": "pass",
-      "passed_at": "2026-12-09T06:02:12Z",
-      "commit": "bdc9936+dirty",
-      "duration_ms": 4453
+      "passed_at": "2026-12-10T05:55:51Z",
+      "commit": "c585e4a+dirty",
+      "duration_ms": 2465
     },
     {
       "key": "tools/ledger",

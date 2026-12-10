@@ -116,7 +116,7 @@
 </details>
 
 <details>
-<summary><b>v2.x</b> (195 cases, 0 answered)</summary>
+<summary><b>v2.x</b> (195 cases, 102 answered)</summary>
 
 | kz version | date | type | what they added or fixed | PR | mine: handled? (yes/no/n-a) | test or note | id |
 |---|---|---|---|---|---|---|---|
@@ -128,88 +128,88 @@
 | v2.24.0 | 2022-12-23 | Feat | Support registries with disabled auth (#494) | 494 |   |   | v2.24.0-494 |
 | v2.24.0 | 2022-12-23 | Feat | Add triggers attribute to docker_registry_image (#496) | 496 |   |   | v2.24.0-496 |
 | v2.24.0 | 2022-12-23 | Feat | cgroupns support (#497) | 497 |   |   | v2.24.0-497 |
-| v2.24.0 | 2022-12-23 | Fix | Pin data source specific tag test to older tag. |   |   |   | v2.24.0-pin-data-source-specific-tag-test-to-old |
-| v2.23.1 | 2022-11-23 | Fix | Set OS_ARCH from GOHOSTOS and GOHOSTARCH (#477) | 477 |   |   | v2.23.1-477 |
-| v2.23.1 | 2022-11-23 | Fix | Handle Auth Header Scopes (#482) | 482 |   |   | v2.23.1-482 |
-| v2.23.1 | 2022-11-23 | Fix | Update shasum of busybox:1.35.0 tag in test. |   |   |   | v2.23.1-update-shasum-of-busybox-1-35-0-tag-in-t |
+| v2.24.0 | 2022-12-23 | Fix | Pin data source specific tag test to older tag. |   | n-a | their test fixture pin, not provider behaviour | v2.24.0-pin-data-source-specific-tag-test-to-old |
+| v2.23.1 | 2022-11-23 | Fix | Set OS_ARCH from GOHOSTOS and GOHOSTARCH (#477) | 477 | n-a | their Makefile/release build variables | v2.23.1-477 |
+| v2.23.1 | 2022-11-23 | Fix | Handle Auth Header Scopes (#482) | 482 | yes | TestRegistryImageParseChallenge (Bearer challenge with a comma inside the quoted scope) | v2.23.1-482 |
+| v2.23.1 | 2022-11-23 | Fix | Update shasum of busybox:1.35.0 tag in test. |   | n-a | their test fixture digest | v2.23.1-update-shasum-of-busybox-1-35-0-tag-in-t |
 | v2.23.0 | 2022-11-02 | Feat | add docker logs data source (#471) | 471 |   |   | v2.23.0-471 |
 | v2.23.0 | 2022-11-02 | Feat | wait container healthy state (#467) | 467 |   |   | v2.23.0-467 |
-| v2.23.0 | 2022-11-02 | Fix | Correct provider name to match the public registry (#462) | 462 |   |   | v2.23.0-462 |
-| v2.23.0 | 2022-11-02 | Fix | Update shasum of busybox:1.35.0 tag |   |   |   | v2.23.0-update-shasum-of-busybox-1-35-0-tag |
-| v2.23.0 | 2022-11-02 | Fix | Update shasum of busybox:1.35.0 tag in test. |   |   |   | v2.23.0-update-shasum-of-busybox-1-35-0-tag-in-t |
+| v2.23.0 | 2022-11-02 | Fix | Correct provider name to match the public registry (#462) | 462 | n-a | their provider registry naming; ours is JerryBalmer1/docker by decision | v2.23.0-462 |
+| v2.23.0 | 2022-11-02 | Fix | Update shasum of busybox:1.35.0 tag |   | n-a | their test fixture digest | v2.23.0-update-shasum-of-busybox-1-35-0-tag |
+| v2.23.0 | 2022-11-02 | Fix | Update shasum of busybox:1.35.0 tag in test. |   | n-a | their test fixture digest | v2.23.0-update-shasum-of-busybox-1-35-0-tag-in-t |
 | v2.22.0 | 2022-09-20 | Feat | Configurable timeout for docker_container resource stateChangeConf (#454) | 454 |   |   | v2.22.0-454 |
-| v2.22.0 | 2022-09-20 | Fix | oauth authorization support for azurecr (#451) | 451 |   |   | v2.22.0-451 |
+| v2.22.0 | 2022-09-20 | Fix | oauth authorization support for azurecr (#451) | 451 | needs-test | Azure ACR: p3FetchToken only does the GET token flow with basic creds; no test with an ACR-style challenge or identity token against /oauth2/token. Test: fake ACR registry whose realm requires an identity token (refresh token) and check docker_registry_image data source / push authenticates | v2.22.0-451 |
 | v2.21.0 | 2022-09-05 | Feat | Update used goversion to 1.18. (#449) | 449 |   |   | v2.21.0-449 |
 | v2.21.0 | 2022-09-05 | Feat | Add image_id attribute to docker_image resource. (#450) | 450 |   |   | v2.21.0-450 |
-| v2.21.0 | 2022-09-05 | Fix | Remove reading part of docker_tag resource. (#448) | 448 |   |   | v2.21.0-448 |
-| v2.21.0 | 2022-09-05 | Fix | Replace deprecated .latest attribute with new image_id. (#453) | 453 |   |   | v2.21.0-453 |
-| v2.20.3 | 2022-08-31 | Fix | Adding Support for Windows Paths in Bash (#438) | 438 |   |   | v2.20.3-438 |
-| v2.20.2 | 2022-08-10 | Fix | Check the operating system for determining the default Docker socket (#427) | 427 |   |   | v2.20.2-427 |
+| v2.21.0 | 2022-09-05 | Fix | Remove reading part of docker_tag resource. (#448) | 448 | needs-test | tag Read tolerates a missing source image (tagCurrent treats NotFound as ok) but TestTagResourceFakeEngine does not read with the source image gone and the target present; test that Read does not error | v2.21.0-448 |
+| v2.21.0 | 2022-09-05 | Fix | Replace deprecated .latest attribute with new image_id. (#453) | 453 | n-a | their deprecated .latest attribute replaced by image_id; ours has no .latest (docker_image attribute dropped in renames.json), docs/examples only | v2.21.0-453 |
+| v2.20.3 | 2022-08-31 | Fix | Adding Support for Windows Paths in Bash (#438) | 438 | n-a | their regexp validator for a Windows-path attribute; no equivalent validator in this provider | v2.20.3-438 |
+| v2.20.2 | 2022-08-10 | Fix | Check the operating system for determining the default Docker socket (#427) | 427 | no | defaultDockerHost is the constant unix:///var/run/docker.sock on every OS (provider.go:33, client.go:64); no OS check, so on Windows without host/DOCKER_HOST/context the provider uses a unix socket instead of npipe:////./pipe/docker_engine. TestAccNpipeSmoke sets npipe explicitly | v2.20.2-427 |
 | v2.20.1 | 2022-08-10 | Feat | Implement triggers attribute for docker_image. (#425) | 425 |   |   | v2.20.1-425 |
-| v2.20.1 | 2022-08-10 | Fix | Add ForceTrue to docker_image name attribute. (#421) | 421 |   |   | v2.20.1-421 |
+| v2.20.1 | 2022-08-10 | Fix | Add ForceTrue to docker_image name attribute. (#421) | 421 | needs-test | docker_image.name has RequiresReplace (image_resource.go:117,129) but TestImageResourceSchemas does not assert it. Test: plan a name change and expect replace | v2.20.1-421 |
 | v2.20.0 | 2022-07-28 | Feat | Implement support for insecure registries (#414) | 414 |   |   | v2.20.0-414 |
 | v2.20.0 | 2022-07-28 | Feat | Implementation of `docker_tag` resource. (#418) | 418 |   |   | v2.20.0-418 |
 | v2.19.0 | 2022-07-15 | Feat | Add gpu flag to docker_container resource (#405) | 405 |   |   | v2.19.0-405 |
-| v2.19.0 | 2022-07-15 | Fix | ECR authentication (#409) | 409 |   |   | v2.19.0-409 |
-| v2.19.0 | 2022-07-15 | Fix | Enable authentication to multiple registries again. (#400) | 400 |   |   | v2.19.0-400 |
-| v2.18.1 | 2022-07-14 | Fix | Enables having a Dockerfile outside the context (#402) | 402 |   |   | v2.18.1-402 |
-| v2.18.1 | 2022-07-14 | Fix | Throw errors when any part of docker config file handling goes wrong. (#406) | 406 |   |   | v2.18.1-406 |
-| v2.18.1 | 2022-07-14 | Fix | Improve searchLocalImages error handling. (#407) | 407 |   |   | v2.18.1-407 |
+| v2.19.0 | 2022-07-15 | Fix | ECR authentication (#409) | 409 | needs-test | ECR: a Basic challenge is answered with registry_auth user/password (p3Authorize) but no test uses an ECR-style registry (AWS user + token); test registry_auth with a Basic-challenge fake registry | v2.19.0-409 |
+| v2.19.0 | 2022-07-15 | Fix | Enable authentication to multiple registries again. (#400) | 400 | yes | TestAllRegistryCredentials (several registry_auth entries plus config.json entries resolved together) | v2.19.0-400 |
+| v2.18.1 | 2022-07-14 | Fix | Enables having a Dockerfile outside the context (#402) | 402 | yes | TestImageDockerfileOutsideContext | v2.18.1-402 |
+| v2.18.1 | 2022-07-14 | Fix | Throw errors when any part of docker config file handling goes wrong. (#406) | 406 | yes | TestRegistryAuthConfigSources (unreadable/missing config.json for a requested registry is an error, not skipped) | v2.18.1-406 |
+| v2.18.1 | 2022-07-14 | Fix | Improve searchLocalImages error handling. (#407) | 407 | needs-test | isNotFound is separated from other inspect errors in image Read, but no test that a non-404 ImageInspect error surfaces as a diagnostic. Test: fake Engine returning 500 on image inspect, docker_image and docker_image data source Read | v2.18.1-407 |
 | v2.18.0 | 2022-07-11 | Feat | add runtime, stop_signal and stop_timeout properties to the docker_container resource (#364) | 364 |   |   | v2.18.0-364 |
-| v2.18.0 | 2022-07-11 | Fix | compare relative paths when excluding, fixes kreuzwerker#280 (#397) | 397 |   |   | v2.18.0-397 |
-| v2.18.0 | 2022-07-11 | Fix | Switch to proper go tools mechanism to fix website-* workflows. (#399) | 399 |   |   | v2.18.0-399 |
-| v2.18.0 | 2022-07-11 | Fix | Correctly handle build files and context for docker_registry_image (#398) | 398 |   |   | v2.18.0-398 |
+| v2.18.0 | 2022-07-11 | Fix | compare relative paths when excluding, fixes kreuzwerker#280 (#397) | 397 | yes | TestImageCollectContextDockerignore (build context excludes by context-relative path; registry image push builds through docker_image) | v2.18.0-397 |
+| v2.18.0 | 2022-07-11 | Fix | Switch to proper go tools mechanism to fix website-* workflows. (#399) | 399 | n-a | their website CI workflow tooling | v2.18.0-399 |
+| v2.18.0 | 2022-07-11 | Fix | Correctly handle build files and context for docker_registry_image (#398) | 398 | needs-test | docker_registry_image has no build block here (build is docker_image); TestImageCollectContextDockerignore asserts tar mode is readable, but no test that a build context with executable/odd permission files builds. Test: context with 0755 and 0600 files built on the harness, file modes inside the image | v2.18.0-398 |
 | v2.17.0 | 2022-06-23 | Feat | Enable buildkit when client has support. (#387) | 387 |   |   | v2.17.0-387 |
-| v2.17.0 | 2022-06-23 | Fix | correct authentication for ghcr.io registry(#349) | 349 |   |   | v2.17.0-349 |
-| v2.17.0 | 2022-06-23 | Fix | Pipeline updates (#390) | 390 |   |   | v2.17.0-390 |
-| v2.17.0 | 2022-06-23 | Fix | update go package files directly on master to fix build. |   |   |   | v2.17.0-update-go-package-files-directly-on-mast |
+| v2.17.0 | 2022-06-23 | Fix | correct authentication for ghcr.io registry(#349) | 349 | needs-test | ghcr.io: ours uses the standard Bearer token flow with PAT as basic credentials; no ghcr-specific test. Test: ghcr-style fake registry token endpoint accepting PAT basic auth | v2.17.0-349 |
+| v2.17.0 | 2022-06-23 | Fix | Pipeline updates (#390) | 390 | n-a | their CI pipeline | v2.17.0-390 |
+| v2.17.0 | 2022-06-23 | Fix | update go package files directly on master to fix build. |   | n-a | their build fix | v2.17.0-update-go-package-files-directly-on-mast |
 | v2.16.0 | 2022-01-24 | Feat | add parameter for SSH options (#335) | 335 |   |   | v2.16.0-335 |
-| v2.16.0 | 2022-01-24 | Fix | fmt of go files for go 1.17 |   |   |   | v2.16.0-fmt-of-go-files-for-go-1-17 |
-| v2.16.0 | 2022-01-24 | Fix | Fixed typo (#310) | 310 |   |   | v2.16.0-310 |
-| v2.16.0 | 2022-01-24 | Fix | remove log_driver's default value and make log_driver `computed` (#270) | 270 |   |   | v2.16.0-270 |
-| v2.16.0 | 2022-01-24 | Fix | add nil check of DriverConfig (#315) | 315 |   |   | v2.16.0-315 |
-| v2.16.0 | 2022-01-24 | Fix | pass container rm flag (#322) | 322 |   |   | v2.16.0-322 |
+| v2.16.0 | 2022-01-24 | Fix | fmt of go files for go 1.17 |   | n-a | gofmt only | v2.16.0-fmt-of-go-files-for-go-1-17 |
+| v2.16.0 | 2022-01-24 | Fix | Fixed typo (#310) | 310 | n-a | typo fix | v2.16.0-310 |
+| v2.16.0 | 2022-01-24 | Fix | remove log_driver's default value and make log_driver `computed` (#270) | 270 | needs-test | docker_container logging.driver is optional with no default (daemon default reported on import only); no test that an apply with no logging block plans empty afterwards. Test: container without logging, second plan empty (container_acc_p3_test.go ignores logging) | v2.16.0-270 |
+| v2.16.0 | 2022-01-24 | Fix | add nil check of DriverConfig (#315) | 315 | needs-test | container_expand.go guards DriverConfig nil (lines 446, 603) but TestCtr* expand/flatten tests only use mounts with driver_config set. Test: flatten a volume mount whose VolumeOptions.DriverConfig is nil | v2.16.0-315 |
+| v2.16.0 | 2022-01-24 | Fix | pass container rm flag (#322) | 322 | yes | TestCtrModifyPlanState (auto_remove + exited container plans a new one; auto_remove is passed to HostConfig in ctr_gap.go) | v2.16.0-322 |
 | v2.15.0 | 2021-08-11 | Feat | add container storage opts (#258) | 258 |   |   | v2.15.0-258 |
-| v2.15.0 | 2021-08-11 | Fix | add current timestamp for file upload to container (#259) | 259 |   |   | v2.15.0-259 |
+| v2.15.0 | 2021-08-11 | Fix | add current timestamp for file upload to container (#259) | 259 | needs-test | container_upload.go sets ModTime: now on the tar header but no test asserts the file mtime in the container. Test: upload a file and inspect its mtime is recent (not epoch) | v2.15.0-259 |
 | v2.14.0 | 2021-07-09 | Feat | support terraform v1 (#242) | 242 |   |   | v2.14.0-242 |
-| v2.14.0 | 2021-07-09 | Fix | fix/service bind options (#234) | 234 |   |   | v2.14.0-234 |
-| v2.14.0 | 2021-07-09 | Fix | Update the URL of the docker hub registry (#230) | 230 |   |   | v2.14.0-230 |
-| v2.14.0 | 2021-07-09 | Fix | consider .dockerignore in image build (#240) | 240 |   |   | v2.14.0-240 |
-| v2.13.0 | 2021-06-22 | Fix | fix/service image name (#212) | 212 |   |   | v2.13.0-212 |
-| v2.13.0 | 2021-06-22 | Fix | fix/service delete deadline (#227) | 227 |   |   | v2.13.0-227 |
-| v2.12.1 | 2021-05-26 | Fix | service state upgradeV2 for empty auth |   |   |   | v2.12.1-service-state-upgradev2-for-empty-auth |
-| v2.12.1 | 2021-05-26 | Fix | add service host flattener with space split (#205) | 205 |   |   | v2.12.1-205 |
+| v2.14.0 | 2021-07-09 | Fix | fix/service bind options (#234) | 234 | needs-test | cited TestAccServiceP53_containerFields could not run: Docker daemon not reachable. Re-run it with -SwarmInit (service mounts with bind_options) | v2.14.0-234 |
+| v2.14.0 | 2021-07-09 | Fix | Update the URL of the docker hub registry (#230) | 230 | yes | TestRegistryImageIsLocal (registryImageAPIHost docker.io -> registry-1.docker.io; normalizeRegistry maps all Hub spellings) | v2.14.0-230 |
+| v2.14.0 | 2021-07-09 | Fix | consider .dockerignore in image build (#240) | 240 | yes | TestImageCollectContextDockerignore | v2.14.0-240 |
+| v2.13.0 | 2021-06-22 | Fix | fix/service image name (#212) | 212 | n-a | their docs/example for the docker_image data source feeding a service; data source covered by TestImageDataSourceApply | v2.13.0-212 |
+| v2.13.0 | 2021-06-22 | Fix | fix/service delete deadline (#227) | 227 | needs-test | service delete waits per stop_grace_period; kz fix ignored a 0s grace period and a 'timeout while waiting' error on delete. Test: delete a service with stop_grace_period = 0s and one whose task is slow to stop | v2.13.0-227 |
+| v2.12.1 | 2021-05-26 | Fix | service state upgradeV2 for empty auth |   | n-a | their SDKv2 state upgrader | v2.12.1-service-state-upgradev2-for-empty-auth |
+| v2.12.1 | 2021-05-26 | Fix | add service host flattener with space split (#205) | 205 | yes | TestServiceHostsFromSwarm and TestServiceP2ExpandSpotChecks (swarmkit 'ip host' form) | v2.12.1-205 |
 | v2.12.0 | 2021-05-23 | Feat | migrate to terraform-sdk v2 (#102) | 102 |   |   | v2.12.0-102 |
 | v2.12.0 | 2021-05-23 | Feat | support darwin arm builds and golang 1.16 (#140) | 140 |   |   | v2.12.0-140 |
 | v2.12.0 | 2021-05-23 | Feat | feat/doc generation (#193) | 193 |   |   | v2.12.0-193 |
-| v2.12.0 | 2021-05-23 | Fix | set "ForceNew: true" to labelSchema (#152) | 152 |   |   | v2.12.0-152 |
-| v2.12.0 | 2021-05-23 | Fix | search local images with Docker image ID (#151) | 151 |   |   | v2.12.0-151 |
-| v2.12.0 | 2021-05-23 | Fix | fix/workflows (#169) | 169 |   |   | v2.12.0-169 |
-| v2.12.0 | 2021-05-23 | Fix | fix/move helpers (#170) | 170 |   |   | v2.12.0-170 |
-| v2.12.0 | 2021-05-23 | Fix | assign map to rawState when it is nil to prevent panic (#180) | 180 |   |   | v2.12.0-180 |
-| v2.12.0 | 2021-05-23 | Fix | remove gpg key from action to make it work in forks |   |   |   | v2.12.0-remove-gpg-key-from-action-to-make-it-wo |
-| v2.12.0 | 2021-05-23 | Fix | skip sign on compile action |   |   |   | v2.12.0-skip-sign-on-compile-action |
-| v2.12.0 | 2021-05-23 | Fix | replace for loops with StateChangeConf (#182) | 182 |   |   | v2.12.0-182 |
-| v2.12.0 | 2021-05-23 | Fix | test spaces for windows (#190) | 190 |   |   | v2.12.0-190 |
-| v2.12.0 | 2021-05-23 | Fix | rewriting tar header fields (#198) | 198 |   |   | v2.12.0-198 |
+| v2.12.0 | 2021-05-23 | Fix | set "ForceNew: true" to labelSchema (#152) | 152 | needs-test | labels RequiresReplace exists on docker_image (image_resource.go:184); other types' labels forcing replacement not asserted. Test: plan label changes on container/network/volume expecting replace vs in-place per contract | v2.12.0-152 |
+| v2.12.0 | 2021-05-23 | Fix | search local images with Docker image ID (#151) | 151 | needs-test | docker_image resolves a local image by name via ImageInspect; no test that an image referenced by ID (sha256:...) is found. Test: docker_image name = image ID of an existing local image | v2.12.0-151 |
+| v2.12.0 | 2021-05-23 | Fix | fix/workflows (#169) | 169 | n-a | their CI workflows | v2.12.0-169 |
+| v2.12.0 | 2021-05-23 | Fix | fix/move helpers (#170) | 170 | n-a | their internal code move | v2.12.0-170 |
+| v2.12.0 | 2021-05-23 | Fix | assign map to rawState when it is nil to prevent panic (#180) | 180 | n-a | their SDKv2 rawState nil panic in state upgrader | v2.12.0-180 |
+| v2.12.0 | 2021-05-23 | Fix | remove gpg key from action to make it work in forks |   | n-a | their CI/release tooling | v2.12.0-remove-gpg-key-from-action-to-make-it-wo |
+| v2.12.0 | 2021-05-23 | Fix | skip sign on compile action |   | n-a | their CI/release tooling | v2.12.0-skip-sign-on-compile-action |
+| v2.12.0 | 2021-05-23 | Fix | replace for loops with StateChangeConf (#182) | 182 | n-a | their SDKv2 StateChangeConf refactor; framework provider uses its own waiters | v2.12.0-182 |
+| v2.12.0 | 2021-05-23 | Fix | test spaces for windows (#190) | 190 | n-a | their Windows test fixture fix | v2.12.0-190 |
+| v2.12.0 | 2021-05-23 | Fix | rewriting tar header fields (#198) | 198 | yes | TestImageContextDigest (digest ignores mtime-only changes) and TestImageTarFirstBlockIsPlainHeader | v2.12.0-198 |
 | v2.11.0 | 2021-01-22 | Feat | add ability to lint/check of links in documentation locally (#98) | 98 |   |   | v2.11.0-98 |
 | v2.11.0 | 2021-01-22 | Feat | add local semantic commit validation (#99) | 99 |   |   | v2.11.0-99 |
 | v2.11.0 | 2021-01-22 | Feat | add force_remove option to r/image (#104) | 104 |   |   | v2.11.0-104 |
 | v2.11.0 | 2021-01-22 | Feat | support max replicas of Docker Service Task Spec (#112) | 112 |   |   | v2.11.0-112 |
 | v2.11.0 | 2021-01-22 | Feat | supports Docker plugin (#35) | 35 |   |   | v2.11.0-35 |
 | v2.11.0 | 2021-01-22 | Feat | add properties -it (tty and stdin_opn) to docker container |   |   |   | v2.11.0-add-properties-it-tty-and-stdin-opn-to-d |
-| v2.11.0 | 2021-01-22 | Fix | image label for workflows |   |   |   | v2.11.0-image-label-for-workflows |
-| v2.11.0 | 2021-01-22 | Fix | adds issues path in links |   |   |   | v2.11.0-adds-issues-path-in-links |
-| v2.11.0 | 2021-01-22 | Fix | set "latest" to tag when tag isn't specified (#117) | 117 |   |   | v2.11.0-117 |
+| v2.11.0 | 2021-01-22 | Fix | image label for workflows |   | n-a | their CI | v2.11.0-image-label-for-workflows |
+| v2.11.0 | 2021-01-22 | Fix | adds issues path in links |   | n-a | their docs/changelog tooling | v2.11.0-adds-issues-path-in-links |
+| v2.11.0 | 2021-01-22 | Fix | set "latest" to tag when tag isn't specified (#117) | 117 | needs-test | cited TestAccImagePull could not run: Docker daemon not reachable. Re-run it on the harness (name without tag pulls latest) | v2.11.0-117 |
 | v2.9.0 | 2020-12-25 | Feat | adds support for init process injection for containers. (#300) | 300 |   |   | v2.9.0-300 |
 | v2.9.0 | 2020-12-25 | Feat | adds security_opts to container config. (#308) | 308 |   |   | v2.9.0-308 |
 | v2.9.0 | 2020-12-25 | Feat | adds support for OCI manifests (#316) | 316 |   |   | v2.9.0-316 |
-| v2.9.0 | 2020-12-25 | Fix | workdir null behavior (#320) | 320 |   |   | v2.9.0-320 |
-| v2.9.0 | 2020-12-25 | Fix | treat null user as a no-op (#318) | 318 |   |   | v2.9.0-318 |
-| v2.9.0 | 2020-12-25 | Fix | allow healthcheck to be computed as container can specify (#312) | 312 |   |   | v2.9.0-312 |
-| v2.9.0 | 2020-12-25 | Fix | changing mounts requires ForceNew (#314) | 314 |   |   | v2.9.0-314 |
-| v2.9.0 | 2020-12-25 | Fix | Fix crash |   |   |   | v2.9.0-fix-crash |
-| v2.9.0 | 2020-12-25 | Fix | remove all azure cps |   |   |   | v2.9.0-remove-all-azure-cps |
+| v2.9.0 | 2020-12-25 | Fix | workdir null behavior (#320) | 320 | yes | TestContainerFromInspectSubtractsImageDefaults (image WORKDIR not reported when working_dir unset) | v2.9.0-320 |
+| v2.9.0 | 2020-12-25 | Fix | treat null user as a no-op (#318) | 318 | needs-test | user unset must not diff against the image's USER; TestContainerFromInspectSubtractsImageDefaults has no image User. Test: image with USER, container without user, empty plan | v2.9.0-318 |
+| v2.9.0 | 2020-12-25 | Fix | allow healthcheck to be computed as container can specify (#312) | 312 | yes | TestContainerFromInspectSubtractsImageDefaults (image HEALTHCHECK not reported, no diff) | v2.9.0-312 |
+| v2.9.0 | 2020-12-25 | Fix | changing mounts requires ForceNew (#314) | 314 | needs-test | changing mounts on docker_container: check it forces replacement; TestCtrModifyPlanState and TestContainerUploadNeedsReplace do not cover mounts. Test: plan a mounts change and expect replace | v2.9.0-314 |
+| v2.9.0 | 2020-12-25 | Fix | Fix crash |   | needs-test | kz crash: network aux_address map copied before d.Set. Ours: TestNetworkFlattenIPAM / TestNetworkDataFromInspect cover ipam_config; data source test has no aux_address. Test: network data source of a network with AuxiliaryAddresses | v2.9.0-fix-crash |
+| v2.9.0 | 2020-12-25 | Fix | remove all azure cps |   | n-a | their CI/test infra removal | v2.9.0-remove-all-azure-cps |
 | v2.8.0 | 2020-11-11 | Feat | Add Issue Template |   |   |   | v2.8.0-add-issue-template |
 | v2.8.0 | 2020-11-11 | Feat | Added Docker links support to the docker_container resource. |   |   |   | v2.8.0-added-docker-links-support-to-the-docker |
 | v2.8.0 | 2020-11-11 | Feat | Add docker container network settings to output attribute |   |   |   | v2.8.0-add-docker-container-network-settings-to |
@@ -269,51 +269,51 @@
 | v2.8.0 | 2020-11-11 | Feat | adds docker Image build feature (#283) | 283 |   |   | v2.8.0-283 |
 | v2.8.0 | 2020-11-11 | Feat | conditionally adding port binding (#293). | 293 |   |   | v2.8.0-293 |
 | v2.8.0 | 2020-11-11 | Feat | Expose IPv6 properties as attributes |   |   |   | v2.8.0-expose-ipv6-properties-as-attributes |
-| v2.8.0 | 2020-11-11 | Fix | Fix a serious problem when using links. |   |   |   | v2.8.0-fix-a-serious-problem-when-using-links |
-| v2.8.0 | 2020-11-11 | Fix | Fix Repository attribute in docker client PullOptions for private registries. |   |   |   | v2.8.0-fix-repository-attribute-in-docker-clien |
-| v2.8.0 | 2020-11-11 | Fix | fix resource constraint specs |   |   |   | v2.8.0-fix-resource-constraint-specs |
-| v2.8.0 | 2020-11-11 | Fix | Fixing yet more gofmt errors with imports |   |   |   | v2.8.0-fixing-yet-more-gofmt-errors-with-import |
-| v2.8.0 | 2020-11-11 | Fix | Fix typo |   |   |   | v2.8.0-fix-typo |
-| v2.8.0 | 2020-11-11 | Fix | Fix docker test assertions regarding latest tag |   |   |   | v2.8.0-fix-docker-test-assertions-regarding-lat |
-| v2.8.0 | 2020-11-11 | Fix | Fix Image Destroy bug. #3609 #3771 |   |   |   | v2.8.0-fix-image-destroy-bug-3609-3771 |
-| v2.8.0 | 2020-11-11 | Fix | Fix(docs) Correct spelling error in Docker documentation |   |   |   | v2.8.0-fix-docs-correct-spelling-error-in-docke |
-| v2.8.0 | 2020-11-11 | Fix | Fix #1402 |   |   |   | v2.8.0-fix-1402 |
-| v2.8.0 | 2020-11-11 | Fix | Fix Changelog Links Script for docker provider |   |   |   | v2.8.0-fix-changelog-links-script-for-docker-pr |
-| v2.8.0 | 2020-11-11 | Fix | Fixing link in README |   |   |   | v2.8.0-fixing-link-in-readme |
-| v2.8.0 | 2020-11-11 | Fix | Fixing logo |   |   |   | v2.8.0-fixing-logo |
-| v2.8.0 | 2020-11-11 | Fix | Fixes layout and notes in docs. (#26) | 26 |   |   | v2.8.0-26 |
-| v2.8.0 | 2020-11-11 | Fix | Fixing build and private image |   |   |   | v2.8.0-fixing-build-and-private-image |
-| v2.8.0 | 2020-11-11 | Fix | Fixed test for ulimits on containers |   |   |   | v2.8.0-fixed-test-for-ulimits-on-containers |
-| v2.8.0 | 2020-11-11 | Fix | Fix service flatteners (#66) | 66 |   |   | v2.8.0-66 |
-| v2.8.0 | 2020-11-11 | Fix | Fix/map to slice expander (#82) | 82 |   |   | v2.8.0-82 |
-| v2.8.0 | 2020-11-11 | Fix | Fix/cert material (#91) | 91 |   |   | v2.8.0-91 |
-| v2.8.0 | 2020-11-11 | Fix | fixes ports on containers (#95) | 95 |   |   | v2.8.0-95 |
-| v2.8.0 | 2020-11-11 | Fix | Fix other tests as port internal/external are not strings but int |   |   |   | v2.8.0-fix-other-tests-as-port-internal-externa |
-| v2.8.0 | 2020-11-11 | Fix | Fixes bug introduced from merge of #106 |   |   |   | v2.8.0-fixes-bug-introduced-from-merge-of-106 |
-| v2.8.0 | 2020-11-11 | Fix | Fixes dependencies for old docker client and tests introduced by merge of #49. |   |   |   | v2.8.0-fixes-dependencies-for-old-docker-client |
-| v2.8.0 | 2020-11-11 | Fix | Fix incorrect indentation for container in docs (#126) | 126 |   |   | v2.8.0-126 |
-| v2.8.0 | 2020-11-11 | Fix | Fix container ports issue for asc ordering (#115) | 115 |   |   | v2.8.0-115 |
-| v2.8.0 | 2020-11-11 | Fix | Normalize a blank string to 0.0.0.0 (#128) | 128 |   |   | v2.8.0-128 |
-| v2.8.0 | 2020-11-11 | Fix | Fix syntax error in docker_service example and make all examples adhere to terraform fmt (#137) | 137 |   |   | v2.8.0-137 |
-| v2.8.0 | 2020-11-11 | Fix | Fixes for image pulling and local registry (#143) | 143 |   |   | v2.8.0-143 |
-| v2.8.0 | 2020-11-11 | Fix | Fixes for flaky tests (#154) | 154 |   |   | v2.8.0-154 |
-| v2.8.0 | 2020-11-11 | Fix | fix website / containers / mount vs mounts (#162) | 162 |   |   | v2.8.0-162 |
-| v2.8.0 | 2020-11-11 | Fix | Fix no-op in container when all 'ports' blocks are deleted. (#168) | 168 |   |   | v2.8.0-168 |
-| v2.8.0 | 2020-11-11 | Fix | destroy_grace_seconds are considered (#179) | 179 |   |   | v2.8.0-179 |
-| v2.8.0 | 2020-11-11 | Fix | service env truncation for multiple delimiters (#193) | 193 |   |   | v2.8.0-193 |
-| v2.8.0 | 2020-11-11 | Fix | binary upload as base 64 content (#194) | 194 |   |   | v2.8.0-194 |
-| v2.8.0 | 2020-11-11 | Fix | fix service test mount set key |   |   |   | v2.8.0-fix-service-test-mount-set-key |
-| v2.8.0 | 2020-11-11 | Fix | label for network and volume after improt |   |   |   | v2.8.0-label-for-network-and-volume-after-impro |
-| v2.8.0 | 2020-11-11 | Fix | fix sprintf formatter |   |   |   | v2.8.0-fix-sprintf-formatter |
-| v2.8.0 | 2020-11-11 | Fix | replica to 0 in current schema. Closes #221 |   |   |   | v2.8.0-replica-to-0-in-current-schema-closes-22 |
-| v2.8.0 | 2020-11-11 | Fix | ports flattening (#233) | 233 |   |   | v2.8.0-233 |
-| v2.8.0 | 2020-11-11 | Fix | corrects IPAM config read on the data provider (#229) | 229 |   |   | v2.8.0-229 |
-| v2.8.0 | 2020-11-11 | Fix | service endpoint spec flattening |   |   |   | v2.8.0-service-endpoint-spec-flattening |
-| v2.8.0 | 2020-11-11 | Fix | prevent force recreate of container about some attributes (#269) | 269 |   |   | v2.8.0-269 |
-| v2.8.0 | 2020-11-11 | Fix | pins docker registry for tests to v2.7.0 |   |   |   | v2.8.0-pins-docker-registry-for-tests-to-v2-7-0 |
-| v2.8.0 | 2020-11-11 | Fix | panic to migrate schema of docker_container from v1 to v2 (#271). Closes #264 | 271 |   |   | v2.8.0-271 |
-| v2.8.0 | 2020-11-11 | Fix | port objects with the same internal port but different protocol trigger recreation of container (#274) | 274 |   |   | v2.8.0-274 |
-| v2.8.0 | 2020-11-11 | Fix | duplicated buildImage function |   |   |   | v2.8.0-duplicated-buildimage-function |
-| v2.8.0 | 2020-11-11 | Fix | ignores 'remove_volumes' on container import |   |   |   | v2.8.0-ignores-remove-volumes-on-container-impo |
+| v2.8.0 | 2020-11-11 | Fix | Fix a serious problem when using links. |   | n-a | their container-name lookup by ContainerList scan; ours inspects by ID/name through the Engine, no list-and-match (container_resource.go has no ContainerList) | v2.8.0-fix-a-serious-problem-when-using-links |
+| v2.8.0 | 2020-11-11 | Fix | Fix Repository attribute in docker client PullOptions for private registries. |   | n-a | their go-dockerclient PullOptions bug; ours pulls through the moby client with the full reference | v2.8.0-fix-repository-attribute-in-docker-clien |
+| v2.8.0 | 2020-11-11 | Fix | fix resource constraint specs |   | n-a | their test-only change | v2.8.0-fix-resource-constraint-specs |
+| v2.8.0 | 2020-11-11 | Fix | Fixing yet more gofmt errors with imports |   | n-a | gofmt only | v2.8.0-fixing-yet-more-gofmt-errors-with-import |
+| v2.8.0 | 2020-11-11 | Fix | Fix typo |   | n-a | typo fix | v2.8.0-fix-typo |
+| v2.8.0 | 2020-11-11 | Fix | Fix docker test assertions regarding latest tag |   | n-a | their test assertions | v2.8.0-fix-docker-test-assertions-regarding-lat |
+| v2.8.0 | 2020-11-11 | Fix | Fix Image Destroy bug. #3609 #3771 |   | yes | TestImageRemove (untag by name, remove by ID when the tag moved, missing image is no error) | v2.8.0-fix-image-destroy-bug-3609-3771 |
+| v2.8.0 | 2020-11-11 | Fix | Fix(docs) Correct spelling error in Docker documentation |   | n-a | their docs | v2.8.0-fix-docs-correct-spelling-error-in-docke |
+| v2.8.0 | 2020-11-11 | Fix | Fix #1402 |   | n-a | their docs-only change to r/image.html.markdown | v2.8.0-fix-1402 |
+| v2.8.0 | 2020-11-11 | Fix | Fix Changelog Links Script for docker provider |   | n-a | their changelog tooling | v2.8.0-fix-changelog-links-script-for-docker-pr |
+| v2.8.0 | 2020-11-11 | Fix | Fixing link in README |   | n-a | their docs | v2.8.0-fixing-link-in-readme |
+| v2.8.0 | 2020-11-11 | Fix | Fixing logo |   | n-a | their docs | v2.8.0-fixing-logo |
+| v2.8.0 | 2020-11-11 | Fix | Fixes layout and notes in docs. (#26) | 26 | n-a | their docs | v2.8.0-26 |
+| v2.8.0 | 2020-11-11 | Fix | Fixing build and private image |   | n-a | their test provider setup and acc-test script only | v2.8.0-fixing-build-and-private-image |
+| v2.8.0 | 2020-11-11 | Fix | Fixed test for ulimits on containers |   | n-a | their test fix | v2.8.0-fixed-test-for-ulimits-on-containers |
+| v2.8.0 | 2020-11-11 | Fix | Fix service flatteners (#66) | 66 | yes | TestServiceExpandFlattenRoundTrip and TestServiceFlattenMinimalNoSpuriousBlocks | v2.8.0-66 |
+| v2.8.0 | 2020-11-11 | Fix | Fix/map to slice expander (#82) | 82 | needs-test | kz dropped empty keys in map->slice expander; containerEnvToSlice/svcEnvList do not skip empty keys and no test. Test: env with an empty key | v2.8.0-82 |
+| v2.8.0 | 2020-11-11 | Fix | Fix/cert material (#91) | 91 | needs-test | cited TestAccProviderP3_TLS could not run: Docker daemon not reachable (Invoke-E2E: docker info failed). Unit TestResolveEndpoint only covers DOCKER_CERT_PATH. Re-run TestAccProviderP3_TLS (tls ca/cert/key as PEM content) on the harness | v2.8.0-91 |
+| v2.8.0 | 2020-11-11 | Fix | fixes ports on containers (#95) | 95 | yes | TestContainerFlattenPortsImport (ports read back from the daemon) | v2.8.0-95 |
+| v2.8.0 | 2020-11-11 | Fix | Fix other tests as port internal/external are not strings but int |   | n-a | their test fix | v2.8.0-fix-other-tests-as-port-internal-externa |
+| v2.8.0 | 2020-11-11 | Fix | Fixes bug introduced from merge of #106 |   | n-a | their test-only change | v2.8.0-fixes-bug-introduced-from-merge-of-106 |
+| v2.8.0 | 2020-11-11 | Fix | Fixes dependencies for old docker client and tests introduced by merge of #49. |   | n-a | their go dependency/SDK-era fix | v2.8.0-fixes-dependencies-for-old-docker-client |
+| v2.8.0 | 2020-11-11 | Fix | Fix incorrect indentation for container in docs (#126) | 126 | n-a | their docs | v2.8.0-126 |
+| v2.8.0 | 2020-11-11 | Fix | Fix container ports issue for asc ordering (#115) | 115 | yes | TestContainerExpandPorts (round trip keeps the prior order; ports ordering) | v2.8.0-115 |
+| v2.8.0 | 2020-11-11 | Fix | Normalize a blank string to 0.0.0.0 (#128) | 128 | yes | TestContainerExpandPorts (host_ip null stays null and does not diff; blank means all addresses) | v2.8.0-128 |
+| v2.8.0 | 2020-11-11 | Fix | Fix syntax error in docker_service example and make all examples adhere to terraform fmt (#137) | 137 | n-a | their docs examples | v2.8.0-137 |
+| v2.8.0 | 2020-11-11 | Fix | Fixes for image pulling and local registry (#143) | 143 | needs-test | kz fix: pull from a local/plain registry and credentials from the OS keychain. Credential helpers are covered by TestRegistryAuthCredentialHelpers; pulling from a local registry by docker_image with registry_auth is only an acceptance case (auth_plainhttp_acc_test.go, skips on loopback). Test: docker_image pull from harness registry:2 with registry_auth | v2.8.0-143 |
+| v2.8.0 | 2020-11-11 | Fix | Fixes for flaky tests (#154) | 154 | n-a | their flaky tests | v2.8.0-154 |
+| v2.8.0 | 2020-11-11 | Fix | fix website / containers / mount vs mounts (#162) | 162 | n-a | their website docs | v2.8.0-162 |
+| v2.8.0 | 2020-11-11 | Fix | Fix no-op in container when all 'ports' blocks are deleted. (#168) | 168 | needs-test | removing every ports block from a running container should plan a replace/no-op correctly; TestCtrStoppedPortsNoDiff covers stopped containers only. Test: apply with ports then remove all ports blocks | v2.8.0-168 |
+| v2.8.0 | 2020-11-11 | Fix | destroy_grace_seconds are considered (#179) | 179 | n-a | destroy_grace_seconds dropped (renames.json: destroy force-removes; stop_timeout covers graceful stops); TestCtrStopTimeoutDaemonDefault covers stop_timeout | v2.8.0-179 |
+| v2.8.0 | 2020-11-11 | Fix | service env truncation for multiple delimiters (#193) | 193 | needs-test | svcEnvMap splits on the first = (strings.Cut) so A=1=x keeps its value, but no service test. Test: service env value containing = round trip (TestContainerEnv covers only containers) | v2.8.0-193 |
+| v2.8.0 | 2020-11-11 | Fix | binary upload as base 64 content (#194) | 194 | yes | TestContainerUploadTar (content_base64 of binary bytes 0,1,2 uploaded intact) | v2.8.0-194 |
+| v2.8.0 | 2020-11-11 | Fix | fix service test mount set key |   | n-a | their test fix | v2.8.0-fix-service-test-mount-set-key |
+| v2.8.0 | 2020-11-11 | Fix | label for network and volume after improt |   | needs-test | labels after import for network and volume: TestNetworkFromInspect/TestVolumeFromInspect cover read; no import test asserting labels. Test: import network and volume and check labels, minus owner label | v2.8.0-label-for-network-and-volume-after-impro |
+| v2.8.0 | 2020-11-11 | Fix | fix sprintf formatter |   | n-a | their log formatting fix | v2.8.0-fix-sprintf-formatter |
+| v2.8.0 | 2020-11-11 | Fix | replica to 0 in current schema. Closes #221 |   | yes | TestServiceReplicasNullUnlessReplicatedP6cF and TestAcc parity47_verify_acc_test.go (replicas = 0 applies) | v2.8.0-replica-to-0-in-current-schema-closes-22 |
+| v2.8.0 | 2020-11-11 | Fix | ports flattening (#233) | 233 | yes | TestServiceExpandFlattenRoundTrip (endpoint_spec ports flatten from daemon) | v2.8.0-233 |
+| v2.8.0 | 2020-11-11 | Fix | corrects IPAM config read on the data provider (#229) | 229 | needs-test | network data source ipam_config computed: TestNetworkDataFromInspect has one subnet+gateway only; test with ip_range and aux_address through the data source (TestAccNetworkDataSource_basic) | v2.8.0-229 |
+| v2.8.0 | 2020-11-11 | Fix | service endpoint spec flattening |   | yes | TestServiceFlattenMinimalNoSpuriousBlocks (daemon EndpointSpec VIP flattens to no spurious block) | v2.8.0-service-endpoint-spec-flattening |
+| v2.8.0 | 2020-11-11 | Fix | prevent force recreate of container about some attributes (#269) | 269 | yes | TestContainerP2DaemonDefaultsNotReported (daemon defaults are not reported, so no forced recreate) | v2.8.0-269 |
+| v2.8.0 | 2020-11-11 | Fix | pins docker registry for tests to v2.7.0 |   | n-a | their test fixture pin | v2.8.0-pins-docker-registry-for-tests-to-v2-7-0 |
+| v2.8.0 | 2020-11-11 | Fix | panic to migrate schema of docker_container from v1 to v2 (#271). Closes #264 | 271 | n-a | their SDKv2 schema migration v1->v2; this provider has no legacy state | v2.8.0-271 |
+| v2.8.0 | 2020-11-11 | Fix | port objects with the same internal port but different protocol trigger recreation of container (#274) | 274 | needs-test | same container port with tcp and udp protocols: TestContainerExpandPorts uses different ports. Test: 53/tcp and 53/udp both in ports, one apply, empty second plan | v2.8.0-274 |
+| v2.8.0 | 2020-11-11 | Fix | duplicated buildImage function |   | n-a | their internal refactor | v2.8.0-duplicated-buildimage-function |
+| v2.8.0 | 2020-11-11 | Fix | ignores 'remove_volumes' on container import |   | n-a | remove_volumes dropped in renames.json (destroy keeps volumes) | v2.8.0-ignores-remove-volumes-on-container-impo |
 
 </details>
