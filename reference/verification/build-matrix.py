@@ -129,7 +129,7 @@ for r in HAND:
     rows.append([r[0], r[1], r[2], r[3], r[4], r[5], ""])
 
 with open(os.path.join(out, "capability-matrix.csv"), "w", newline="", encoding="utf-8") as f:
-    w = csv.writer(f)
+    w = csv.writer(f, lineterminator="\n")
     w.writerow(["area", "does it do this?", "JerryBalmer1/docker", "kreuzwerker/docker", "evidence", "how to verify", "verified (date + how)"])
     w.writerows(rows)
 
@@ -167,7 +167,7 @@ for line in open(os.path.join(kz, "CHANGELOG.md"), encoding="utf-8"):
         handled, note = old_answers.get(cid, ("", ""))
         cases.append([ver, date, sec, t, prn, handled, note, cid])
 with open(os.path.join(out, "kreuzwerker-changelog-cases.csv"), "w", newline="", encoding="utf-8") as f:
-    w = csv.writer(f)
+    w = csv.writer(f, lineterminator="\n")
     w.writerow(["kz version", "date", "type", "what they added or fixed", "PR", "mine: handled? (yes/no/n-a)", "test or note", "id"])
     w.writerows(cases)
 print("matrix rows", len(rows), "| type rows", len(rows) - len(HAND), "| changelog cases", len(cases))

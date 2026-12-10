@@ -47,53 +47,53 @@ v4.0.0,2026-04-03,Fix,Use DOCKER_CONFIG env same way as with docker cli (#849),8
 v4.0.0,2026-04-03,Fix,calculation of Dockerfile path in docker_image build (#853),853,yes,"TestImageDockerfileOutsideContext, TestAccImageP3_relativeContext",v4.0.0-853
 v4.0.0,2026-04-03,Fix,Handle size_bytes in tmpfs_options in docker_service (#882),882,yes,TestAccServiceP53_containerFields (tmpfs_options.size_bytes),v4.0.0-882
 v4.0.0,2026-04-03,Fix,tests for healthcheck is not required for docker container resource (#834),834,n-a,Their test-only fix (healthcheck not required in a test); no behaviour; our healthcheck.test is required when the block is present (TestContainerBuildCreate).,v4.0.0-834
-v3.9.0,2025-11-09,Feat,Implement caching of docker provider (#808),808,,,v3.9.0-808
-v3.9.0,2025-11-09,Fix,docker_service label can be updated without recreate (#814),814,,,v3.9.0-814
-v3.9.0,2025-11-09,Fix,test attribute of docker_service healthcheck is not required (#815),815,,,v3.9.0-815
-v3.8.0,2025-10-08,Feat,Implement docker cluster volume (#793),793,,,v3.8.0-793
-v3.8.0,2025-10-08,Feat,implement mac_address for networks_advanced (#794),794,,,v3.8.0-794
-v3.8.0,2025-10-08,Feat,Add build option for additional contexts (#798),798,,,v3.8.0-798
-v3.8.0,2025-10-08,Feat,Add build attribute for docker_registry_image (#805),805,,,v3.8.0-805
-v3.8.0,2025-10-08,Fix,omit sending systempaths=unconfied to daemon (#796),796,,,v3.8.0-796
-v3.8.0,2025-10-08,Fix,Recreate builder if deleted out-of-band (#797),797,,,v3.8.0-797
-v3.7.0,2025-08-19,Feat,Add timeout support to docker_registry_image resource (#769),769,,,v3.7.0-769
-v3.7.0,2025-08-19,Feat,Implement cache_from and cache_to for docker_image (#772),772,,,v3.7.0-772
-v3.7.0,2025-08-19,Feat,Implement memory_reservation and network_mode enhancements (#773),773,,,v3.7.0-773
-v3.7.0,2025-08-19,Fix,Correctly get and set nanoCPUs for docker_container (#771),771,,,v3.7.0-771
-v3.6.2,2025-06-13,Fix,Typo in cgroup_parent handling (#746),746,,,v3.6.2-746
-v3.6.2,2025-06-13,Fix,Reading non existant volume should recreate (#749),749,,,v3.6.2-749
-v3.6.2,2025-06-13,Fix,Remove wrong buildkit version assignment (#747),747,,,v3.6.2-747
-v3.6.1,2025-06-05,Feat,allow to set the cgroup parent for container (#609),609,,,v3.6.1-609
-v3.6.0,2025-05-25,Feat,implement Buildx builder resource (#724),724,,,v3.6.0-724
-v3.6.0,2025-05-25,Feat,Add implementaion of capabilities in docker servic (#727),727,,,v3.6.0-727
-v3.6.0,2025-05-25,Feat,Implement correct cpu scheduler settings (#732),732,,,v3.6.0-732
-v3.6.0,2025-05-25,Fix,Make endpoint validation less strict (#733),733,,,v3.6.0-733
-v3.6.0,2025-05-25,Fix,Implement buildx fixes for general buildkit support and platform handling (#734),734,,,v3.6.0-734
-v3.5.0,2025-05-06,Feat,Implement healthcheck start interval (#713),713,,,v3.5.0-713
-v3.5.0,2025-05-06,Feat,Implement registry_image_manifests data source (#714),714,,,v3.5.0-714
-v3.5.0,2025-05-06,Feat,Support registries that return empty auth scope #646,,,,v3.5.0-support-registries-that-return-empty-aut
-v3.5.0,2025-05-06,Feat,Implement using of buildx for docker_image (#717),717,,,v3.5.0-717
-v3.4.0,2025-04-25,Feat,Implement volume_options subpath (#710),710,,,v3.4.0-710
-v3.4.0,2025-04-25,Fix,Use auth_config block also for registry_image delete functionality (#708),708,,,v3.4.0-708
-v3.4.0,2025-04-25,Fix,Improve container wait handling (#709),709,,,v3.4.0-709
-v3.4.0,2025-04-25,Fix,Prevent recreation of image name is intentionally set to a fixed value (#711),711,,,v3.4.0-711
-v3.3.0,2025-04-19,Feat,Implement auth_config for docker_registry_image (#701),701,,,v3.3.0-701
-v3.3.0,2025-04-19,Feat,Implement tag triggers for docker_tag resource (#702),702,,,v3.3.0-702
-v3.3.0,2025-04-19,Feat,disable_docker_daemon_check for provider (#703),703,,,v3.3.0-703
-v3.3.0,2025-04-19,Feat,Implement support for docker context (#704),704,,,v3.3.0-704
-v3.3.0,2025-04-19,Fix,Store correctly ports from server (#698),698,,,v3.3.0-698
-v3.2.0,2025-04-16,Feat,Add support for build-secrets (#604),604,,,v3.2.0-604
-v3.2.0,2025-04-16,Feat,Implement docker_image timeouts (#692),692,,,v3.2.0-692
-v3.2.0,2025-04-16,Feat,Implement upload permissions in docker_container resource (#693),693,,,v3.2.0-693
-v3.2.0,2025-04-16,Fix,Authentication to ECR public (#690),690,,,v3.2.0-690
-v3.1.0,2025-04-14,Feat,support setting cpu shares (#575),575,,,v3.1.0-575
-v3.1.0,2025-04-14,Fix,Set correct default network driver and fix a test (#677),677,,,v3.1.0-677
-v3.1.0,2025-04-14,Fix,Compress build context before sending it to Docker (#461),461,,,v3.1.0-461
-v3.1.0,2025-04-14,Fix,Use build_args everywhere and update documentation (#681),681,,,v3.1.0-681
-v3.0.2,2023-03-17,Feat,add MAC address to state (#523),523,,,v3.0.2-523
-v3.0.2,2023-03-17,Fix,Implement proxy support. (#529),529,,,v3.0.2-529
-v3.0.1,2023-01-13,Fix,Access health of container correctly. (#506),506,,,v3.0.1-506
-v3.0.0,2023-01-13,Feat,Prepare v3 release (#503),503,,,v3.0.0-503
+v3.9.0,2025-11-09,Feat,Implement caching of docker provider (#808),808,n-a,Caching of their SDK provider/client configuration; the framework provider builds one client in Configure (TestConnectVerify_noPerResourceDaemon).,v3.9.0-808
+v3.9.0,2025-11-09,Fix,docker_service label can be updated without recreate (#814),814,needs-test,"Acceptance test (-SwarmInit): change docker_service labels only and assert the plan action is update, not replace, and ServiceUpdate keeps the same service ID (labels has no RequiresReplace in service_schema.go; no test changes labels).",v3.9.0-814
+v3.9.0,2025-11-09,Fix,test attribute of docker_service healthcheck is not required (#815),815,needs-test,Test a docker_service with a healthcheck block that omits test (healthcheck.test is Optional in service_schema.go) plans and applies; TestAccServiceP53_containerFields only sets test.,v3.9.0-815
+v3.8.0,2025-10-08,Feat,Implement docker cluster volume (#793),793,yes,"TestAccObjClusterVolume, TestObjClusterVolumeCreateUpdate",v3.8.0-793
+v3.8.0,2025-10-08,Feat,implement mac_address for networks_advanced (#794),794,yes,"TestAccContainerVerify_macAddress (per-network mac_address), TestCtrNetInputsEqual",v3.8.0-794
+v3.8.0,2025-10-08,Feat,Add build option for additional contexts (#798),798,needs-test,docker_image build.additional_contexts: build with an extra named context (FROM ctx / COPY --from=ctx) through buildkit and check the output; only schema/contract tests (TestImgResourceSchemaContract) mention it.,v3.8.0-798
+v3.8.0,2025-10-08,Feat,Add build attribute for docker_registry_image (#805),805,n-a,"Dropped by decision: docker_registry_image has no build block; build with docker_image, push with docker_registry_image (renames.json).",v3.8.0-805
+v3.8.0,2025-10-08,Fix,omit sending systempaths=unconfied to daemon (#796),796,no,"security_opts is passed to HostConfig.SecurityOpt as written; systempaths=unconfined is not stripped nor turned into empty MaskedPaths/ReadonlyPaths as kreuzwerker's parseSystemPaths does, so it goes to the daemon.",v3.8.0-796
+v3.8.0,2025-10-08,Fix,Recreate builder if deleted out-of-band (#797),797,needs-test,"docker_buildx_builder Read removes state when the builder container is missing (buildx_builder_resource.go:803); test: remove the builder container out of band, then plan shows create (TestBuildxBuilderFakeEngine only reads an existing builder).",v3.8.0-797
+v3.7.0,2025-08-19,Feat,Add timeout support to docker_registry_image resource (#769),769,n-a,Dropped by decision: no per-operation timeouts block in any schema (renames.json: SDKv2 timeouts block not provided).,v3.7.0-769
+v3.7.0,2025-08-19,Feat,Implement cache_from and cache_to for docker_image (#772),772,yes,"TestBKCacheAndCSV, TestAccImageBuildKit (cache_from/cache_to)",v3.7.0-772
+v3.7.0,2025-08-19,Feat,Implement memory_reservation and network_mode enhancements (#773),773,needs-test,"memory_reservation is covered by TestContainerUpdateMemoryCapability; add an acceptance test for network_mode values (bridge, host, container:<name>) with inspect of HostConfig.NetworkMode.",v3.7.0-773
+v3.7.0,2025-08-19,Fix,Correctly get and set nanoCPUs for docker_container (#771),771,yes,"TestAccContainerVerify47_cpusReadBack, TestAccContainerP3_removeLimitsReplaces (nano_cpus)",v3.7.0-771
+v3.6.2,2025-06-13,Fix,Typo in cgroup_parent handling (#746),746,needs-test,Acceptance test: docker_container with cgroup_parent set; inspect HostConfig.CgroupParent equals it and plan is empty (only TestCtrSchema checks the attribute exists).,v3.6.2-746
+v3.6.2,2025-06-13,Fix,Reading non existant volume should recreate (#749),749,needs-test,"docker_volume Read removes state when the volume is gone (volume_resource.go:249); test: remove the volume out of band, then plan shows create (TestVolumeFakeDaemon only covers volumeExists).",v3.6.2-749
+v3.6.2,2025-06-13,Fix,Remove wrong buildkit version assignment (#747),747,n-a,Bug in their buildkit version assignment code; this provider uses its own BuildKit client path.,v3.6.2-747
+v3.6.1,2025-06-05,Feat,allow to set the cgroup parent for container (#609),609,needs-test,Same as cgroup_parent #746: acceptance test with cgroup_parent set and HostConfig.CgroupParent inspected.,v3.6.1-609
+v3.6.0,2025-05-25,Feat,implement Buildx builder resource (#724),724,yes,"TestAccBuildxBuilder_basic, TestBuildxBuilderFakeEngine",v3.6.0-724
+v3.6.0,2025-05-25,Feat,Add implementaion of capabilities in docker servic (#727),727,yes,TestAccServiceP3_laneCAttributes (cap_add/cap_drop on docker_service),v3.6.0-727
+v3.6.0,2025-05-25,Feat,Implement correct cpu scheduler settings (#732),732,yes,"TestCtrUpdateResourcesInPlace, TestAccContainerP3_removeLimitsReplaces",v3.6.0-732
+v3.6.0,2025-05-25,Fix,Make endpoint validation less strict (#733),733,yes,TestConfigureUnreachableDaemonWarnsOnly,v3.6.0-733
+v3.6.0,2025-05-25,Fix,Implement buildx fixes for general buildkit support and platform handling (#734),734,yes,"TestBKMultiPlatformExports, TestAccBuildxP53_multiPlatform",v3.6.0-734
+v3.5.0,2025-05-06,Feat,Implement healthcheck start interval (#713),713,yes,"TestContainerHealthcheck, TestAccServiceP53_containerFields (start_interval)",v3.5.0-713
+v3.5.0,2025-05-06,Feat,Implement registry_image_manifests data source (#714),714,yes,"TestP3RegistryImageManifestsIndex, TestAccP3RegistryImageDataSources",v3.5.0-714
+v3.5.0,2025-05-06,Feat,Support registries that return empty auth scope #646,,needs-test,Registry token flow (registry_image_resource.go) takes scope from the challenge or builds one; test a Bearer challenge without a scope parameter (TestRegistryImageParseChallenge only has scoped challenges).,v3.5.0-support-registries-that-return-empty-aut
+v3.5.0,2025-05-06,Feat,Implement using of buildx for docker_image (#717),717,yes,TestAccImageBuildKit,v3.5.0-717
+v3.4.0,2025-04-25,Feat,Implement volume_options subpath (#710),710,yes,"TestContainerExpandMounts, TestCtrMountOptionsP53 (volume_options subpath)",v3.4.0-710
+v3.4.0,2025-04-25,Fix,Use auth_config block also for registry_image delete functionality (#708),708,n-a,"Dropped by decision: auth_config removed, credentials come from provider registry_auth (renames.json); delete uses registry_auth (TestRegistryImageDeleteManifestBearer).",v3.4.0-708
+v3.4.0,2025-04-25,Fix,Improve container wait handling (#709),709,needs-test,Acceptance test: docker_container wait = true with a healthcheck reaches healthy and with an exiting command fails; TestAccCopContainerWait covers only the data source.,v3.4.0-709
+v3.4.0,2025-04-25,Fix,Prevent recreation of image name is intentionally set to a fixed value (#711),711,needs-test,"Container image set to a sha256:<id> reference: apply, then empty plan (container_resource.go:864 keeps the configured image); no test uses a fixed image ID.",v3.4.0-711
+v3.3.0,2025-04-19,Feat,Implement auth_config for docker_registry_image (#701),701,n-a,Dropped by decision: docker_registry_image auth_config; registry_auth on the provider instead (renames.json).,v3.3.0-701
+v3.3.0,2025-04-19,Feat,Implement tag triggers for docker_tag resource (#702),702,needs-test,docker_tag has triggers (tag_resource.go:49); test that changing triggers replaces the tag (TestImgTagSchemaContract checks schema only).,v3.3.0-702
+v3.3.0,2025-04-19,Feat,disable_docker_daemon_check for provider (#703),703,yes,"TestConfigureDaemonCheckDisabledFloorIsLazy, TestPreflightAPIFloor",v3.3.0-703
+v3.3.0,2025-04-19,Feat,Implement support for docker context (#704),704,yes,"TestLoadDockerContext, TestCurrentDockerContext, TestAccConnectVerify_cliContext",v3.3.0-704
+v3.3.0,2025-04-19,Fix,Store correctly ports from server (#698),698,yes,"TestContainerFlattenPortsImport, TestAccContainerVerify_dualStackPorts",v3.3.0-698
+v3.2.0,2025-04-16,Feat,Add support for build-secrets (#604),604,yes,TestImageBuildKitSecretSources,v3.2.0-604
+v3.2.0,2025-04-16,Feat,Implement docker_image timeouts (#692),692,n-a,Dropped by decision: no timeouts block (renames.json).,v3.2.0-692
+v3.2.0,2025-04-16,Feat,Implement upload permissions in docker_container resource (#693),693,yes,"TestContainerUploadTar, TestAccContainerVerify_filesOwner (mode, uid, gid)",v3.2.0-693
+v3.2.0,2025-04-16,Fix,Authentication to ECR public (#690),690,needs-test,No special case for public.ecr.aws (auth is the generic registry_auth + bearer challenge flow); test a pull of a public ECR image or a fake registry returning an anonymous token challenge.,v3.2.0-690
+v3.1.0,2025-04-14,Feat,support setting cpu shares (#575),575,yes,TestAccContainerP3_removeLimitsReplaces (cpu_shares),v3.1.0-575
+v3.1.0,2025-04-14,Fix,Set correct default network driver and fix a test (#677),677,yes,TestAccNetwork_basic (driver bridge default),v3.1.0-677
+v3.1.0,2025-04-14,Fix,Compress build context before sending it to Docker (#461),461,no,"Classic build sends an uncompressed tar (image_build.go writes tar only, no gzip); kreuzwerker compresses the context before sending.",v3.1.0-461
+v3.1.0,2025-04-14,Fix,Use build_args everywhere and update documentation (#681),681,needs-test,docker_image build.args must reach the daemon on both classic and buildkit builds; test with a Dockerfile that echoes an ARG (only frontend-attr view helpers are tested).,v3.1.0-681
+v3.0.2,2023-03-17,Feat,add MAC address to state (#523),523,yes,TestAccContainerVerify_macAddress,v3.0.2-523
+v3.0.2,2023-03-17,Fix,Implement proxy support. (#529),529,yes,"TestAccConnectVerify_httpsProxy, TestDaemonProxyTLSDiagnostic",v3.0.2-529
+v3.0.1,2023-01-13,Fix,Access health of container correctly. (#506),506,needs-test,Acceptance test: container with healthcheck and wait = true reports healthy; no test covers the health wait.,v3.0.1-506
+v3.0.0,2023-01-13,Feat,Prepare v3 release (#503),503,n-a,v3 release prep (SDK/docs/CI); no behaviour.,v3.0.0-503
 v2.25.0,2023-01-05,Feat,Add sysctl implementation to container of docker_service. (#499),499,,,v2.25.0-499
 v2.25.0,2023-01-05,Feat,Add platform attribute to docker_image resource (#500),500,,,v2.25.0-500
 v2.25.0,2023-01-05,Feat,add alias for networks (#241),241,,,v2.25.0-241
