@@ -59,33 +59,33 @@ type composeResourceModel struct {
 	// outputs are the attributes below.
 	contractComposeName
 
-	ID               types.String `tfsdk:"id"`
-	Content          types.String `tfsdk:"content"`
-	Files            types.List   `tfsdk:"files"`
-	Name             types.String `tfsdk:"name"`
-	Profiles         types.List   `tfsdk:"profiles"`
-	Env              types.Map    `tfsdk:"env"`
-	EnvFile          types.List   `tfsdk:"env_file"`
-	ProjectDirectory types.String `tfsdk:"project_directory"`
-	Mode             types.String `tfsdk:"mode"`
-	Wait             types.Bool   `tfsdk:"wait"`
+	ID               types.String  `tfsdk:"id"`
+	Content          types.String  `tfsdk:"content"`
+	Files            types.List    `tfsdk:"files"`
+	Name             types.String  `tfsdk:"name"`
+	Profiles         types.List    `tfsdk:"profiles"`
+	Env              types.Map     `tfsdk:"env"`
+	EnvFile          types.List    `tfsdk:"env_file"`
+	ProjectDirectory types.String  `tfsdk:"project_directory"`
+	Mode             types.String  `tfsdk:"mode"`
+	Wait             types.Bool    `tfsdk:"wait"`
 	WaitTimeout      durationValue `tfsdk:"wait_timeout"`
-	KeepVolumes      types.Bool   `tfsdk:"keep_volumes"`
-	RemoveOrphans    types.Bool   `tfsdk:"remove_orphans"`
-	SpecHash         types.String `tfsdk:"spec_hash"`
-	Services         types.Map    `tfsdk:"services"`
-	Networks         types.Map    `tfsdk:"networks"`
-	Volumes          types.Map    `tfsdk:"volumes"`
-	Labels           types.Map    `tfsdk:"labels"`
-	ConfigFiles      types.List   `tfsdk:"config_files"`
-	Configs          types.Map    `tfsdk:"configs"`
-	Secrets          types.Map    `tfsdk:"secrets"`
-	Models           types.Map    `tfsdk:"models"`
-	Jobs             types.Map    `tfsdk:"jobs"`
-	NetworkNames     types.Map    `tfsdk:"network_names"`
-	ContainerNames   types.Map    `tfsdk:"container_names"`
-	ImageRefs        types.Map    `tfsdk:"image_refs"`
-	Adopt            types.Bool   `tfsdk:"adopt"`
+	KeepVolumes      types.Bool    `tfsdk:"keep_volumes"`
+	RemoveOrphans    types.Bool    `tfsdk:"remove_orphans"`
+	SpecHash         types.String  `tfsdk:"spec_hash"`
+	Services         types.Map     `tfsdk:"services"`
+	Networks         types.Map     `tfsdk:"networks"`
+	Volumes          types.Map     `tfsdk:"volumes"`
+	Labels           types.Map     `tfsdk:"labels"`
+	ConfigFiles      types.List    `tfsdk:"config_files"`
+	Configs          types.Map     `tfsdk:"configs"`
+	Secrets          types.Map     `tfsdk:"secrets"`
+	Models           types.Map     `tfsdk:"models"`
+	Jobs             types.Map     `tfsdk:"jobs"`
+	NetworkNames     types.Map     `tfsdk:"network_names"`
+	ContainerNames   types.Map     `tfsdk:"container_names"`
+	ImageRefs        types.Map     `tfsdk:"image_refs"`
+	Adopt            types.Bool    `tfsdk:"adopt"`
 }
 
 var composeServicesType = types.MapType{ElemType: types.ListType{ElemType: types.StringType}}

@@ -211,3 +211,72 @@ func containerSecurityOptRead(prior types.Set, got []string) types.Set {
 	}
 	return containerSetValue(prior, got)
 }
+
+// ctrSystemPathsUnconfined is the security_opt entry the docker CLI handles
+// client-side (`--security-opt systempaths=unconfined`).
+const ctrSystemPathsUnconfined = "systempaths=unconfined"
+
+// containerApplySystemPaths mirrors the docker CLI: a "systempaths=unconfined"
+// security option is not sent to the daemon. It becomes HostConfig.MaskedPaths
+// and ReadonlyPaths set to empty, non-nil slices (serialized as []), which is
+// what disables the default masked and read-only paths. Explicit non-empty
+// masked_paths / readonly_paths from the configuration are left alone.
+func containerApplySystemPaths(hc *container.HostConfig) {
+	kept := hc.SecurityOpt[:0:0]
+	found := false
+	for _, o := range hc.SecurityOpt {
+		if strings.TrimSpace(o) == ctrSystemPathsUnconfined {
+			found = true
+			continue
+		}
+		kept = append(kept, o)
+	}
+	if !found {
+		return
+	}
+	if len(kept) == 0 {
+		kept = nil
+	}
+	hc.SecurityOpt = kept
+	if len(hc.MaskedPaths) == 0 {
+		hc.MaskedPaths = []string{}
+	}
+	if len(hc.ReadonlyPaths) == 0 {
+		hc.ReadonlyPaths = []string{}
+	}
+}
+
+// containerSecurityOptReadHC reports security_opt from an inspect result.
+//   - systempaths=unconfined is never echoed by the daemon (it is applied as
+//     empty MaskedPaths and ReadonlyPaths). When the prior set holds it and both
+//     lists are empty, it is added back so the plan stays empty. Chosen over
+//     reconstructing it from empty lists alone: an import cannot tell it from an
+//     explicit empty masked_paths, and a configured value is the safe source.
+//   - With no prior security_opt, the "label=disable" a privileged container
+//     gets from the daemon is not reported (the plan left the attribute null).
+func containerSecurityOptReadHC(prior types.Set, hc *container.HostConfig) types.Set {
+	got := append([]string(nil), hc.SecurityOpt...)
+	if containerKnown(prior) {
+		for _, o := range containerSetStrings(prior) {
+			if strings.TrimSpace(o) == ctrSystemPathsUnconfined && hc.MaskedPaths != nil && len(hc.MaskedPaths) == 0 &&
+				hc.ReadonlyPaths != nil && len(hc.ReadonlyPaths) == 0 {
+				got = append(got, o)
+				break
+			}
+		}
+	} else if hc.Privileged && len(got) == 1 && got[0] == "label=disable" {
+		got = nil
+	}
+	return containerSecurityOptRead(prior, got)
+}
+
+// containerHostnameReadHC reports hostname. In host and container:<name>
+// network modes the daemon reports the host's (or the joined container's)
+// hostname for a container whose hostname was not set; that is not reported
+// when the prior hostname is null.
+func containerHostnameReadHC(prior types.String, got, containerID, networkMode string) types.String {
+	if !containerKnown(prior) && (networkMode == "host" || strings.HasPrefix(networkMode, "container:")) {
+		return types.StringNull()
+	}
+	return containerHostnameRead(prior, got, containerID)
+}

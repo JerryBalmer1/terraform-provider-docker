@@ -53,7 +53,7 @@ type svcSpecModel struct {
 	CapDrop          types.Set        `tfsdk:"cap_drop"`
 	Sysctls          types.Map        `tfsdk:"sysctls"`
 	Ulimits          []svcUlimitModel `tfsdk:"ulimits"`
-	StopGracePeriod  durationValue     `tfsdk:"stop_grace_period"`
+	StopGracePeriod  durationValue    `tfsdk:"stop_grace_period"`
 	ForceUpdate      types.Int64      `tfsdk:"force_update"`
 
 	// Pass 5 additions (renames.json gap rows; upstream ContainerSpec /
@@ -202,17 +202,17 @@ type svcConfigRefModel struct {
 
 type svcUpdateModel struct {
 	Parallelism     types.Int64   `tfsdk:"parallelism"`
-	Delay           durationValue  `tfsdk:"delay"`
+	Delay           durationValue `tfsdk:"delay"`
 	FailureAction   types.String  `tfsdk:"failure_action"`
-	Monitor         durationValue  `tfsdk:"monitor"`
+	Monitor         durationValue `tfsdk:"monitor"`
 	MaxFailureRatio types.Float64 `tfsdk:"max_failure_ratio"`
 	Order           types.String  `tfsdk:"order"`
 }
 
 type svcRestartModel struct {
-	Condition   types.String `tfsdk:"condition"`
+	Condition   types.String  `tfsdk:"condition"`
 	Delay       durationValue `tfsdk:"delay"`
-	MaxAttempts types.Int64  `tfsdk:"max_attempts"`
+	MaxAttempts types.Int64   `tfsdk:"max_attempts"`
 	Window      durationValue `tfsdk:"window"`
 }
 
@@ -268,12 +268,12 @@ type svcResourceAmountModel struct {
 }
 
 type svcHealthModel struct {
-	Test          types.List   `tfsdk:"test"`
+	Test          types.List    `tfsdk:"test"`
 	Interval      durationValue `tfsdk:"interval"`
 	Timeout       durationValue `tfsdk:"timeout"`
 	StartPeriod   durationValue `tfsdk:"start_period"`
 	StartInterval durationValue `tfsdk:"start_interval"`
-	Retries       types.Int64  `tfsdk:"retries"`
+	Retries       types.Int64   `tfsdk:"retries"`
 }
 
 type svcLoggingModel struct {

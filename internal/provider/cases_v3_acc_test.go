@@ -229,8 +229,8 @@ resource "docker_volume" "v" {
 }
 
 // TestAccCasesV3_containerNetworkMode: kreuzwerker v3.7.0 #773 (id v3.7.0-773), network_mode = "bridge" reaches
-// HostConfig.NetworkMode and plans empty. The host and container:<name> modes are pinned by
-// TestAccCasesV3_containerNetworkModeHostGap (memory_reservation is covered by TestContainerUpdateMemoryCapability).
+// HostConfig.NetworkMode and plans empty. The host and container:<name> modes are covered by
+// TestAccCasesV3_containerNetworkModeHost (memory_reservation is covered by TestContainerUpdateMemoryCapability).
 func TestAccCasesV3_containerNetworkMode(t *testing.T) {
 	testAccPreCheck(t)
 	name := acctest.RandomWithPrefix("tfacc-cv3nm")
@@ -261,13 +261,12 @@ resource "docker_container" "bridge" {
 	})
 }
 
-// TestAccCasesV3_containerNetworkModeHostGap: kreuzwerker v3.7.0 #773 (id v3.7.0-773), GAP: with network_mode = "host"
-// or "container:<name>" the daemon reports a hostname the provider left null at plan time, so apply fails with
-// "Provider produced inconsistent result ... .hostname: was null". The test pins that current behaviour; when the
-// provider marks hostname computed under those modes, turn this into a success test and answer the row yes.
-func TestAccCasesV3_containerNetworkModeHostGap(t *testing.T) {
+// TestAccCasesV3_containerNetworkModeHost: kreuzwerker v3.7.0 #773 (id v3.7.0-773), network_mode = "host" and
+// "container:<name>" apply (the hostname the daemon reports is not reported when hostname is unset), reach
+// HostConfig.NetworkMode and plan empty.
+func TestAccCasesV3_containerNetworkModeHost(t *testing.T) {
 	testAccPreCheck(t)
-	base := acctest.RandomWithPrefix("tfacc-cv3nmg")
+	base := acctest.RandomWithPrefix("tfacc-cv3nmh")
 	hAccTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		CheckDestroy:             ctrP3CheckDestroy(t),
@@ -286,7 +285,24 @@ resource "docker_container" "joined" {
   network_mode = "container:${docker_container.host.name}"
 }
 `, base),
-			ExpectError: regexp.MustCompile(`(?s)inconsistent result after apply.*hostname: was null`),
+			ConfigPlanChecks: casesV3EmptyPlan,
+			Check: func(s *terraform.State) error {
+				h, err := ctrP3Inspect(t, s, "docker_container.host")
+				if err != nil {
+					return err
+				}
+				if got := string(h.HostConfig.NetworkMode); got != "host" {
+					return fmt.Errorf("host: HostConfig.NetworkMode = %q, want host", got)
+				}
+				j, err := ctrP3Inspect(t, s, "docker_container.joined")
+				if err != nil {
+					return err
+				}
+				if got := string(j.HostConfig.NetworkMode); got != "container:"+h.ID {
+					return fmt.Errorf("joined: HostConfig.NetworkMode = %q, want container:%s", got, h.ID)
+				}
+				return nil
+			},
 		}},
 	})
 }

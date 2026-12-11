@@ -24,6 +24,9 @@ type svcConvergeState struct {
 	Fatal error
 	// TaskErrors are the distinct Status.Err of failed/rejected tasks.
 	TaskErrors []string
+	// FailedTaskIDs are the IDs of the tasks behind TaskErrors, in the same
+	// order (used to read their logs).
+	FailedTaskIDs []string
 	// Job is set for job modes: Running then counts completed tasks.
 	Job bool
 }
@@ -37,6 +40,7 @@ func svcConvergeCheck(tasks []swarm.Task, replicas int, us *swarm.UpdateStatus, 
 	st := svcConvergeState{Want: replicas}
 	desired := 0
 	errs := map[string]bool{}
+	ids := map[string]string{}
 	for _, t := range tasks {
 		if t.DesiredState == swarm.TaskStateRunning {
 			desired++
@@ -51,7 +55,9 @@ func svcConvergeCheck(tasks []swarm.Task, replicas int, us *swarm.UpdateStatus, 
 				msg = t.Status.Message
 			}
 			if msg != "" {
-				errs[fmt.Sprintf("task %s (%s): %s", svcShortID(t.ID), t.Status.State, msg)] = true
+				e := fmt.Sprintf("task %s (%s): %s", svcShortID(t.ID), t.Status.State, msg)
+				errs[e] = true
+				ids[e] = t.ID
 			}
 		}
 	}
@@ -59,6 +65,9 @@ func svcConvergeCheck(tasks []swarm.Task, replicas int, us *swarm.UpdateStatus, 
 		st.TaskErrors = append(st.TaskErrors, e)
 	}
 	sort.Strings(st.TaskErrors)
+	for _, e := range st.TaskErrors {
+		st.FailedTaskIDs = append(st.FailedTaskIDs, ids[e])
+	}
 	if replicas < 0 {
 		st.Want = desired
 	}
@@ -98,6 +107,7 @@ func svcJobConvergeCheck(tasks []swarm.Task, svc swarm.Service) svcConvergeState
 		iter = &i
 	}
 	errs := map[string]bool{}
+	ids := map[string]string{}
 	current, pending := 0, 0
 	for _, t := range tasks {
 		if iter != nil && (t.JobIteration == nil || t.JobIteration.Index != *iter) {
@@ -113,7 +123,9 @@ func svcJobConvergeCheck(tasks []swarm.Task, svc swarm.Service) svcConvergeState
 				msg = t.Status.Message
 			}
 			if msg != "" {
-				errs[fmt.Sprintf("task %s (%s): %s", svcShortID(t.ID), t.Status.State, msg)] = true
+				e := fmt.Sprintf("task %s (%s): %s", svcShortID(t.ID), t.Status.State, msg)
+				errs[e] = true
+				ids[e] = t.ID
 			}
 		case swarm.TaskStateShutdown, swarm.TaskStateOrphaned, swarm.TaskStateRemove:
 		default:
@@ -124,6 +136,9 @@ func svcJobConvergeCheck(tasks []swarm.Task, svc swarm.Service) svcConvergeState
 		st.TaskErrors = append(st.TaskErrors, e)
 	}
 	sort.Strings(st.TaskErrors)
+	for _, e := range st.TaskErrors {
+		st.FailedTaskIDs = append(st.FailedTaskIDs, ids[e])
+	}
 	if j := svc.Spec.Mode.ReplicatedJob; j != nil {
 		want := uint64(1)
 		if j.MaxConcurrent != nil {
@@ -164,6 +179,7 @@ func svcWaitConverged(ctx context.Context, c *client.Client, id string, cfg *svc
 	// One deadline for both waits: first let swarm finish applying the spec
 	// (so the task check below does not pass on the old tasks before the
 	// rollout starts), then wait for the tasks.
+	parent := ctx
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	settleEvery := svcSettleMinInterval
@@ -203,7 +219,7 @@ func svcWaitConverged(ctx context.Context, c *client.Client, id string, cfg *svc
 		tasks := tasksRes.Items
 		last = svcConvergeCheck(tasks, replicas, svc.UpdateStatus, svc.UpdatedAt)
 		if last.Fatal != nil {
-			return false, svcConvergeError(last.Fatal, last)
+			return false, svcConvergeErrorLogs(parent, c, last.Fatal, last)
 		}
 		return last.Done, nil
 	})
@@ -215,7 +231,7 @@ func svcWaitConverged(ctx context.Context, c *client.Client, id string, cfg *svc
 		if last.Job {
 			what = "completed"
 		}
-		return svcConvergeError(fmt.Errorf("service %s did not converge: %d/%d tasks %s: %w", id, last.Running, last.Want, what, werr), last)
+		return svcConvergeErrorLogs(parent, c, fmt.Errorf("service %s did not converge: %d/%d tasks %s: %w", id, last.Running, last.Want, what, werr), last)
 	}
 	return werr
 }

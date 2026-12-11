@@ -539,7 +539,7 @@ func (r *imageResource) build(ctx context.Context, plan *imageResourceModel) (im
 		return out, diags
 	}
 	tflog.Info(ctx, "building image", map[string]any{"name": plan.Name.ValueString(), "context": b.Context.ValueString(), "files": len(bc.Files)})
-	tarStream := imgTarReader(bc)
+	tarStream := imgGzipTarReader(bc)
 	defer tarStream.Close()
 	id, cdiags := imgRunClassicBuild(ctx, r.pd.Client, plan.Name.ValueString(), tarStream, opts)
 	diags.Append(cdiags...)

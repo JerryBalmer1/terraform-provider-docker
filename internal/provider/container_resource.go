@@ -87,7 +87,7 @@ type containerResourceModel struct {
 	CPUQuota             types.Int64                `tfsdk:"cpu_quota"`
 	CpusetCpus           types.String               `tfsdk:"cpuset_cpus"`
 	Wait                 types.Bool                 `tfsdk:"wait"`
-	WaitTimeout          durationValue               `tfsdk:"wait_timeout"`
+	WaitTimeout          durationValue              `tfsdk:"wait_timeout"`
 	Running              types.Bool                 `tfsdk:"running"`
 	ExitCode             types.Int64                `tfsdk:"exit_code"`
 	Hostname             types.String               `tfsdk:"hostname"`
@@ -596,6 +596,7 @@ func containerBuildCreate(ctx context.Context, m containerResourceModel, diags *
 	}
 	ctrApplyGap(ctx, m, cfg, hc, diags)
 	ctrApplyP53(ctx, m, cfg, hc, diags)
+	containerApplySystemPaths(hc)
 
 	netCfg, mode := ctrNetworkingConfig(ctx, ctrNetworksFrom(ctx, m.Networks, diags), m.NetworkMode.ValueString(), diags)
 	hc.NetworkMode = container.NetworkMode(mode)
@@ -902,7 +903,7 @@ func containerFromInspect(insp container.InspectResponse, imgCfg *container.Conf
 	out.CPUShares = containerInt64Read(prior.CPUShares, hc.CPUShares)
 	out.NanoCPUs = containerInt64Read(prior.NanoCPUs, hc.NanoCPUs)
 
-	out.Hostname = containerHostnameRead(prior.Hostname, cfg.Hostname, out.ID.ValueString())
+	out.Hostname = containerHostnameReadHC(prior.Hostname, cfg.Hostname, out.ID.ValueString(), string(hc.NetworkMode))
 	out.DNS = containerListRead(prior.DNS, addrStrings(hc.DNS), nil)
 	out.DNSSearch = containerListRead(prior.DNSSearch, hc.DNSSearch, nil)
 	out.ExtraHosts = containerListRead(prior.ExtraHosts, hc.ExtraHosts, nil)
@@ -912,7 +913,7 @@ func containerFromInspect(insp container.InspectResponse, imgCfg *container.Conf
 	out.StopSignal = containerStringRead(prior.StopSignal, cfg.StopSignal, img.StopSignal)
 	out.StopTimeout = containerStopTimeoutRead(cfg.StopTimeout)
 	out.Sysctls = containerSysctlsRead(prior.Sysctls, hc.Sysctls, importing)
-	out.SecurityOpt = containerSecurityOptRead(prior.SecurityOpt, hc.SecurityOpt)
+	out.SecurityOpt = containerSecurityOptReadHC(prior.SecurityOpt, hc)
 	out.ReadOnly = types.BoolValue(hc.ReadonlyRootfs)
 	ctrReadGap(insp, cfg, hc, prior, &out, importing)
 	ctrReadP53(cfg, hc, img, prior, &out)

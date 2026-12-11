@@ -3339,7 +3339,7 @@
       "item": "engine:container",
       "attr": "masked_paths",
       "how": "auto-code",
-      "code": "container.HostConfig.MaskedPaths @ ctr_p53.go"
+      "code": "container.HostConfig.MaskedPaths @ container_extra.go, ctr_p53.go"
     },
     "engine:ContainerCreate/HostConfig/Memory": {
       "item": "engine:container",
@@ -3537,7 +3537,7 @@
       "item": "engine:container",
       "attr": "readonly_paths",
       "how": "auto-code",
-      "code": "container.HostConfig.ReadonlyPaths @ ctr_p53.go"
+      "code": "container.HostConfig.ReadonlyPaths @ container_extra.go, ctr_p53.go"
     },
     "engine:ContainerCreate/HostConfig/ReadonlyRootfs": {
       "item": "engine:container",
@@ -3567,7 +3567,7 @@
       "item": "engine:container",
       "attr": "security_opt",
       "how": "auto-code",
-      "code": "container.HostConfig.SecurityOpt @ container_resource.go"
+      "code": "container.HostConfig.SecurityOpt @ container_extra.go, container_resource.go"
     },
     "engine:ContainerCreate/HostConfig/ShmSize": {
       "item": "engine:container",

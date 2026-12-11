@@ -96,12 +96,12 @@ type ctrDriverConfigModel struct {
 }
 
 type containerHealthcheckModel struct {
-	Test          types.List   `tfsdk:"test"`
+	Test          types.List    `tfsdk:"test"`
 	Interval      durationValue `tfsdk:"interval"`
 	Timeout       durationValue `tfsdk:"timeout"`
 	StartPeriod   durationValue `tfsdk:"start_period"`
 	StartInterval durationValue `tfsdk:"start_interval"`
-	Retries       types.Int64  `tfsdk:"retries"`
+	Retries       types.Int64   `tfsdk:"retries"`
 }
 
 type containerUlimitModel struct {

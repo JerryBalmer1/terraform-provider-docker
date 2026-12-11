@@ -6,6 +6,7 @@ package provider
 
 import (
 	"archive/tar"
+	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -249,6 +250,22 @@ func imgTarReader(bc *imgBuildContext) io.ReadCloser {
 	pr, pw := io.Pipe()
 	go func() {
 		pw.CloseWithError(imgWriteTar(bc, pw))
+	}()
+	return pr
+}
+
+// imgGzipTarReader streams the build context as a gzip-compressed tar, like the
+// docker CLI does for the classic builder (the daemon detects the compression).
+// The BuildKit path keeps the plain tar: it sniffs the first tar block.
+func imgGzipTarReader(bc *imgBuildContext) io.ReadCloser {
+	pr, pw := io.Pipe()
+	go func() {
+		zw := gzip.NewWriter(pw)
+		err := imgWriteTar(bc, zw)
+		if cerr := zw.Close(); err == nil {
+			err = cerr
+		}
+		pw.CloseWithError(err)
 	}()
 	return pr
 }

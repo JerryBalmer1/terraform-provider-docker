@@ -287,7 +287,9 @@ var (
 func TestAccNetworkVerify47_transientRead(t *testing.T) {
 	testAccPreCheck(t)
 	name := acctest.RandomWithPrefix("tfacc-v47net")
-	t.Cleanup(func() { _, _ = testAccDockerClient(t).NetworkRemove(context.Background(), name, client.NetworkRemoveOptions{}) })
+	t.Cleanup(func() {
+		_, _ = testAccDockerClient(t).NetworkRemove(context.Background(), name, client.NetworkRemoveOptions{})
+	})
 	verifyTransientRead(t, fmt.Sprintf("resource \"docker_network\" \"n\" {\n  name = %q\n}\n", name), inspectNetwork,
 		func(ctx context.Context, c *client.Client) error {
 			_, err := c.NetworkRemove(ctx, name, client.NetworkRemoveOptions{})
@@ -300,7 +302,9 @@ func TestAccDockerConfigVerify47_transientRead(t *testing.T) {
 	testAccPreCheck(t)
 	_ = swarmAccManagerAddr(t)
 	name := acctest.RandomWithPrefix("tfacc-v47cfg")
-	t.Cleanup(func() { _, _ = testAccDockerClient(t).ConfigRemove(context.Background(), name, client.ConfigRemoveOptions{}) })
+	t.Cleanup(func() {
+		_, _ = testAccDockerClient(t).ConfigRemove(context.Background(), name, client.ConfigRemoveOptions{})
+	})
 	verifyTransientRead(t, fmt.Sprintf("resource \"docker_config\" \"c\" {\n  name = %q\n  data = base64encode(\"x=1\")\n}\n", name), inspectConfig,
 		func(ctx context.Context, c *client.Client) error {
 			_, err := c.ConfigRemove(ctx, name, client.ConfigRemoveOptions{})
@@ -313,7 +317,9 @@ func TestAccSecretVerify47_transientRead(t *testing.T) {
 	testAccPreCheck(t)
 	_ = swarmAccManagerAddr(t)
 	name := acctest.RandomWithPrefix("tfacc-v47sec")
-	t.Cleanup(func() { _, _ = testAccDockerClient(t).SecretRemove(context.Background(), name, client.SecretRemoveOptions{}) })
+	t.Cleanup(func() {
+		_, _ = testAccDockerClient(t).SecretRemove(context.Background(), name, client.SecretRemoveOptions{})
+	})
 	verifyTransientRead(t, fmt.Sprintf("resource \"docker_secret\" \"s\" {\n  name = %q\n  data = base64encode(\"pw\")\n}\n", name), inspectSecret,
 		func(ctx context.Context, c *client.Client) error {
 			_, err := c.SecretRemove(ctx, name, client.SecretRemoveOptions{})

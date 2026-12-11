@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sync"
 	"time"
 
@@ -30,7 +31,17 @@ import (
 	"github.com/moby/moby/client/pkg/versions"
 )
 
-const defaultDockerHost = "unix:///var/run/docker.sock"
+// defaultDockerHost is the built-in default for the running OS.
+var defaultDockerHost = defaultDockerHostFor(runtime.GOOS)
+
+// defaultDockerHostFor returns the built-in default Docker host for an OS name
+// (runtime.GOOS values): the named pipe on Windows, the unix socket elsewhere.
+func defaultDockerHostFor(goos string) string {
+	if goos == "windows" {
+		return "npipe:////./pipe/docker_engine"
+	}
+	return "unix:///var/run/docker.sock"
+}
 
 // daemonCheckTimeout bounds the Configure-time ping (plus the SSH connect
 // timeout for ssh:// hosts).
@@ -152,7 +163,7 @@ func (p *dockerProvider) Schema(_ context.Context, _ provider.SchemaRequest, res
 			"(`DOCKER_CONFIG`, else `~/.docker/config.json`); else anonymous. Inside a docker config: `credHelpers[<registry>]`, then " +
 			"`credsStore` (both need `allow_credential_helpers`), then `auths`.\n\n" +
 			"Endpoint precedence: `host`, then the `ssh` block's `host`, then `context`, then `DOCKER_HOST`, then `DOCKER_CONTEXT`, " +
-			"then `currentContext` in the docker `config.json`, then `" + defaultDockerHost + "`.\n\n" +
+			"then `currentContext` in the docker `config.json`, then the built-in default (`unix:///var/run/docker.sock`, or `npipe:////./pipe/docker_engine` on Windows).\n\n" +
 			"Daemon check: unless `disable_docker_daemon_check = true`, Configure pings the daemon once (`GET /_ping`, " +
 			daemonCheckTimeout.String() + " timeout). A daemon that does not answer is a *warning*, never an error, so validate and plan " +
 			"work offline; the warning says which of these it was: not reachable (naming the host and where it came from: `host`, the " +
@@ -165,7 +176,7 @@ func (p *dockerProvider) Schema(_ context.Context, _ provider.SchemaRequest, res
 				Optional: true,
 				MarkdownDescription: "Docker daemon address, e.g. `unix:///var/run/docker.sock`, `npipe:////./pipe/docker_engine`, `tcp://10.0.0.5:2376` " +
 					"or `ssh://user@10.0.0.5[:port]` (see the `ssh` block). Environment: `DOCKER_HOST`. Wins over `context`. " +
-					"Default: the Docker context, else `" + defaultDockerHost + "`.",
+					"Default: the Docker context, else `unix:///var/run/docker.sock`, or `npipe:////./pipe/docker_engine` on Windows.",
 			},
 			"api_version": schema.StringAttribute{
 				Optional:            true,

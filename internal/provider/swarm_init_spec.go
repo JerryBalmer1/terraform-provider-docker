@@ -37,7 +37,7 @@ type swarmDispatcherModel struct {
 }
 
 type swarmCAConfigModel struct {
-	NodeCertExpiry durationValue           `tfsdk:"node_cert_expiry"`
+	NodeCertExpiry durationValue          `tfsdk:"node_cert_expiry"`
 	ExternalCAs    []swarmExternalCAModel `tfsdk:"external_cas"`
 }
 

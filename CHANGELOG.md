@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `docker_tag` supports `terraform import` (and resource identity): the import ID is `SOURCE_IMAGE,TARGET_IMAGE` (`terraform import docker_tag.release "busybox:1.36,registry.example.com/busybox:release"`), or an `import` block with `identity = { source_image = ..., target_image = ... }`. Read checks that the target tag exists and points at the image the source names. Every registered resource now supports import.
 
+### Changed
+
+- The default Docker host is `npipe:////./pipe/docker_engine` on Windows and `unix:///var/run/docker.sock` elsewhere (kreuzwerker #427). It used to be the unix socket on every OS, so a Windows run without `host` or `DOCKER_HOST` could not connect. The choice lives in one function that takes the OS name.
+- `docker_image` (classic builder): the build context is gzip-compressed before it is sent to the daemon (kreuzwerker #461). The BuildKit path is unchanged.
+
 ### Fixed
 
 - A TLS failure reaching the daemon through an HTTP proxy (`HTTPS_PROXY`) now carries the provider's "TLS failure talking to the Docker daemon" diagnostic on every operation, not only at Configure, and says the connection went through a proxy, naming the proxy host and port (never the proxy URL's user name or password). Behind a proxy `http.Transport` runs the handshake itself, so the provider's TLS dialer was never called and the raw x509 error showed; certificate verification now runs in the transport's `VerifyConnection` when a proxy applies. Closes the diagnostic gap `tls-through-http-proxy`.
@@ -26,6 +31,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `docker_compose` (both modes): an error from expanding a service no longer repeats the service prefix. A `pre_start` error read `service web: service web: pre_start[0]: ...` (and a failing `pre_start` step `service web: service web: pre_start[0]: service web: ...`); it now reads `service web: pre_start[0]: ...`. The same doubling is gone from the other errors raised while expanding a service in local mode (`dns`, `mac_address`, pull policy and the other per-service checks; a network endpoint error now reads `service web: network <name>: ...`) and in swarm mode (`dns`, credential spec). Hook errors raised while a project is applied (`container <name>: post_start[<n>]: ...`) never had the doubling.
 
 - Every duration attribute plans no change when only the spelling of the value changes (kreuzwerker #1011). Editing a configuration from `60s` to `1m` (or `1m0s`, `120s` to `2m`) used to plan an in-place update on `docker_container` `healthcheck` `interval` / `start_period`, on `docker_service` `update_config.delay` and on every other duration; the state keeps the spelling you wrote. The duration attributes of `docker_container` (`healthcheck`, `wait_timeout`), `docker_service` (`stop_grace_period`, `restart_policy`, `healthcheck`, `update_config`, `rollback_config`, `converge_config`), `docker_compose` (`wait_timeout`), `docker_swarm_init` (`dispatcher.heartbeat_period`, `ca_config.node_cert_expiry`) and `docker_swarm_node` `ssh.connect_timeout` (and the provider's `ssh.connect_timeout`) use one string type with Terraform semantic equality; a unit test walks every resource schema and fails on a duration attribute without it.
+
+- `docker_container`: `privileged = true` without `security_opt` no longer fails apply with "Provider produced inconsistent result ... .security_opt: was null". The `label=disable` option the daemon adds to a privileged container is not reported back when `security_opt` is unset.
+- `docker_container`: `network_mode = "host"` and `network_mode = "container:<name>"` no longer fail apply with "inconsistent result ... .hostname: was null". The hostname the daemon reports under those modes is not reported back when `hostname` is unset.
+- `docker_container`: a `security_opts` entry `systempaths=unconfined` is no longer sent to the daemon as written. Like the docker CLI it becomes empty `MaskedPaths` and `ReadonlyPaths` (kreuzwerker #796), and the plan stays empty.
+- `docker_service`: a converge failure now adds the last 20 log lines of each failed task, for at most 3 tasks, to the error (kreuzwerker #959). Reading the logs is best-effort and never hides the original error.
 
 ## [0.1.1] (2026-11-11)
 

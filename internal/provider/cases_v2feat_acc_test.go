@@ -5,7 +5,6 @@ package provider
 
 import (
 	"fmt"
-	"regexp"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -17,8 +16,8 @@ import (
 
 // TestAccCasesV2Feat_privileged covers v2.8.0-add-privileged-option-to-docker-containe and
 // v2.8.0-add-privileged-option-to-docker-containe-2: privileged = true shows as HostConfig.Privileged on the daemon.
-// security_opt is set explicitly because the daemon adds label=disable to a privileged container; the unset case is
-// pinned by TestAccCasesV2Feat_privilegedGap.
+// security_opt is set explicitly here; the unset case is
+// TestAccCasesV2Feat_privilegedNoSecurityOpt.
 func TestAccCasesV2Feat_privileged(t *testing.T) {
 	testAccPreCheck(t)
 	name := acctest.RandomWithPrefix("tfacc-cv2epriv")
@@ -50,13 +49,11 @@ resource "docker_container" "c" {
 	})
 }
 
-// TestAccCasesV2Feat_privilegedGap covers v2.8.0-add-privileged-option-to-docker-containe(-2), GAP: privileged = true
-// without security_opt fails to apply, because the daemon adds security_opt = ["label=disable"] that the plan left
-// null ("Provider produced inconsistent result ... .security_opt: was null"). Pins the current behaviour; when
-// security_opt is computed under privileged, turn this into a success test and answer both rows yes.
-func TestAccCasesV2Feat_privilegedGap(t *testing.T) {
+// TestAccCasesV2Feat_privilegedNoSecurityOpt covers v2.8.0-add-privileged-option-to-docker-containe(-2): privileged = true
+// without security_opt applies (the label=disable the daemon adds is not reported) and plans empty.
+func TestAccCasesV2Feat_privilegedNoSecurityOpt(t *testing.T) {
 	testAccPreCheck(t)
-	name := acctest.RandomWithPrefix("tfacc-cv2eprivg")
+	name := acctest.RandomWithPrefix("tfacc-cv2eprivn")
 	hAccTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		CheckDestroy:             ctrP3CheckDestroy(t),
@@ -69,7 +66,17 @@ resource "docker_container" "c" {
   privileged = true
 }
 `, name),
-			ExpectError: regexp.MustCompile(`(?s)inconsistent result after apply.*security_opt: was null`),
+			ConfigPlanChecks: casesV4EmptyPlan,
+			Check: func(s *terraform.State) error {
+				insp, err := ctrP3Inspect(t, s, "docker_container.c")
+				if err != nil {
+					return err
+				}
+				if !insp.HostConfig.Privileged {
+					return fmt.Errorf("HostConfig.Privileged = false, want true")
+				}
+				return nil
+			},
 		}},
 	})
 }

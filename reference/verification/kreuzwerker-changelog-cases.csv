@@ -6,7 +6,7 @@ v4.7.0,2026-11-11,Fix,read cpus back without replacing the container (#1017),101
 v4.7.0,2026-11-11,Fix,keep all device IDs in gpus (#1020),1020,yes,TestVerify47_deviceIDsKept,v4.7.0-1020
 v4.6.0,2026-09-01,Feat,Add support for device_cgroup_rules in docker_container (#976),976,yes,TestAccContainerVerify_oomAndDeviceCgroupRules,v4.6.0-976
 v4.6.0,2026-09-01,Feat,Support owner and group on container uploads (#997),997,yes,"TestAccContainerVerify_filesOwner, TestContainerUploadTar",v4.6.0-997
-v4.6.0,2026-09-01,Fix,surface failed task logs on service converge timeout (#959),959,no,"Converge failure lists the failed tasks' Status.Err (svcConvergeError, TestServiceConvergeErrorNamesTasks) but never reads the task containers' logs; kreuzwerker fetches ContainerLogs of failed tasks before deleting the service.",v4.6.0-959
+v4.6.0,2026-09-01,Fix,surface failed task logs on service converge timeout (#959),959,yes,"TestServiceConvergeErrorLogsTail, TestAccServiceConvergeFailureLogs",v4.6.0-959
 v4.6.0,2026-09-01,Fix,keep docker_compose version labels non-empty (#964),964,n-a,Their bug was an empty com.docker.compose.version label from missing Go build info; this provider never stamps that label on containers (only on images via action_compose_images annotations) and the compose parity test ignores it by design.,v4.6.0-964
 v4.6.0,2026-09-01,Fix,changing healthcheck should recreate container (#989),989,yes,TestAccCasesV4_healthcheckChangeReplaces,v4.6.0-989
 v4.5.0,2026-06-18,Feat,Add no_compose build tag to allow cross-compile without CGO (#937),937,n-a,"Build-tag/CGO issue of their embedded compose library; this provider is pure Go, never shells out, builds with CGO_ENABLED=0 (.goreleaser.yml).",v4.5.0-937
@@ -54,11 +54,11 @@ v3.8.0,2025-10-08,Feat,Implement docker cluster volume (#793),793,yes,"TestAccOb
 v3.8.0,2025-10-08,Feat,implement mac_address for networks_advanced (#794),794,yes,"TestAccContainerVerify_macAddress (per-network mac_address), TestCtrNetInputsEqual",v3.8.0-794
 v3.8.0,2025-10-08,Feat,Add build option for additional contexts (#798),798,yes,TestAccCasesV3_imageBuildAdditionalContexts,v3.8.0-798
 v3.8.0,2025-10-08,Feat,Add build attribute for docker_registry_image (#805),805,n-a,"Dropped by decision: docker_registry_image has no build block; build with docker_image, push with docker_registry_image (renames.json).",v3.8.0-805
-v3.8.0,2025-10-08,Fix,omit sending systempaths=unconfied to daemon (#796),796,no,"security_opts is passed to HostConfig.SecurityOpt as written; systempaths=unconfined is not stripped nor turned into empty MaskedPaths/ReadonlyPaths as kreuzwerker's parseSystemPaths does, so it goes to the daemon.",v3.8.0-796
+v3.8.0,2025-10-08,Fix,omit sending systempaths=unconfied to daemon (#796),796,yes,TestContainerApplySystemPaths,v3.8.0-796
 v3.8.0,2025-10-08,Fix,Recreate builder if deleted out-of-band (#797),797,yes,TestAccCasesV3_buildxBuilderRecreatedOutOfBand,v3.8.0-797
 v3.7.0,2025-08-19,Feat,Add timeout support to docker_registry_image resource (#769),769,n-a,Dropped by decision: no per-operation timeouts block in any schema (renames.json: SDKv2 timeouts block not provided).,v3.7.0-769
 v3.7.0,2025-08-19,Feat,Implement cache_from and cache_to for docker_image (#772),772,yes,"TestBKCacheAndCSV, TestAccImageBuildKit (cache_from/cache_to)",v3.7.0-772
-v3.7.0,2025-08-19,Feat,Implement memory_reservation and network_mode enhancements (#773),773,no,"TestAccCasesV3_containerNetworkMode (bridge works), TestAccCasesV3_containerNetworkModeHostGap: network_mode host or container:<name> fails apply with ""inconsistent result: .hostname was null""; test pins it",v3.7.0-773
+v3.7.0,2025-08-19,Feat,Implement memory_reservation and network_mode enhancements (#773),773,yes,"TestAccCasesV3_containerNetworkMode, TestAccCasesV3_containerNetworkModeHost",v3.7.0-773
 v3.7.0,2025-08-19,Fix,Correctly get and set nanoCPUs for docker_container (#771),771,yes,"TestAccContainerVerify47_cpusReadBack, TestAccContainerP3_removeLimitsReplaces (nano_cpus)",v3.7.0-771
 v3.6.2,2025-06-13,Fix,Typo in cgroup_parent handling (#746),746,yes,TestAccCasesV3_containerCgroupParent,v3.6.2-746
 v3.6.2,2025-06-13,Fix,Reading non existant volume should recreate (#749),749,yes,TestAccCasesV3_volumeRecreatedOutOfBand,v3.6.2-749
@@ -88,7 +88,7 @@ v3.2.0,2025-04-16,Feat,Implement upload permissions in docker_container resource
 v3.2.0,2025-04-16,Fix,Authentication to ECR public (#690),690,yes,TestCasesV3_registryAnonymousToken (fake public.ecr.aws-style registry; real ECR not contacted),v3.2.0-690
 v3.1.0,2025-04-14,Feat,support setting cpu shares (#575),575,yes,TestAccContainerP3_removeLimitsReplaces (cpu_shares),v3.1.0-575
 v3.1.0,2025-04-14,Fix,Set correct default network driver and fix a test (#677),677,yes,TestAccNetwork_basic (driver bridge default),v3.1.0-677
-v3.1.0,2025-04-14,Fix,Compress build context before sending it to Docker (#461),461,no,"Classic build sends an uncompressed tar (image_build.go writes tar only, no gzip); kreuzwerker compresses the context before sending.",v3.1.0-461
+v3.1.0,2025-04-14,Fix,Compress build context before sending it to Docker (#461),461,yes,TestImageClassicBuildSendsGzipContext,v3.1.0-461
 v3.1.0,2025-04-14,Fix,Use build_args everywhere and update documentation (#681),681,yes,TestAccCasesV3_imageBuildArgs,v3.1.0-681
 v3.0.2,2023-03-17,Feat,add MAC address to state (#523),523,yes,TestAccContainerVerify_macAddress,v3.0.2-523
 v3.0.2,2023-03-17,Fix,Implement proxy support. (#529),529,yes,"TestAccConnectVerify_httpsProxy, TestDaemonProxyTLSDiagnostic",v3.0.2-529
@@ -118,7 +118,7 @@ v2.21.0,2022-09-05,Feat,Add image_id attribute to docker_image resource. (#450),
 v2.21.0,2022-09-05,Fix,Remove reading part of docker_tag resource. (#448),448,yes,TestCasesV2Fix_tagReadSourceGone,v2.21.0-448
 v2.21.0,2022-09-05,Fix,Replace deprecated .latest attribute with new image_id. (#453),453,n-a,"their deprecated .latest attribute replaced by image_id; ours has no .latest (docker_image attribute dropped in renames.json), docs/examples only",v2.21.0-453
 v2.20.3,2022-08-31,Fix,Adding Support for Windows Paths in Bash (#438),438,n-a,their regexp validator for a Windows-path attribute; no equivalent validator in this provider,v2.20.3-438
-v2.20.2,2022-08-10,Fix,Check the operating system for determining the default Docker socket (#427),427,no,"defaultDockerHost is the constant unix:///var/run/docker.sock on every OS (provider.go:33, client.go:64); no OS check, so on Windows without host/DOCKER_HOST/context the provider uses a unix socket instead of npipe:////./pipe/docker_engine. TestAccNpipeSmoke sets npipe explicitly",v2.20.2-427
+v2.20.2,2022-08-10,Fix,Check the operating system for determining the default Docker socket (#427),427,yes,TestDefaultDockerHostFor,v2.20.2-427
 v2.20.1,2022-08-10,Feat,Implement triggers attribute for docker_image. (#425),425,yes,TestAccCasesV2Feat_imageTriggers,v2.20.1-425
 v2.20.1,2022-08-10,Fix,Add ForceTrue to docker_image name attribute. (#421),421,yes,TestCasesV2Fix_imageNameForcesReplacement,v2.20.1-421
 v2.20.0,2022-07-28,Feat,Implement support for insecure registries (#414),414,yes,TestAccAuthRegistryImagePlainHTTPRemote and TestAccRegistryImageDataInsecureSkipVerify (plain HTTP / unverifiable TLS registries),v2.20.0-414
@@ -188,7 +188,7 @@ v2.8.0,2020-11-11,Feat,Add Issue Template,,n-a,their GitHub issue template,v2.8.
 v2.8.0,2020-11-11,Feat,Added Docker links support to the docker_container resource.,,yes,"TestCtrP53ReadHelpers (links read back from inspect as name:alias), TestAccComposeLifecycleK (links applied to HostConfig.Links)",v2.8.0-added-docker-links-support-to-the-docker
 v2.8.0,2020-11-11,Feat,Add docker container network settings to output attribute,,yes,"TestContainerFlattenNetworks (networks map gets ip_address, gateway, mac_address, ipv6 fields read from inspect)",v2.8.0-add-docker-container-network-settings-to
 v2.8.0,2020-11-11,Feat,Added support for more complexly images repos such as images on a private registry that are stored as namespace/name,,yes,TestAccRegistryImage (pushes and reads tfacc/<name> repositories on the harness registry),v2.8.0-added-support-for-more-complexly-images-
-v2.8.0,2020-11-11,Feat,Add privileged option to docker container resource,,no,"TestAccCasesV2Feat_privileged (works with explicit security_opt), TestAccCasesV2Feat_privilegedGap: privileged = true alone fails apply with ""inconsistent result: .security_opt was null"" (daemon adds label=disable); test pins it",v2.8.0-add-privileged-option-to-docker-containe
+v2.8.0,2020-11-11,Feat,Add privileged option to docker container resource,,yes,"TestAccCasesV2Feat_privileged, TestAccCasesV2Feat_privilegedNoSecurityOpt",v2.8.0-add-privileged-option-to-docker-containe
 v2.8.0,2020-11-11,Feat,Add network_mode support to docker,,yes,"TestContainerP2ExpandFlattenRoundTrip (network_mode lands in HostConfig.NetworkMode), TestContainerFlattenNetworks",v2.8.0-add-network-mode-support-to-docker
 v2.8.0,2020-11-11,Feat,Add support of custom networks in docker,,yes,"TestAccContainer_basic (networks map with aliases attached at create), TestAccContainerP5_networksInPlace (connect/disconnect in place)",v2.8.0-add-support-of-custom-networks-in-docker
 v2.8.0,2020-11-11,Feat,Add the networks entry,,yes,"TestAccContainer_basic (networks map with aliases attached at create), TestAccContainerP5_networksInPlace (connect/disconnect in place)",v2.8.0-add-the-networks-entry
@@ -196,7 +196,7 @@ v2.8.0,2020-11-11,Feat,Add Elem and Set to the network set,,n-a,Terraform SDK sc
 v2.8.0,2020-11-11,Feat,Add `destroy_grace_seconds` option to stop container before delete (#7513),7513,no,"kreuzwerker's destroy_grace_seconds is dropped (renames.json): destroy force-removes the container, stop_timeout covers graceful stops; no stop-before-delete grace attribute",v2.8.0-7513
 v2.8.0,2020-11-11,Feat,Allow Windows Docker containers to map volumes (#13584),13584,yes,TestCasesV2Feat_windowsMountPaths,v2.8.0-13584
 v2.8.0,2020-11-11,Feat,Added Docker links support to the docker_container resource.,,yes,"TestCtrP53ReadHelpers (links read back from inspect as name:alias), TestAccComposeLifecycleK (links applied to HostConfig.Links)",v2.8.0-added-docker-links-support-to-the-docker-2
-v2.8.0,2020-11-11,Feat,Add privileged option to docker container resource,,no,"TestAccCasesV2Feat_privileged (works with explicit security_opt), TestAccCasesV2Feat_privilegedGap: privileged = true alone fails apply with ""inconsistent result: .security_opt was null"" (daemon adds label=disable); test pins it",v2.8.0-add-privileged-option-to-docker-containe-2
+v2.8.0,2020-11-11,Feat,Add privileged option to docker container resource,,yes,"TestAccCasesV2Feat_privileged, TestAccCasesV2Feat_privilegedNoSecurityOpt",v2.8.0-add-privileged-option-to-docker-containe-2
 v2.8.0,2020-11-11,Feat,Add network_mode support to docker,,yes,"TestContainerP2ExpandFlattenRoundTrip (network_mode lands in HostConfig.NetworkMode), TestContainerFlattenNetworks",v2.8.0-add-network-mode-support-to-docker-2
 v2.8.0,2020-11-11,Feat,Add support of custom networks in docker,,yes,"TestAccContainer_basic (networks map with aliases attached at create), TestAccContainerP5_networksInPlace (connect/disconnect in place)",v2.8.0-add-support-of-custom-networks-in-docker-2
 v2.8.0,2020-11-11,Feat,Add the networks entry,,yes,"TestAccContainer_basic (networks map with aliases attached at create), TestAccContainerP5_networksInPlace (connect/disconnect in place)",v2.8.0-add-the-networks-entry-2
