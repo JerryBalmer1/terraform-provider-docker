@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"github.com/moby/moby/api/types/blkiodev"
 	"github.com/moby/moby/api/types/container"
 	"github.com/moby/moby/client"
 )
@@ -365,12 +366,13 @@ func verifyBlkioProbe(t *testing.T) {
 	image := regexp.MustCompile(`"([^"]+)"`).FindStringSubmatch(hAccConfig(`image = "busybox:1.36"`))[1]
 	actAccPull(t, c, image)
 	res, err := c.ContainerCreate(ctx, client.ContainerCreateOptions{Name: name, Config: &container.Config{Image: image, Cmd: []string{"true"}},
-		HostConfig: &container.HostConfig{Resources: container.Resources{BlkioWeight: 300}}})
+		HostConfig: &container.HostConfig{Resources: container.Resources{BlkioWeight: 300,
+			BlkioWeightDevice: []*blkiodev.WeightDevice{{Path: "/dev/null", Weight: 200}}}}})
 	if err != nil {
 		t.Skipf("daemon rejects BlkioWeight: %v", err)
 	}
 	defer c.ContainerRemove(ctx, res.ID, client.ContainerRemoveOptions{Force: true})
 	if _, err := c.ContainerStart(ctx, res.ID, client.ContainerStartOptions{}); err != nil {
-		t.Skipf("daemon cannot start a container with a block IO weight (no io.weight cgroup file): %v", err)
+		t.Skipf("daemon cannot start a container with a block IO weight or weight device (no io.weight / io.bfq.weight cgroup file: \"operation not supported\"): %v", err)
 	}
 }
