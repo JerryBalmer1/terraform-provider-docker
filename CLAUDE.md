@@ -114,7 +114,7 @@ Linux and macOS, so the same tasks work there (the harness script `Invoke-E2E.ps
 
 ```
 Invoke-Build ?                   # list tasks
-Invoke-Build                     # default: Build, Vet, Test, GenSkillCheck, InventoryCheck, InventoryValidate, RegistryCheck, ContractCheck, DocCountsCheck, FieldCoverage, ExampleCoverage, ManualTaskCheck
+Invoke-Build                     # default: Build, Vet, Test, GenSkillCheck, InventoryCheck, InventoryValidate, RegistryCheck, ContractCheck, DocCountsCheck, FieldCoverage, ExampleCoverage, ManualTaskCheck, CasesCheck
 Invoke-Build ContractGen         # regenerate internal/provider/contract_gen.go (outputs contract) from the inventory
 Invoke-Build RegistryGen         # regenerate internal/provider/registry_gen.go from reference/inventory.json
 Invoke-Build StubReport          # list STUB(pass5) stubs (fail) and PARTIAL(pass5) sub-feature gaps (listed)
@@ -129,6 +129,7 @@ Invoke-Build ExampleTests        # every examples/**/<name>.tests.ps1 through Pe
 Invoke-Build ExampleValidate     # example tests as a validate-only dry run (no harness); ExampleModuleTest: the TfDockerTest module's own Pester tests
 Invoke-Build ExampleCoverage     # every registered type has an example and a test, or a deferred.d/examples.json entry (default task)
 Invoke-Build ManualTaskCheck     # no task in the default task, $PreReleaseTasks or CI depends on an underscore task (default task)
+Invoke-Build CasesCheck          # kreuzwerker-changelog-cases.csv: no blank answer, every Test named by a yes row exists, .md fresh (default task)
 Invoke-Build EngineMatrix        # smoke set on the newest 25.x-28.x dind tags and the rootless variant (HARNESS_DIND_TAG), one result line per engine in test/harness/.logs/enginematrix/results.txt; never fails on a failing engine
 Invoke-Build PairwiseTest        # tools/pairwise configs applied on the dind harness: inspect vs state, empty second plan, destroy; output under test/harness/.logs/pairwise (PairwiseGen: configs only)
 Invoke-Build _List               # manual scenarios (test/__manual); then _Up [-Swarm], _Init/_Plan/_Apply/_Destroy -Scenario <name>, _Down

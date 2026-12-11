@@ -13,6 +13,7 @@ repo root (generated).
 | `sources-links.md` | by hand | Where the latest upstream information and the issue trackers live. |
 | `AGENT-PROMPT.md` | by hand | The prompt for one verification lane. |
 | `build-matrix.py`, `verification.py` | | The two generators. |
+| `cases-check.py` | | `Invoke-Build CasesCheck`: blank answers, missing Test names in yes rows, stale cases .md. |
 
 ```powershell
 Invoke-Build Verification        # rebuild the matrix (needs the kreuzwerker clone in temp/), seed results/, validate, write VERIFICATION.md

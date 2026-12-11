@@ -7,7 +7,7 @@
     which picks up this *.build.ps1 file automatically:
 
         Invoke-Build ?                  # list tasks with their synopses
-        Invoke-Build                    # default task: Build, Vet, Test, GenSkillCheck, InventoryCheck, InventoryValidate, RegistryCheck, ContractCheck, DocCountsCheck, FieldCoverage, ExampleCoverage, ManualTaskCheck
+        Invoke-Build                    # default task: Build, Vet, Test, GenSkillCheck, InventoryCheck, InventoryValidate, RegistryCheck, ContractCheck, DocCountsCheck, FieldCoverage, ExampleCoverage, ManualTaskCheck, CasesCheck
         Invoke-Build Test
         Invoke-Build Build, Vet, GenSkillCheck
         Invoke-Build Compose2Stack -In docker-compose.yml -Out stack.tf -Mode swarm
@@ -538,6 +538,12 @@ task DocCountsCheck {
     exec { & $GoExe run ./tools/doccounts } -ErrorMessage 'CLAUDE.md / README.md disagree with internal/provider/registry_gen.go. Run Invoke-Build DocCounts (after RegistryGen; also for stale evidence numbers) and fix any hand-written count or name it lists.'
 }
 
+# Synopsis: Fail if kreuzwerker-changelog-cases.csv has a blank answer, a yes row naming no (or a nonexistent) Test function, or a stale .md; prints counts by version and answer (reference/verification/cases-check.py).
+task CasesCheck {
+    requires -Variable PythonExe
+    exec { & $PythonExe -I (Join-Path $RefDir 'verification/cases-check.py') $BuildRoot } -ErrorMessage 'Changelog cases check failed (see lines above).'
+}
+
 # Synopsis: Convert a compose file to HCL once: -In <file> -Out <file> -Mode swarm|local.
 task Compose2Stack {
     requires -Variable GoExe
@@ -742,8 +748,8 @@ foreach ($taskFile in 'build/ledger.tasks.ps1', 'build/release.tasks.ps1', 'buil
     . (Join-Path $BuildRoot $taskFile)
 }
 
-# Synopsis: Default (and CI's first step): Build, Vet, Test, GenSkillCheck, InventoryCheck, InventoryValidate, RegistryCheck, ContractCheck, DocCountsCheck, FieldCoverage, ExampleCoverage, ManualTaskCheck.
+# Synopsis: Default (and CI's first step): Build, Vet, Test, GenSkillCheck, InventoryCheck, InventoryValidate, RegistryCheck, ContractCheck, DocCountsCheck, FieldCoverage, ExampleCoverage, ManualTaskCheck, CasesCheck.
 # FieldCoverage runs in enforce mode (Pass 5.3): any unmapped writable upstream field fails the default task.
 # ExampleCoverage and ManualTaskCheck (Pass 6b) need no harness: every registered type has a tested example, and no gate
 # reaches an underscore (manual) task.
-task . Build, Vet, Test, GenSkillCheck, InventoryCheck, InventoryValidate, RegistryCheck, ContractCheck, DocCountsCheck, FieldCoverage, ExampleCoverage, ManualTaskCheck
+task . Build, Vet, Test, GenSkillCheck, InventoryCheck, InventoryValidate, RegistryCheck, ContractCheck, DocCountsCheck, FieldCoverage, ExampleCoverage, ManualTaskCheck, CasesCheck
