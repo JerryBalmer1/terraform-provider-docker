@@ -49,6 +49,9 @@ const containerDefaultWaitTimeout = "60s"
 // containerPollInterval is a var so unit tests can shorten it.
 var containerPollInterval = 2 * time.Second
 
+// containerSettle is how long containerWait lets a running container without a healthcheck prove it stays up.
+var containerSettle = 500 * time.Millisecond
+
 // NewContainerResource is the docker_container constructor.
 func NewContainerResource() resource.Resource { return &containerResource{} }
 
@@ -658,6 +661,20 @@ func containerWait(ctx context.Context, pd *providerData, id string, timeout tim
 			return false, nil
 		}
 		if st.Health == nil || st.Health.Status == container.NoHealthcheck {
+			// Running is the only readiness signal here, and a container that exits at once is caught running
+			// for a few milliseconds. Look again after a short settle so that exit is reported, not missed.
+			select {
+			case <-ctx.Done():
+				return false, ctx.Err()
+			case <-time.After(containerSettle):
+			}
+			again, err := pd.Client.ContainerInspect(ctx, id, client.ContainerInspectOptions{})
+			if err != nil {
+				return false, err
+			}
+			if s2 := again.Container.State; s2 != nil && !s2.Running && !s2.Restarting && (s2.Status == "exited" || s2.Status == "dead") {
+				return false, fmt.Errorf("container exited (code %d) before becoming ready: %s", s2.ExitCode, s2.Error)
+			}
 			return true, nil
 		}
 		return st.Health.Status == container.Healthy, nil

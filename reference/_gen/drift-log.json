@@ -14,6 +14,27 @@
       "newest": "v0.39.0",
       "date": "2026-11-11",
       "result": "no surface change"
+    },
+    {
+      "source": "compose",
+      "pinned": "v5.7.1",
+      "newest": "v5.8.1",
+      "date": "2026-12-11",
+      "result": "no surface change"
+    },
+    {
+      "source": "docker-cli",
+      "pinned": "v29.9.3",
+      "newest": "v29.10.2",
+      "date": "2026-12-11",
+      "result": "no surface change"
+    },
+    {
+      "source": "buildx",
+      "pinned": "v0.38.2",
+      "newest": "v0.39.1",
+      "date": "2026-12-11",
+      "result": "no surface change"
     }
   ]
 }

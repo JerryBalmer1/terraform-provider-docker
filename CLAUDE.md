@@ -114,7 +114,7 @@ Linux and macOS, so the same tasks work there (the harness script `Invoke-E2E.ps
 
 ```
 Invoke-Build ?                   # list tasks
-Invoke-Build                     # default: Build, Vet, Test, GenSkillCheck, InventoryCheck, InventoryValidate, RegistryCheck, ContractCheck, DocCountsCheck, FieldCoverage, ExampleCoverage, ManualTaskCheck, CasesCheck
+Invoke-Build                     # default: Build, Vet, FmtCheck, Test, GenSkillCheck, InventoryCheck, InventoryValidate, RegistryCheck, ContractCheck, DocCountsCheck, FieldCoverage, ExampleCoverage, ManualTaskCheck, CasesCheck
 Invoke-Build ContractGen         # regenerate internal/provider/contract_gen.go (outputs contract) from the inventory
 Invoke-Build RegistryGen         # regenerate internal/provider/registry_gen.go from reference/inventory.json
 Invoke-Build StubReport          # list STUB(pass5) stubs (fail) and PARTIAL(pass5) sub-feature gaps (listed)

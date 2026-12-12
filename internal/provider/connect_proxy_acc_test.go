@@ -60,11 +60,19 @@ func TestAccConnectVerify_httpsProxy(t *testing.T) {
 	}
 
 	// The proxy saw the tunnel: squid logs "CONNECT tlsnode:2376" with TCP_TUNNEL/200 for every connection it relayed.
-	logs, err := connectProxyLogs(since)
-	if err != nil {
-		t.Fatal(err)
+	// Squid writes its access log in the background, so the line can trail the child's exit: poll for up to 15 s.
+	tunnel := regexp.MustCompile(`TCP_TUNNEL/200 .*CONNECT tlsnode:2376`)
+	var logs string
+	for deadline := time.Now().Add(15 * time.Second); ; time.Sleep(time.Second) {
+		var err error
+		if logs, err = connectProxyLogs(since); err != nil {
+			t.Fatal(err)
+		}
+		if tunnel.MatchString(logs) || time.Now().After(deadline) {
+			break
+		}
 	}
-	if !regexp.MustCompile(`TCP_TUNNEL/200 .*CONNECT tlsnode:2376`).MatchString(logs) {
+	if !tunnel.MatchString(logs) {
 		t.Fatalf("no CONNECT tlsnode:2376 tunnel in the proxy's access log since %s:\n%s", since, logs)
 	}
 }

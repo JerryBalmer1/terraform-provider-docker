@@ -50,7 +50,8 @@ resource "docker_image" "b" {
 }
 
 // TestAccImageVerify_importByName: docker_image imports by the name it carries on the daemon and by image ID; the
-// imported state verifies against the applied one.
+// imported state verifies against the applied one. By image ID the repository is unknown, so the digest of a repository
+// that other tests also pushed this image to (manager:12380/busybox) may be picked: digest attributes are ignored there.
 func TestAccImageVerify_importByName(t *testing.T) {
 	testAccPreCheck(t)
 	cfg := fmt.Sprintf(`
@@ -67,7 +68,7 @@ resource "docker_image" "b" {
 			{Config: cfg, ResourceName: "docker_image.b", ImportState: true, ImportStateId: actAccImage, ImportStateVerify: true, ImportStateVerifyIgnore: ignore},
 			{Config: cfg, ResourceName: "docker_image.b", ImportState: true, ImportStateIdFunc: func(s *terraform.State) (string, error) {
 				return p3Attr(s, "docker_image.b", "id")
-			}, ImportStateVerify: true, ImportStateVerifyIgnore: append([]string{"name", "image_ref"}, ignore...)},
+			}, ImportStateVerify: true, ImportStateVerifyIgnore: append([]string{"name", "image_ref", "digest", "image_digest_ref"}, ignore...)},
 		},
 	})
 }

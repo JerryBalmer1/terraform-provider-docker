@@ -7,7 +7,7 @@
     which picks up this *.build.ps1 file automatically:
 
         Invoke-Build ?                  # list tasks with their synopses
-        Invoke-Build                    # default task: Build, Vet, Test, GenSkillCheck, InventoryCheck, InventoryValidate, RegistryCheck, ContractCheck, DocCountsCheck, FieldCoverage, ExampleCoverage, ManualTaskCheck, CasesCheck
+        Invoke-Build                    # default task: Build, Vet, FmtCheck, Test, GenSkillCheck, InventoryCheck, InventoryValidate, RegistryCheck, ContractCheck, DocCountsCheck, FieldCoverage, ExampleCoverage, ManualTaskCheck, CasesCheck
         Invoke-Build Test
         Invoke-Build Build, Vet, GenSkillCheck
         Invoke-Build Compose2Stack -In docker-compose.yml -Out stack.tf -Mode swarm
@@ -748,8 +748,8 @@ foreach ($taskFile in 'build/ledger.tasks.ps1', 'build/release.tasks.ps1', 'buil
     . (Join-Path $BuildRoot $taskFile)
 }
 
-# Synopsis: Default (and CI's first step): Build, Vet, Test, GenSkillCheck, InventoryCheck, InventoryValidate, RegistryCheck, ContractCheck, DocCountsCheck, FieldCoverage, ExampleCoverage, ManualTaskCheck, CasesCheck.
+# Synopsis: Default (and CI's first step): Build, Vet, FmtCheck, Test, GenSkillCheck, InventoryCheck, InventoryValidate, RegistryCheck, ContractCheck, DocCountsCheck, FieldCoverage, ExampleCoverage, ManualTaskCheck, CasesCheck.
 # FieldCoverage runs in enforce mode (Pass 5.3): any unmapped writable upstream field fails the default task.
 # ExampleCoverage and ManualTaskCheck (Pass 6b) need no harness: every registered type has a tested example, and no gate
 # reaches an underscore (manual) task.
-task . Build, Vet, Test, GenSkillCheck, InventoryCheck, InventoryValidate, RegistryCheck, ContractCheck, DocCountsCheck, FieldCoverage, ExampleCoverage, ManualTaskCheck, CasesCheck
+task . Build, Vet, FmtCheck, Test, GenSkillCheck, InventoryCheck, InventoryValidate, RegistryCheck, ContractCheck, DocCountsCheck, FieldCoverage, ExampleCoverage, ManualTaskCheck, CasesCheck
