@@ -6,7 +6,7 @@
     "example": 5,
     "field_partial": 7,
     "field_skip": 92,
-    "inventory_skip": 82,
+    "inventory_skip": 119,
     "known_issue": 1,
     "partial_marker": 5,
     "upstream_surface": 4
@@ -1036,6 +1036,228 @@
       "kind": "inventory_skip",
       "id": "engine:session",
       "reason": "Deprecated (API 1.53) transport; used internally by the docker_image BuildKit build path, not a user-facing object.",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:access-token",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:access-token-data",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:access-tokens",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:audit-log-actions",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:audit-logs",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:group",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:group-data",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:group-member",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:group-members",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:groups",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:invite",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:invite-resend",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:org-access-token",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:org-access-token-data",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:org-access-tokens",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:org-invites",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:org-member",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:org-members",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:org-members-export",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:org-settings",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:org-settings-data",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:repositories",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:repository",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:repository-data",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:repository-group",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:repository-immutable-tags",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:repository-immutable-tags-verify",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:repository-tag",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:repository-tags",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:scim-resource-type",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:scim-resource-types",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:scim-schema",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:scim-schemas",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:scim-service-provider-config",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:scim-user",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:scim-users",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
+      "source": "reference/inventory.json"
+    },
+    {
+      "kind": "inventory_skip",
+      "id": "hub:token",
+      "reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
       "source": "reference/inventory.json"
     },
     {

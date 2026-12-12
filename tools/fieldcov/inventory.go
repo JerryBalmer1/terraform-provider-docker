@@ -29,6 +29,7 @@ type invItem struct {
 	// Pass 7 (Docker Hub items): the build pass that implements the item, and
 	// its writable fields with their planned attribute (fragments/hub.json).
 	Planned        string         `json:"planned"`
+	SkipReason     string         `json:"skip_reason"`
 	WritableFields []hubWriteable `json:"writable_fields"`
 }
 

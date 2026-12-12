@@ -36,6 +36,7 @@ $PreReleaseTasks = @(
     'Parity'
     'GuideCheck'
     'ContractCheck'
+    'VulnCheck'
     'TestAcc'
     'ExampleTests'
     'PairwiseTest'

@@ -357,7 +357,7 @@ A `yes` is a claim from docs until the verified column is filled.
 
 | does it do this? | JerryBalmer1/docker | kreuzwerker/docker | evidence | how to verify | verified (date + how) |
 |---|---|---|---|---|---|
-| Docker Hub (repos, teams, tokens) | no | no | mine: in reference/inventory.json, not registered yet | - |   |
+| Docker Hub (repos, teams, tokens) | no | no | mine: out of scope by owner decision (37 hub:* items in reference/inventory.json are skips); pull and push with Hub credentials stay supported. Docker publishes docker/docker for Hub management: https://registry.terraform.io/providers/docker/docker | - |   |
 | docker context create/update | no | no | mine: inventory skip cli-only:context | - |   |
 | Content trust (docker trust) | no | no | mine: inventory skip cli-only:trust | - |   |
 | Checkpoint / restore | no | no | mine: inventory skip cli-only:checkpoint | - |   |

@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `docker_volume` on Podman: the `SIZE` driver option Podman adds is no longer read back into `driver_opts` unless configured. `TestAccVolume_basic` passes on Podman.
 - `docker_container` on Podman: a `ports` block with no `host_port` or `host_ip` keeps them unset instead of reading back the port Podman allocated and `0.0.0.0`. Docker is unchanged.
 
+### Changed
+
+- Docker Hub management (repositories, groups, tokens, organisation settings, SCIM, audit logs) is out of scope for this provider. The 37 planned Hub inventory items are now skipped with that reason, and so are their 61 planned fields. Pulling and pushing with Hub credentials is unchanged.
+
 ## [0.2.0] (2026-12-11)
 
 ### Added

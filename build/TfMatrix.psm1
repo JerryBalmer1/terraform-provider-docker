@@ -42,20 +42,36 @@ function ConvertFrom-TfMatrixGoLog {
 function Get-TfMatrixTestList {
     param([string]$Version, [string[]]$Smoke, [hashtable]$Extra)
     $e = $Extra[$Version]
-    $pass = if ($e -and $e.Pass) { @($e.Pass) } else { @() }
-    $skip = if ($e -and $e.SkipDetect) { @($e.SkipDetect) } else { @() }
-    [pscustomobject]@{ Smoke = @($Smoke); ExtraPass = $pass; ExtraSkip = $skip; All = @($Smoke) + $pass + $skip }
+    $pass = @(if ($e -and $e.Pass) { @($e.Pass) } else { @() })
+    $skip = @(if ($e -and $e.SkipDetect) { @($e.SkipDetect) } else { @() })
+    $swarm = @(if ($e -and $e.Swarm) { @($e.Swarm) } else { @() })
+    # Plain: the tests of the plain harness pass. ExtraSwarm: run alone in a second, -SwarmInit pass; must PASS there.
+    [pscustomobject]@{ Smoke = @($Smoke); ExtraPass = $pass; ExtraSkip = $skip; ExtraSwarm = $swarm
+        Plain = @($Smoke) + $pass + $skip; All = @($Smoke) + $pass + $skip + $swarm }
 }
 
 # Status and note of one version. status=pass: exit 0, no timeout, no failed test, no non-tfversion skip, every smoke and
 # extra test passed or (smoke only) was skipped by tfversion, every ExtraPass test PASSED (a skip of it fails), every
-# SkipDetect test appears in the tfversion skips, and at least one test passed.
+# SkipDetect test appears in the tfversion skips, and at least one test passed. ExtraSwarm tests run in the second
+# (-SwarmInit) pass, whose parsed log is ParsedSwarm: each must PASS there (a skip, e.g. no swarm manager, fails), and
+# that pass's failures, other skips, exit code and timeout count like the plain pass's.
 function Get-TfMatrixVerdict {
     param([string]$Version, [string[]]$Smoke, [hashtable]$Extra, $Parsed, [int]$Exit, [bool]$TimedOut, [bool]$HaveOutput = $true,
-        [string]$InstalledTf = '', [int]$LimitMin = 15, [string]$ConsoleName = '', [string]$GoLogName = '')
+        [string]$InstalledTf = '', [int]$LimitMin = 15, [string]$ConsoleName = '', [string]$GoLogName = '',
+        $ParsedSwarm = $null, [int]$ExitSwarm = 0, [bool]$TimedOutSwarm = $false, [bool]$HaveOutputSwarm = $true)
     $list = Get-TfMatrixTestList -Version $Version -Smoke $Smoke -Extra $Extra
     $problems = [System.Collections.Generic.List[string]]::new()
     foreach ($t in $list.ExtraPass) { if ($Parsed.Passed -notcontains $t) { $problems.Add("extra test $t did not pass") } }
+    if ($list.ExtraSwarm.Count) {
+        if ($null -eq $ParsedSwarm) { $ParsedSwarm = ConvertFrom-TfMatrixGoLog -GoText @() }
+        foreach ($t in $list.ExtraSwarm) { if ($ParsedSwarm.Passed -notcontains $t) { $problems.Add("swarm-pass test $t did not pass") } }
+        if ($TimedOutSwarm) { $problems.Add("swarm pass timed out after $LimitMin min") }
+        elseif ($ExitSwarm -ne 0) { $problems.Add("swarm pass exit $ExitSwarm") }
+        if (-not $HaveOutputSwarm) { $problems.Add('swarm pass produced no go test output') }
+        $sw = $ParsedSwarm
+    } else { $sw = ConvertFrom-TfMatrixGoLog -GoText @() }
+    $Parsed = [pscustomobject]@{ Passed = @($Parsed.Passed) + @($sw.Passed); Failed = @($Parsed.Failed) + @($sw.Failed)
+        TfSkips = @($Parsed.TfSkips) + @($sw.TfSkips); TfSkipNames = @($Parsed.TfSkipNames) + @($sw.TfSkipNames); OtherSkips = @($Parsed.OtherSkips) + @($sw.OtherSkips) }
     foreach ($t in $list.ExtraSkip) { if ($Parsed.TfSkipNames -notcontains $t) { $problems.Add("skip detection: $t was not reported as skipped by tfversion") } }
     $status = 'fail'
     if (-not $TimedOut -and $Exit -eq 0 -and $Parsed.Failed.Count -eq 0 -and $Parsed.OtherSkips.Count -eq 0 -and $problems.Count -eq 0) {
@@ -64,7 +80,7 @@ function Get-TfMatrixVerdict {
     $tfLine = if ($InstalledTf) { "Terraform $InstalledTf installed; " } else { '' }
     $note = "${tfLine}passed $($Parsed.Passed.Count)/$($list.All.Count)"
     if ($Parsed.Passed.Count) { $note += "; passed: $($Parsed.Passed -join ',')" }
-    $features = @($list.ExtraPass | Where-Object { $Parsed.Passed -contains $_ }) + @($list.ExtraSkip | Where-Object { $Parsed.TfSkipNames -contains $_ } | ForEach-Object { "$_ (skip detected)" })
+    $features = @(@($list.ExtraPass) + @($list.ExtraSwarm) | Where-Object { $Parsed.Passed -contains $_ }) + @($list.ExtraSkip | Where-Object { $Parsed.TfSkipNames -contains $_ } | ForEach-Object { "$_ (skip detected)" })
     if ($features.Count) { $note += "; features: $($features -join ',')" }
     if ($Parsed.TfSkips.Count) { $note += "; skipped: $($Parsed.TfSkips -join ', ')" }
     if ($Parsed.OtherSkips.Count) { $note += "; skipped (not by tfversion): $($Parsed.OtherSkips -join ', ')" }

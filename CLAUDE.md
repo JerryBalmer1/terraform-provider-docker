@@ -140,6 +140,7 @@ Invoke-Build Guide               # regenerate the migration guide template from 
 Invoke-Build FieldCoverage       # every writable Engine API / compose-spec / bake field mapped, skipped or partial (enforce mode)
 Invoke-Build FieldMap            # regenerate reference/_gen/fieldmap.json from the specs, the provider and reference/_gen/fieldmap.d
 Invoke-Build ApiWatch            # Engine API drift vs tools/apiwatch/pinned.json (ApiWatchCheck: fail on a newer spec, as CI)
+Invoke-Build VulnCheck           # govulncheck (version pinned in reference/SOURCES.md) over ./...: fails on a finding in called code, prints the rest (needs the network; in $PreReleaseTasks and the weekly drift workflow, not the default task)
 Invoke-Build DriftCheck          # upstream drift: newest release of every reference/SOURCES.md source vs its pin, moved specs diffed with fieldcov (needs the network; work and report under test/harness/.logs/drift)
 Invoke-Build DeferredReport      # regenerate reference/_gen/deferred.json, totals by kind, items added/removed since HEAD (DeferredCheck: fail if stale)
 Invoke-Build PreRelease          # every gate in $PreReleaseTasks (build/prerelease.tasks.ps1), runs on, one summary table; no tag/push/publish

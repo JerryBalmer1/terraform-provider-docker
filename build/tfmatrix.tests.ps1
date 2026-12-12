@@ -8,14 +8,19 @@ BeforeAll {
     $script:Extra = @{
         '1.9.8'  = @{ Pass = @('TestAccTfFloor_ephemeralRejectedOnOldTerraform'); SkipDetect = @('TestAccTfFloor_skippedByTfversion') }
         '1.10.5' = @{ Pass = @('TestAccTfFloor_ephemeral') }
-        '1.11.4' = @{ Pass = @('TestAccTfFloor_ephemeral', 'TestAccTfFloor_writeOnly') }
-        '1.13.5' = @{ Pass = @('TestAccTfFloor_ephemeral', 'TestAccTfFloor_writeOnly') }
+        '1.11.4' = @{ Pass = @('TestAccTfFloor_ephemeral'); Swarm = @('TestAccTfFloor_writeOnly') }
+        '1.13.5' = @{ Pass = @('TestAccTfFloor_ephemeral'); Swarm = @('TestAccTfFloor_writeOnly') }
     }
     function script:PassLog([string[]]$Names) { $Names | ForEach-Object { "=== RUN   $_"; "--- PASS: $_ (1.20s)" }; 'PASS' }
-    function script:Verdict($Ver, $Log, $Exit = 0, $Timed = $false) {
+    function script:Verdict($Ver, $Log, $Exit = 0, $Timed = $false, $SwarmLog = $null, $SwarmExit = 0, $SwarmTimed = $false) {
         $parsed = ConvertFrom-TfMatrixGoLog -GoText $Log
-        Get-TfMatrixVerdict -Version $Ver -Smoke $script:Smoke -Extra $script:Extra -Parsed $parsed -Exit $Exit -TimedOut $Timed -HaveOutput ([bool]$Log)
+        $extra = @{}
+        if ($null -ne $SwarmLog) {
+            $extra = @{ ParsedSwarm = (ConvertFrom-TfMatrixGoLog -GoText $SwarmLog); ExitSwarm = $SwarmExit; TimedOutSwarm = $SwarmTimed; HaveOutputSwarm = [bool]$SwarmLog }
+        }
+        Get-TfMatrixVerdict -Version $Ver -Smoke $script:Smoke -Extra $script:Extra -Parsed $parsed -Exit $Exit -TimedOut $Timed -HaveOutput ([bool]$Log) @extra
     }
+    $script:WO = 'TestAccTfFloor_writeOnly'
     $script:SkipLog = @(
         '=== RUN   TestAccTfFloor_skippedByTfversion',
         '    tfmatrix_floor_acc_test.go:99: Terraform CLI version 1.9.8 is below minimum version 1.10.0: skipping test',
@@ -50,7 +55,7 @@ Describe 'ConvertFrom-TfMatrixGoLog' {
 
 Describe 'Get-TfMatrixVerdict' {
     It 'passes 1.13.5 with smoke and extras and lists the features' {
-        $v = Verdict '1.13.5' (PassLog ($script:Smoke + $script:Extra['1.13.5'].Pass))
+        $v = Verdict '1.13.5' (PassLog ($script:Smoke + $script:Extra['1.13.5'].Pass)) 0 $false (PassLog @($script:WO))
         $v.Status | Should -Be 'pass'
         $v.Note | Should -Match 'passed 9/9'
         $v.Note | Should -Match 'features: TestAccTfFloor_ephemeral,TestAccTfFloor_writeOnly'
@@ -73,17 +78,39 @@ Describe 'Get-TfMatrixVerdict' {
         $v.Status | Should -Be 'fail'
         $v.Note | Should -Match 'skip detection: TestAccTfFloor_skippedByTfversion'
     }
-    It 'fails 1.11.4 when an extra is missing' {
+    It 'keeps the swarm test out of the plain run list and runs it alone in the swarm pass' {
+        $l = Get-TfMatrixTestList -Version '1.11.4' -Smoke $script:Smoke -Extra $script:Extra
+        $l.Plain | Should -Not -Contain $script:WO
+        $l.ExtraSwarm | Should -Be @($script:WO)
+        $l.All | Should -Contain $script:WO
+        (Get-TfMatrixTestList -Version '1.10.5' -Smoke $script:Smoke -Extra $script:Extra).ExtraSwarm.Count | Should -Be 0
+    }
+    It 'fails 1.11.4 when the swarm pass never ran' {
         $v = Verdict '1.11.4' (PassLog ($script:Smoke + 'TestAccTfFloor_ephemeral'))
         $v.Status | Should -Be 'fail'
-        $v.Note | Should -Match 'extra test TestAccTfFloor_writeOnly did not pass'
+        $v.Note | Should -Match 'swarm-pass test TestAccTfFloor_writeOnly did not pass'
     }
-    It 'fails 1.11.4 when an extra is skipped by tfversion on its own floor' {
-        $log = (PassLog ($script:Smoke + 'TestAccTfFloor_ephemeral')) + @(
-            '--- SKIP: TestAccTfFloor_writeOnly (0.1s)', '    x.go:1: Terraform CLI version 1.11.4 is below minimum version 1.12.0: skipping test')
-        $v = Verdict '1.11.4' $log
+    It 'fails 1.11.4 when the swarm test is skipped (tfversion or no swarm manager)' {
+        $plain = PassLog ($script:Smoke + 'TestAccTfFloor_ephemeral')
+        $sw = @('--- SKIP: TestAccTfFloor_writeOnly (0.1s)', '    x.go:1: Terraform CLI version 1.11.4 is below minimum version 1.12.0: skipping test')
+        $v = Verdict '1.11.4' $plain 0 $false $sw
         $v.Status | Should -Be 'fail'
         $v.Note | Should -Match 'writeOnly did not pass'
+        $sw2 = @('--- SKIP: TestAccTfFloor_writeOnly (0.0s)', '    x.go:1: DOCKER_HOST is not a swarm manager; skipping')
+        $v2 = Verdict '1.11.4' $plain 0 $false $sw2
+        $v2.Status | Should -Be 'fail'
+        $v2.Note | Should -Match 'skipped \(not by tfversion\): TestAccTfFloor_writeOnly'
+    }
+    It 'passes 1.11.4 with the swarm test passing in its own pass and counts it in the total' {
+        $v = Verdict '1.11.4' (PassLog ($script:Smoke + 'TestAccTfFloor_ephemeral')) 0 $false (PassLog @($script:WO))
+        $v.Status | Should -Be 'pass'
+        $v.Note | Should -Match 'passed 9/9'
+    }
+    It 'fails 1.11.4 when the swarm pass fails, exits non-zero or times out' {
+        $plain = PassLog ($script:Smoke + 'TestAccTfFloor_ephemeral')
+        (Verdict '1.11.4' $plain 0 $false ((PassLog @($script:WO)) + '--- FAIL: TestAccTfFloor_other (1s)')).Status | Should -Be 'fail'
+        (Verdict '1.11.4' $plain 0 $false (PassLog @($script:WO)) 1).Note | Should -Match 'swarm pass exit 1'
+        (Verdict '1.11.4' $plain 0 $false (PassLog @($script:WO)) 124 $true).Note | Should -Match 'swarm pass timed out'
     }
     It 'fails on a non-tfversion skip' {
         $log = (PassLog ($script:Smoke + 'TestAccTfFloor_ephemeral')) + @('--- SKIP: TestAccImagePull (0s)', '    x.go:1: TF_ACC_REGISTRY_NODES not set; skipping')
@@ -100,7 +127,7 @@ Describe 'Get-TfMatrixVerdict' {
         $none.Note | Should -Match 'no go test output'
     }
     It 'keeps the result line format parseable' {
-        $v = Verdict '1.13.5' (PassLog ($script:Smoke + $script:Extra['1.13.5'].Pass))
+        $v = Verdict '1.13.5' (PassLog ($script:Smoke + $script:Extra['1.13.5'].Pass)) 0 $false (PassLog @($script:WO))
         "terraform=1.13.5 status=$($v.Status) seconds=5 note=$($v.Note)" | Should -Match '^terraform=(\S+) status=(pass|fail|skip-only) seconds=\d+ note=.+'
     }
 }

@@ -2,10 +2,11 @@ package provider
 
 // Acceptance tests the TerraformMatrix task (build/tfmatrix.tasks.ps1) runs on specific Terraform versions, next to the
 // common smoke set: the 1.10 and 1.11 features on their floor versions, and the behavior of a too-old CLI on 1.9.x.
-// They need only the plain harness and skip cleanly without TF_ACC.
+// They skip cleanly without TF_ACC. All need only the plain harness except TestAccTfFloor_writeOnly (swarm manager, -SwarmInit pass).
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -15,6 +16,8 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 )
 
@@ -60,19 +63,61 @@ resource "echo" "v" {}
 	})
 }
 
-// Terraform 1.11 floor: a write-only argument (registry_auth password_wo) carries the credentials of a pull that the
-// registry refuses without them.
+// Terraform 1.11 floor: a write-only argument (docker_secret data_wo with data_wo_version) reaches the daemon and is in
+// neither the state attributes nor the state JSON; bumping data_wo_version replaces the secret (new id), again with no
+// value in state. Needs the swarm manager (the -SwarmInit pass; skips otherwise, which the matrix counts as a failure).
 func TestAccTfFloor_writeOnly(t *testing.T) {
-	addr := authVerifyRegistry(t)
+	testAccPreCheck(t)
+	_ = swarmAccManagerAddr(t) // skips unless DOCKER_HOST is a swarm manager
+	const v1, v2 = "tfacc-floor-wo-sentinel-1", "tfacc-floor-wo-sentinel-2"
+	cfg := func(n int, val string) string {
+		return fmt.Sprintf(`
+resource "docker_secret" "wo" {
+  name            = "tfacc-tffloor-wo-%d"
+  data_wo         = base64encode(%q)
+  data_wo_version = %d
+}
+`, n, val, n)
+	}
+	noValue := func(s *terraform.State) error {
+		return stateContains(s, v1, v2, base64.StdEncoding.EncodeToString([]byte(v1)), base64.StdEncoding.EncodeToString([]byte(v2)))
+	}
+	var firstID string
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		TerraformVersionChecks:   []tfversion.TerraformVersionCheck{tfversion.SkipBelow(tfversion.Version1_11_0)},
-		Steps: []resource.TestStep{{
-			PreConfig: removeLocalForAuth(t, addr),
-			Config: authVerifyImageConfig(fmt.Sprintf("provider \"docker\" {\n  registry_auth {\n    address     = %q\n    username    = %q\n    password_wo = %q\n  }\n}",
-				addr, authVerifyUser, authVerifyPass), addr, "3"),
-			Check: resource.TestCheckResourceAttrSet("docker_image.seed", "id"),
-		}},
+		Steps: []resource.TestStep{
+			{
+				Config: cfg(1, v1),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttrSet("docker_secret.wo", "id"),
+					resource.TestCheckNoResourceAttr("docker_secret.wo", "data_wo"),
+					resource.TestCheckResourceAttr("docker_secret.wo", "data_wo_version", "1"),
+					noValue,
+					func(s *terraform.State) error {
+						firstID = s.RootModule().Resources["docker_secret.wo"].Primary.ID
+						return nil
+					},
+				),
+			},
+			{
+				Config: cfg(2, v2),
+				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction("docker_secret.wo", plancheck.ResourceActionReplace),
+				}},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckNoResourceAttr("docker_secret.wo", "data_wo"),
+					resource.TestCheckResourceAttr("docker_secret.wo", "data_wo_version", "2"),
+					noValue,
+					func(s *terraform.State) error {
+						if id := s.RootModule().Resources["docker_secret.wo"].Primary.ID; id == "" || id == firstID {
+							return fmt.Errorf("secret id %q after the data_wo_version bump equals the first id %q: not replaced", id, firstID)
+						}
+						return nil
+					},
+				),
+			},
+		},
 	})
 }
 

@@ -24,8 +24,8 @@ for _p, _it in SPEC["paths"].items():
 INFO_TAGS = {
     "changelog": "Info tag, no operations: points at the Hub API changelog. DriftCheck watches the spec itself (hub source kind).",
     "resources": "Info tag, no operations: links the experimental hub-tool CLI. Not a naming source (DECISIONS.md: the spec only).",
-    "rate-limiting": "Info tag, no operations: X-RateLimit-Limit / -Remaining / -Reset headers. Lane H's Hub client must honour them (retry after Reset on 429); no Terraform type.",
-    "authentication": "Info tag, no operations: password / PAT / OAT auth types. Covered by ephemeral docker_hub_token (the /v2/auth/token exchange) and the provider arguments hub_username / hub_token (Lane H).",
+    "rate-limiting": "Info tag, no operations: X-RateLimit-Limit / -Remaining / -Reset headers. No Terraform type.",
+    "authentication": "Info tag, no operations: password / PAT / OAT auth types. Hub management is out of scope (owner decision); the token exchange is skipped with the rest.",
 }
 
 V_HUB = {"name": "hub_api_version", "tf_type": "string", "category": "version", "source": {"type": "sources_md", "pin": "hub_api"},
@@ -403,6 +403,13 @@ def outputs_for(iid, kind, name, ops, extra):
     return entry
 
 
+# Owner decision: Docker Hub management is not part of this provider. Every hub item is a skip with this reason;
+# the writable fields stay on the item so fieldcov credits each of them as skipped (tools/fieldcov/main.go).
+HUB_SKIP_REASON = ("Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this "
+                   "provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. "
+                   "Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).")
+
+
 def walk_fields(fl):
     for f in fl:
         yield f
@@ -429,8 +436,10 @@ def main():
         it = {"id": iid, "layer": "hub", "kind": kind, "name": name, "summary": summary, "sources": srcs, "min_api": None,
               "hub_tag": tag}
         if kind != "skip":
-            it["planned"] = "pass7"
-            it["requires"] = requires
+            it["skip_previous_name"] = name
+            it["name"] = None
+            it["kind"] = "skip"
+            it["skip_reason"] = HUB_SKIP_REASON
         if update:
             it["update"] = update
         if extra.get("plural"):
@@ -451,7 +460,7 @@ def main():
             it["writable_fields"] = dedup
         items.append(it)
         tags_cov.setdefault(tag, []).append(iid)
-        if kind != "skip":
+        if False:
             outputs[iid] = outputs_for(iid, kind, name, ops, extra)
     errs = []
     for o in OPS:
@@ -467,18 +476,12 @@ def main():
         "lane": "P7-0",
         "notes": [
             "Pass 7 Lane 0: every operation of the Docker Hub API spec (SOURCES.md pin hub_api, info.version 2-beta) has exactly one primary home; every spec tag is covered (hub_tag on the items, info_tags below). Names come only from the spec (DECISIONS.md).",
-            "planned: pass7 marks an item the Pass 7 build lanes implement: merge.py computes status `planned` while it is unregistered, registrygen and contractgen leave it out, validate.py S1 lists it without failing. The lane that registers the type removes the key (merge.py fails on a registered item that still says planned).",
-            "requires: org = the route is org-scoped; plan=<name> = a subscription the spec names; plan=unknown = a gated feature whose plan the spec does not state. No entry = reachable on a Personal plan as far as the spec says (the live probe, reference/_gen/pass7/hub-probe.md, can narrow it).",
-            "Provider block (Lane H, no inventory item): hub_username and hub_token, falling back to DOCKER_HUB_USERNAME and DOCKER_HUB_TOKEN; hub_token is sensitive. Every hub type exchanges them through POST /v2/auth/token (the docker_hub_token exchange) and caches the JWT per provider instance.",
-            "No owner label on Hub objects: no Hub object has a label field (CONTRACT.md Owner label, Excluded types).",
-            "Groups, not teams: the spec's tag and paths say group (the summaries add '(Team)'); every name uses group.",
+            "Owner decision: Docker Hub management is NOT part of this provider. Every item below is a skip (skip_previous_name = the type name once planned); no hub_username / hub_token provider arguments are planned. Pull and push with Hub credentials stay supported.",
+            "The items stay so every operation of the pinned Hub spec keeps one primary home (DriftCheck hub source) and the writable fields keep a skipped row in fieldmap.json.",
             "Docker Hardened Images and Docker Scout: the pinned spec has no tag or operation for either, so there is no item (DECISIONS.md: the spec is the only naming source). Re-harvest when the spec adds them (DriftCheck hub source).",
         ],
         "info_tags": INFO_TAGS,
-        "naming_questions": [
-            "P7-Q1 docker_hub_repository and docker_hub_repository_group: the spec has no delete (and no update) route. Keep them as resources whose destroy only forgets (current), make create an action (docker_hub_repository_create), or defer both until the spec adds the routes?",
-            "P7-Q2 docker_hub_access_token: a JWT issued from a PAT is refused by /v2/access-tokens (403 'token issued from personal access token is not allowed', live probe). Managing PATs needs a password-issued JWT. Add a write-only hub_password provider argument for it, or ship the type documented as password-auth only?",
-        ],
+        "naming_questions": [],
         "items": items,
     }
     out_frag = {"lane": "hub", "notes": ["Pass 7 Lane 0 outputs for the docker_hub_* items, derived from the pinned Hub spec's response schemas by reference/_gen/generators/pass7/p7_hub.py."], "items": outputs}

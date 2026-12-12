@@ -20,7 +20,7 @@ that exercises what is counted.
 | What | Number | Computed from | Checked by |
 |---|---|---|---|
 | Registered types | 139: 17 resources, 54 data sources, 52 actions, 4 ephemeral resources, 4 provider functions, 8 list resources | `internal/provider/registry_gen.go` (from `reference/inventory.json`) | `RegistryCheck`, `DocCountsCheck` |
-| Writable upstream fields (Engine API request bodies and query parameters, compose-spec, bake) | 1200: 1101 mapped to an attribute, 92 skipped with a reason, 7 partial, 0 gaps (mapped/skipped/partial: bake 30/0/0, compose 378/29/7, engine 693/63/0) | `reference/_gen/fieldmap.json` (`tools/fieldcov`) | `FieldCoverage` |
+| Writable upstream fields (Engine API request bodies and query parameters, compose-spec, bake) | 1261: 1101 mapped to an attribute, 153 skipped with a reason, 7 partial, 0 gaps (mapped/skipped/partial: bake 30/0/0, compose 378/29/7, engine 693/63/0, hub 0/61/0) | `reference/_gen/fieldmap.json` (`tools/fieldcov`) | `FieldCoverage` |
 | Acceptance tests (`func TestAcc*`) | 234 | `internal/provider/*_test.go` | `TestAcc` on the dind harness |
 | Compose fixtures diffed against the real compose CLI | 13 | `composeHashCompatFixtures` in `internal/provider/compose_hash_compat_test.go` + the non-swarm docker_compose blocks of `examples/resources/docker_compose/resource.tf` | `TestAccComposeParity` |
 | Examples applied, re-planned empty and destroyed | 140 | `examples/**/*.tests.ps1` | `ExampleTests` |
@@ -119,12 +119,12 @@ Terraform versions: `Invoke-Build TerraformMatrix` runs a smoke set of 7 accepta
 |---|---|---|
 | 1.9.8 | 7 of 7 passed, plus 1 of 1 version-specific test: an ephemeral block is refused with "Unsupported block type"; a test that needs 1.10 is reported as skipped | resources and data sources only (the lowest version tested) |
 | 1.10.5 | 7 of 7 passed, plus ephemeral resources | adds ephemeral resources |
-| 1.11.4 | 7 of 7 passed, plus ephemeral resources and write-only arguments | adds write-only `*_wo` arguments |
-| 1.13.5 | 7 of 7 passed, plus ephemeral resources and write-only arguments | no feature gate of its own |
+| 1.11.4 | 7 of 7 passed, plus ephemeral resources and write-only arguments (`data_wo` on `docker_secret`, applied on a swarm manager: the value is absent from state and a `data_wo_version` bump replaces the secret) | adds write-only `*_wo` arguments |
+| 1.13.5 | 7 of 7 passed, plus ephemeral resources and write-only arguments (`data_wo` on `docker_secret`, as on 1.11.4) | no feature gate of its own |
 | 1.14.9 | the harness default, used for every other acceptance run | adds actions and list resources (`terraform query`) |
 
 The version-specific tests cover ephemeral resources and write-only arguments on their floor versions; actions and list resources need 1.14 and run only on the harness default. The Quick start requires the lowest version that passed the smoke set; use 1.14 or later for actions and list resources.
-Podman: the Podman 6.2.1 Docker-compatible API socket (API 1.44, the harness node runs it under systemd with the firewall driver off) was tried with `Invoke-Build PodmanMatrix`. 6 of the 7 smoke tests passed (the two connection checks, network, volume, image pull and a local compose project). `docker_container` still fails there: Podman reports a healthcheck `timeout` of 30s and leaves the tmpfs mount out of the mounts list, where the plan had neither. Podman is therefore not a supported target. Swarm and BuildKit builds are not supported by Podman.
+Podman: the Podman 6.2.1 Docker-compatible API socket (API 1.44, the harness node runs it under systemd with the firewall driver off) was tried with `Invoke-Build PodmanMatrix`. 6 of the 7 smoke tests passed (the two connection checks, network, volume, image pull and a local compose project). `docker_container` still fails there: Podman reports engine defaults the plan never set (`uts_mode`, `hostname`, `working_dir`, `pid_mode`, `stop_signal`, `env` entries HOME, HOSTNAME and container, `annotations`, `tmpfs`) and does not report the `ulimits` block back. Podman is therefore not a supported target. Swarm and BuildKit builds are not supported by Podman.
 
 ## Quick start
 
@@ -184,6 +184,13 @@ Invoke-Build _Down
 [docs/guides/migrating-from-kreuzwerker.md](docs/guides/migrating-from-kreuzwerker.md) maps every kreuzwerker/docker
 v4.7.0 type and attribute to its counterpart here, or says why it was dropped. It is generated from
 `reference/_gen/renames.json`; `Invoke-Build ParityCheck, GuideCheck` fails on an unmapped attribute or a stale guide.
+
+## Docker Hub
+
+This provider does not manage Docker Hub itself (repositories, groups, tokens, organization settings, SCIM, audit logs).
+That is out of scope by decision. Pulling and pushing images with Docker Hub credentials stays supported through `registry_auth`
+and the image and registry types. Docker publishes its own provider for Hub management:
+[docker/docker](https://registry.terraform.io/providers/docker/docker).
 
 ## More
 

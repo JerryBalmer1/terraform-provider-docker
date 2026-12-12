@@ -115,7 +115,7 @@ HAND = [
 ("terraform","OpenTofu","no","yes","mine: decision, Terraform only. kz README shows registry.opentofu.org source","-"),
 ("terraform","terraform import for every resource","unverified","unverified","both document import on most resources","import each example"),
 ("terraform","Ownership labels on everything it creates","yes","no","mine: provider owner argument","inspect labels"),
-("not-covered","Docker Hub (repos, teams, tokens)","no","no","mine: in reference/inventory.json, not registered yet","-"),
+("not-covered","Docker Hub (repos, teams, tokens)","no","no","mine: out of scope by owner decision (37 hub:* items in reference/inventory.json are skips); pull and push with Hub credentials stay supported. Docker publishes docker/docker for Hub management: https://registry.terraform.io/providers/docker/docker","-"),
 ("not-covered","docker context create/update","no","no","mine: inventory skip cli-only:context","-"),
 ("not-covered","Content trust (docker trust)","no","no","mine: inventory skip cli-only:trust","-"),
 ("not-covered","Checkpoint / restore","no","no","mine: inventory skip cli-only:checkpoint","-"),

@@ -193,6 +193,18 @@ def check(root=ROOT, sources=None):
         got_tf = re.findall(r"'(\d+\.\d+\.\d+)'", m.group(1)) if m else []
         if got_tf != tf_src:
             problems.append("build/tfmatrix.tasks.ps1: $TfMatrixVersions %s, SOURCES.md pins %s" % (got_tf, tf_src))
+    # govulncheck of VulnCheck: the SOURCES.md row (golang.org/x/vuln/cmd/govulncheck@<v>) == $GovulncheckVersion in build/vulncheck.tasks.ps1.
+    vuln_src = sorted(set(re.findall(r"govulncheck@(v\d+\.\d+\.\d+)", src_text)))
+    vuln_file = os.path.join(root, "build", "vulncheck.tasks.ps1")
+    if vuln_src and os.path.exists(vuln_file):
+        with open(vuln_file, encoding="utf-8") as f:
+            vtext = f.read()
+        m = re.search(r"^\$GovulncheckVersion\s*=\s*'(v\d+\.\d+\.\d+)'", vtext, re.M)
+        got_v = m.group(1) if m else None
+        if [got_v] != vuln_src:
+            problems.append("build/vulncheck.tasks.ps1: $GovulncheckVersion %s, SOURCES.md pins %s" % (got_v, vuln_src))
+        for other in sorted(set(re.findall(r"govulncheck@(v\d+\.\d+\.\d+)", vtext)) - set(vuln_src)):
+            problems.append("build/vulncheck.tasks.ps1: govulncheck@%s, SOURCES.md pins %s" % (other, vuln_src))
     # Generated copies of the pins block.
     want = inventory_pins(pins)
     want_specs = inventory_spec_pins(spec_pins(sources))

@@ -2,29 +2,23 @@
   "lane": "P7-0",
   "notes": [
     "Pass 7 Lane 0: every operation of the Docker Hub API spec (SOURCES.md pin hub_api, info.version 2-beta) has exactly one primary home; every spec tag is covered (hub_tag on the items, info_tags below). Names come only from the spec (DECISIONS.md).",
-    "planned: pass7 marks an item the Pass 7 build lanes implement: merge.py computes status `planned` while it is unregistered, registrygen and contractgen leave it out, validate.py S1 lists it without failing. The lane that registers the type removes the key (merge.py fails on a registered item that still says planned).",
-    "requires: org = the route is org-scoped; plan=<name> = a subscription the spec names; plan=unknown = a gated feature whose plan the spec does not state. No entry = reachable on a Personal plan as far as the spec says (the live probe, reference/_gen/pass7/hub-probe.md, can narrow it).",
-    "Provider block (Lane H, no inventory item): hub_username and hub_token, falling back to DOCKER_HUB_USERNAME and DOCKER_HUB_TOKEN; hub_token is sensitive. Every hub type exchanges them through POST /v2/auth/token (the docker_hub_token exchange) and caches the JWT per provider instance.",
-    "No owner label on Hub objects: no Hub object has a label field (CONTRACT.md Owner label, Excluded types).",
-    "Groups, not teams: the spec's tag and paths say group (the summaries add '(Team)'); every name uses group.",
+    "Owner decision: Docker Hub management is NOT part of this provider. Every item below is a skip (skip_previous_name = the type name once planned); no hub_username / hub_token provider arguments are planned. Pull and push with Hub credentials stay supported.",
+    "The items stay so every operation of the pinned Hub spec keeps one primary home (DriftCheck hub source) and the writable fields keep a skipped row in fieldmap.json.",
     "Docker Hardened Images and Docker Scout: the pinned spec has no tag or operation for either, so there is no item (DECISIONS.md: the spec is the only naming source). Re-harvest when the spec adds them (DriftCheck hub source)."
   ],
   "info_tags": {
     "changelog": "Info tag, no operations: points at the Hub API changelog. DriftCheck watches the spec itself (hub source kind).",
     "resources": "Info tag, no operations: links the experimental hub-tool CLI. Not a naming source (DECISIONS.md: the spec only).",
-    "rate-limiting": "Info tag, no operations: X-RateLimit-Limit / -Remaining / -Reset headers. Lane H's Hub client must honour them (retry after Reset on 429); no Terraform type.",
-    "authentication": "Info tag, no operations: password / PAT / OAT auth types. Covered by ephemeral docker_hub_token (the /v2/auth/token exchange) and the provider arguments hub_username / hub_token (Lane H)."
+    "rate-limiting": "Info tag, no operations: X-RateLimit-Limit / -Remaining / -Reset headers. No Terraform type.",
+    "authentication": "Info tag, no operations: password / PAT / OAT auth types. Hub management is out of scope (owner decision); the token exchange is skipped with the rest."
   },
-  "naming_questions": [
-    "P7-Q1 docker_hub_repository and docker_hub_repository_group: the spec has no delete (and no update) route. Keep them as resources whose destroy only forgets (current), make create an action (docker_hub_repository_create), or defer both until the spec adds the routes?",
-    "P7-Q2 docker_hub_access_token: a JWT issued from a PAT is refused by /v2/access-tokens (403 'token issued from personal access token is not allowed', live probe). Managing PATs needs a password-issued JWT. Add a write-only hub_password provider argument for it, or ship the type documented as password-auth only?"
-  ],
+  "naming_questions": [],
   "items": [
     {
       "id": "hub:token",
       "layer": "hub",
-      "kind": "ephemeral_resource",
-      "name": "docker_hub_token",
+      "kind": "skip",
+      "name": null,
       "summary": "Exchange a username and a password, PAT or OAT for a short-lived Hub bearer JWT (POST /v2/auth/token); the JWT is sensitive and never stored.",
       "sources": [
         {
@@ -39,8 +33,8 @@
       ],
       "min_api": null,
       "hub_tag": "authentication-api",
-      "planned": "pass7",
-      "requires": [],
+      "skip_previous_name": "docker_hub_token",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
       "writable_fields": [
         {
           "pointer": "#/paths/~1v2~1auth~1token/post/requestBody/content/application~1json/schema/properties/identifier",
@@ -103,8 +97,8 @@
     {
       "id": "hub:access-token",
       "layer": "hub",
-      "kind": "resource",
-      "name": "docker_hub_access_token",
+      "kind": "skip",
+      "name": null,
       "summary": "A personal access token. Label and is_active update in place; scopes and expires_at force replacement. The token value is returned once, by create: stored as the sensitive `token` and optionally written to secret_output_path.",
       "sources": [
         {
@@ -146,8 +140,8 @@
       ],
       "min_api": null,
       "hub_tag": "access-tokens",
-      "planned": "pass7",
-      "requires": [],
+      "skip_previous_name": "docker_hub_access_token",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
       "update": "in_place",
       "writable_fields": [
         {
@@ -190,8 +184,8 @@
     {
       "id": "hub:access-tokens",
       "layer": "hub",
-      "kind": "data_source",
-      "name": "docker_hub_access_tokens",
+      "kind": "skip",
+      "name": null,
       "summary": "The personal access tokens of the authenticated user (paginated list; never the token values).",
       "sources": [
         {
@@ -206,15 +200,15 @@
       ],
       "min_api": null,
       "hub_tag": "access-tokens",
-      "planned": "pass7",
-      "requires": [],
+      "skip_previous_name": "docker_hub_access_tokens",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
       "plural": true
     },
     {
       "id": "hub:access-token-data",
       "layer": "hub",
-      "kind": "data_source",
-      "name": "docker_hub_access_token",
+      "kind": "skip",
+      "name": null,
       "summary": "One personal access token by UUID (metadata only; the value is never readable again).",
       "sources": [
         {
@@ -228,14 +222,14 @@
       ],
       "min_api": null,
       "hub_tag": "access-tokens",
-      "planned": "pass7",
-      "requires": []
+      "skip_previous_name": "docker_hub_access_token",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker)."
     },
     {
       "id": "hub:audit-log-actions",
       "layer": "hub",
-      "kind": "data_source",
-      "name": "docker_hub_audit_log_actions",
+      "kind": "skip",
+      "name": null,
       "summary": "The audit log action names of a namespace, for filtering docker_hub_audit_logs (the spec returns a map by category).",
       "sources": [
         {
@@ -250,16 +244,14 @@
       ],
       "min_api": null,
       "hub_tag": "audit-logs",
-      "planned": "pass7",
-      "requires": [
-        "plan=unknown"
-      ]
+      "skip_previous_name": "docker_hub_audit_log_actions",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker)."
     },
     {
       "id": "hub:audit-logs",
       "layer": "hub",
-      "kind": "data_source",
-      "name": "docker_hub_audit_logs",
+      "kind": "skip",
+      "name": null,
       "summary": "Audit log events of a namespace, filtered by action, name, actor and a from/to window; page_size bounds state.",
       "sources": [
         {
@@ -274,17 +266,15 @@
       ],
       "min_api": null,
       "hub_tag": "audit-logs",
-      "planned": "pass7",
-      "requires": [
-        "plan=unknown"
-      ],
+      "skip_previous_name": "docker_hub_audit_logs",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
       "plural": true
     },
     {
       "id": "hub:org-settings",
       "layer": "hub",
-      "kind": "resource",
-      "name": "docker_hub_org_settings",
+      "kind": "skip",
+      "name": null,
       "summary": "An organization's settings (restricted_images). A singleton: create adopts the existing settings and PUTs them, delete only removes it from state (the spec has no delete). The spec: restricted_images is only used on a business subscription.",
       "sources": [
         {
@@ -308,11 +298,8 @@
       ],
       "min_api": null,
       "hub_tag": "org-settings",
-      "planned": "pass7",
-      "requires": [
-        "org",
-        "plan=business"
-      ],
+      "skip_previous_name": "docker_hub_org_settings",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
       "update": "in_place",
       "writable_fields": [
         {
@@ -348,8 +335,8 @@
     {
       "id": "hub:org-settings-data",
       "layer": "hub",
-      "kind": "data_source",
-      "name": "docker_hub_org_settings",
+      "kind": "skip",
+      "name": null,
       "summary": "An organization's settings, read only.",
       "sources": [
         {
@@ -363,17 +350,14 @@
       ],
       "min_api": null,
       "hub_tag": "org-settings",
-      "planned": "pass7",
-      "requires": [
-        "org",
-        "plan=unknown"
-      ]
+      "skip_previous_name": "docker_hub_org_settings",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker)."
     },
     {
       "id": "hub:org-access-token",
       "layer": "hub",
-      "kind": "resource",
-      "name": "docker_hub_org_access_token",
+      "kind": "skip",
+      "name": null,
       "summary": "An organization access token (OAT). A separate item from docker_hub_access_token: org-scoped, with resource scopes. The value is returned once, by create: sensitive `token` and optional secret_output_path.",
       "sources": [
         {
@@ -415,11 +399,8 @@
       ],
       "min_api": null,
       "hub_tag": "org-access-tokens",
-      "planned": "pass7",
-      "requires": [
-        "org",
-        "plan=unknown"
-      ],
+      "skip_previous_name": "docker_hub_org_access_token",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
       "update": "in_place",
       "writable_fields": [
         {
@@ -497,8 +478,8 @@
     {
       "id": "hub:org-access-tokens",
       "layer": "hub",
-      "kind": "data_source",
-      "name": "docker_hub_org_access_tokens",
+      "kind": "skip",
+      "name": null,
       "summary": "The access tokens of an organization (paginated; never the values).",
       "sources": [
         {
@@ -513,18 +494,15 @@
       ],
       "min_api": null,
       "hub_tag": "org-access-tokens",
-      "planned": "pass7",
-      "requires": [
-        "org",
-        "plan=unknown"
-      ],
+      "skip_previous_name": "docker_hub_org_access_tokens",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
       "plural": true
     },
     {
       "id": "hub:org-access-token-data",
       "layer": "hub",
-      "kind": "data_source",
-      "name": "docker_hub_org_access_token",
+      "kind": "skip",
+      "name": null,
       "summary": "One organization access token by ID (metadata only).",
       "sources": [
         {
@@ -538,17 +516,14 @@
       ],
       "min_api": null,
       "hub_tag": "org-access-tokens",
-      "planned": "pass7",
-      "requires": [
-        "org",
-        "plan=unknown"
-      ]
+      "skip_previous_name": "docker_hub_org_access_token",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker)."
     },
     {
       "id": "hub:repository",
       "layer": "hub",
-      "kind": "resource",
-      "name": "docker_hub_repository",
+      "kind": "skip",
+      "name": null,
       "summary": "A Hub repository in a namespace (name, description, full_description, registry, is_private). The spec has create and read only: no update and no delete route, so every change replaces and destroy can only remove it from state (finding P7-F5).",
       "sources": [
         {
@@ -572,8 +547,8 @@
       ],
       "min_api": null,
       "hub_tag": "repositories",
-      "planned": "pass7",
-      "requires": [],
+      "skip_previous_name": "docker_hub_repository",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
       "update": "replace",
       "writable_fields": [
         {
@@ -630,8 +605,8 @@
     {
       "id": "hub:repositories",
       "layer": "hub",
-      "kind": "data_source",
-      "name": "docker_hub_repositories",
+      "kind": "skip",
+      "name": null,
       "summary": "The repositories of a namespace (user or organization), filtered by name and ordered.",
       "sources": [
         {
@@ -646,15 +621,15 @@
       ],
       "min_api": null,
       "hub_tag": "repositories",
-      "planned": "pass7",
-      "requires": [],
+      "skip_previous_name": "docker_hub_repositories",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
       "plural": true
     },
     {
       "id": "hub:repository-data",
       "layer": "hub",
-      "kind": "data_source",
-      "name": "docker_hub_repository",
+      "kind": "skip",
+      "name": null,
       "summary": "One repository of a namespace; public repositories read anonymously.",
       "sources": [
         {
@@ -677,14 +652,14 @@
       ],
       "min_api": null,
       "hub_tag": "repositories",
-      "planned": "pass7",
-      "requires": []
+      "skip_previous_name": "docker_hub_repository",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker)."
     },
     {
       "id": "hub:repository-tags",
       "layer": "hub",
-      "kind": "data_source",
-      "name": "docker_hub_repository_tags",
+      "kind": "skip",
+      "name": null,
       "summary": "The tags of a repository (paginated).",
       "sources": [
         {
@@ -708,15 +683,15 @@
       ],
       "min_api": null,
       "hub_tag": "repositories",
-      "planned": "pass7",
-      "requires": [],
+      "skip_previous_name": "docker_hub_repository_tags",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
       "plural": true
     },
     {
       "id": "hub:repository-tag",
       "layer": "hub",
-      "kind": "data_source",
-      "name": "docker_hub_repository_tag",
+      "kind": "skip",
+      "name": null,
       "summary": "One tag of a repository: its images per platform, size, status and push/pull times.",
       "sources": [
         {
@@ -740,14 +715,14 @@
       ],
       "min_api": null,
       "hub_tag": "repositories",
-      "planned": "pass7",
-      "requires": []
+      "skip_previous_name": "docker_hub_repository_tag",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker)."
     },
     {
       "id": "hub:repository-immutable-tags",
       "layer": "hub",
-      "kind": "resource",
-      "name": "docker_hub_repository_immutable_tags",
+      "kind": "skip",
+      "name": null,
       "summary": "A repository's immutable tags setting (enabled + rules). Read from the repository's immutable_tags_settings; delete PATCHes it off. Repository admin only (the spec).",
       "sources": [
         {
@@ -770,8 +745,8 @@
       ],
       "min_api": null,
       "hub_tag": "repositories",
-      "planned": "pass7",
-      "requires": [],
+      "skip_previous_name": "docker_hub_repository_immutable_tags",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
       "update": "in_place",
       "writable_fields": [
         {
@@ -807,8 +782,8 @@
     {
       "id": "hub:repository-immutable-tags-verify",
       "layer": "hub",
-      "kind": "data_source",
-      "name": "docker_hub_repository_immutable_tags_verify",
+      "kind": "skip",
+      "name": null,
       "summary": "Validate an immutable-tags regex and list the repository's tags it matches. A POST that changes nothing (the spec: validates and returns), so a data source.",
       "sources": [
         {
@@ -823,14 +798,14 @@
       ],
       "min_api": null,
       "hub_tag": "repositories",
-      "planned": "pass7",
-      "requires": []
+      "skip_previous_name": "docker_hub_repository_immutable_tags_verify",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker)."
     },
     {
       "id": "hub:repository-group",
       "layer": "hub",
-      "kind": "resource",
-      "name": "docker_hub_repository_group",
+      "kind": "skip",
+      "name": null,
       "summary": "An organization group's permission on a repository. The spec has only the assign route: no read and no delete (finding P7-F5).",
       "sources": [
         {
@@ -845,11 +820,8 @@
       ],
       "min_api": null,
       "hub_tag": "repositories",
-      "planned": "pass7",
-      "requires": [
-        "org",
-        "plan=unknown"
-      ],
+      "skip_previous_name": "docker_hub_repository_group",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
       "update": "replace",
       "writable_fields": [
         {
@@ -885,8 +857,8 @@
     {
       "id": "hub:org-members",
       "layer": "hub",
-      "kind": "data_source",
-      "name": "docker_hub_org_members",
+      "kind": "skip",
+      "name": null,
       "summary": "The members of an organization, filtered by search, type and role.",
       "sources": [
         {
@@ -901,18 +873,15 @@
       ],
       "min_api": null,
       "hub_tag": "orgs",
-      "planned": "pass7",
-      "requires": [
-        "org",
-        "plan=unknown"
-      ],
+      "skip_previous_name": "docker_hub_org_members",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
       "plural": true
     },
     {
       "id": "hub:org-members-export",
       "layer": "hub",
-      "kind": "data_source",
-      "name": "docker_hub_org_members_export",
+      "kind": "skip",
+      "name": null,
       "summary": "The organization's members as the CSV the Hub exports (raw text only).",
       "sources": [
         {
@@ -927,17 +896,14 @@
       ],
       "min_api": null,
       "hub_tag": "orgs",
-      "planned": "pass7",
-      "requires": [
-        "org",
-        "plan=unknown"
-      ]
+      "skip_previous_name": "docker_hub_org_members_export",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker)."
     },
     {
       "id": "hub:org-member",
       "layer": "hub",
-      "kind": "resource",
-      "name": "docker_hub_org_member",
+      "kind": "skip",
+      "name": null,
       "summary": "An existing member's role in an organization. Members join through invites (docker_hub_invite), so create adopts the member and PUTs the role; delete removes the member from the organization.",
       "sources": [
         {
@@ -969,11 +935,8 @@
       ],
       "min_api": null,
       "hub_tag": "orgs",
-      "planned": "pass7",
-      "requires": [
-        "org",
-        "plan=unknown"
-      ],
+      "skip_previous_name": "docker_hub_org_member",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
       "update": "in_place",
       "writable_fields": [
         {
@@ -1002,8 +965,8 @@
     {
       "id": "hub:org-invites",
       "layer": "hub",
-      "kind": "data_source",
-      "name": "docker_hub_org_invites",
+      "kind": "skip",
+      "name": null,
       "summary": "The pending invites of an organization.",
       "sources": [
         {
@@ -1018,18 +981,15 @@
       ],
       "min_api": null,
       "hub_tag": "invites",
-      "planned": "pass7",
-      "requires": [
-        "org",
-        "plan=unknown"
-      ],
+      "skip_previous_name": "docker_hub_org_invites",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
       "plural": true
     },
     {
       "id": "hub:invite",
       "layer": "hub",
-      "kind": "resource",
-      "name": "docker_hub_invite",
+      "kind": "skip",
+      "name": null,
       "summary": "One invite of a Docker ID or email to an organization (and optionally a group, with a role), sent through the bulk route with one invitee; delete cancels it. Read finds it in the pending list.",
       "sources": [
         {
@@ -1061,11 +1021,8 @@
       ],
       "min_api": null,
       "hub_tag": "invites",
-      "planned": "pass7",
-      "requires": [
-        "org",
-        "plan=unknown"
-      ],
+      "skip_previous_name": "docker_hub_invite",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
       "update": "replace",
       "writable_fields": [
         {
@@ -1108,8 +1065,8 @@
     {
       "id": "hub:invite-resend",
       "layer": "hub",
-      "kind": "action",
-      "name": "docker_hub_invite_resend",
+      "kind": "skip",
+      "name": null,
       "summary": "Resend a pending invite.",
       "sources": [
         {
@@ -1124,18 +1081,15 @@
       ],
       "min_api": null,
       "hub_tag": "invites",
-      "planned": "pass7",
-      "requires": [
-        "org",
-        "plan=unknown"
-      ],
+      "skip_previous_name": "docker_hub_invite_resend",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
       "writable_fields": []
     },
     {
       "id": "hub:group",
       "layer": "hub",
-      "kind": "resource",
-      "name": "docker_hub_group",
+      "kind": "skip",
+      "name": null,
       "summary": "A group of an organization (the spec's name; the Hub UI says team). Name and description update in place.",
       "sources": [
         {
@@ -1186,11 +1140,8 @@
       ],
       "min_api": null,
       "hub_tag": "groups",
-      "planned": "pass7",
-      "requires": [
-        "org",
-        "plan=unknown"
-      ],
+      "skip_previous_name": "docker_hub_group",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
       "update": "in_place",
       "writable_fields": [
         {
@@ -1261,8 +1212,8 @@
     {
       "id": "hub:groups",
       "layer": "hub",
-      "kind": "data_source",
-      "name": "docker_hub_groups",
+      "kind": "skip",
+      "name": null,
       "summary": "The groups of an organization, filtered by username or search.",
       "sources": [
         {
@@ -1277,18 +1228,15 @@
       ],
       "min_api": null,
       "hub_tag": "groups",
-      "planned": "pass7",
-      "requires": [
-        "org",
-        "plan=unknown"
-      ],
+      "skip_previous_name": "docker_hub_groups",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
       "plural": true
     },
     {
       "id": "hub:group-data",
       "layer": "hub",
-      "kind": "data_source",
-      "name": "docker_hub_group",
+      "kind": "skip",
+      "name": null,
       "summary": "One group of an organization.",
       "sources": [
         {
@@ -1302,17 +1250,14 @@
       ],
       "min_api": null,
       "hub_tag": "groups",
-      "planned": "pass7",
-      "requires": [
-        "org",
-        "plan=unknown"
-      ]
+      "skip_previous_name": "docker_hub_group",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker)."
     },
     {
       "id": "hub:group-member",
       "layer": "hub",
-      "kind": "resource",
-      "name": "docker_hub_group_member",
+      "kind": "skip",
+      "name": null,
       "summary": "A user's membership in a group. Read finds the member in the group's member list.",
       "sources": [
         {
@@ -1344,11 +1289,8 @@
       ],
       "min_api": null,
       "hub_tag": "groups",
-      "planned": "pass7",
-      "requires": [
-        "org",
-        "plan=unknown"
-      ],
+      "skip_previous_name": "docker_hub_group_member",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
       "update": "replace",
       "writable_fields": [
         {
@@ -1377,8 +1319,8 @@
     {
       "id": "hub:group-members",
       "layer": "hub",
-      "kind": "data_source",
-      "name": "docker_hub_group_members",
+      "kind": "skip",
+      "name": null,
       "summary": "The members of a group.",
       "sources": [
         {
@@ -1393,18 +1335,15 @@
       ],
       "min_api": null,
       "hub_tag": "groups",
-      "planned": "pass7",
-      "requires": [
-        "org",
-        "plan=unknown"
-      ],
+      "skip_previous_name": "docker_hub_group_members",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
       "plural": true
     },
     {
       "id": "hub:scim-service-provider-config",
       "layer": "hub",
-      "kind": "data_source",
-      "name": "docker_hub_scim_service_provider_config",
+      "kind": "skip",
+      "name": null,
       "summary": "The SCIM service provider configuration (SCIM token auth).",
       "sources": [
         {
@@ -1419,17 +1358,14 @@
       ],
       "min_api": null,
       "hub_tag": "scim",
-      "planned": "pass7",
-      "requires": [
-        "org",
-        "plan=unknown"
-      ]
+      "skip_previous_name": "docker_hub_scim_service_provider_config",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker)."
     },
     {
       "id": "hub:scim-resource-types",
       "layer": "hub",
-      "kind": "data_source",
-      "name": "docker_hub_scim_resource_types",
+      "kind": "skip",
+      "name": null,
       "summary": "The SCIM resource types.",
       "sources": [
         {
@@ -1444,18 +1380,15 @@
       ],
       "min_api": null,
       "hub_tag": "scim",
-      "planned": "pass7",
-      "requires": [
-        "org",
-        "plan=unknown"
-      ],
+      "skip_previous_name": "docker_hub_scim_resource_types",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
       "plural": true
     },
     {
       "id": "hub:scim-resource-type",
       "layer": "hub",
-      "kind": "data_source",
-      "name": "docker_hub_scim_resource_type",
+      "kind": "skip",
+      "name": null,
       "summary": "One SCIM resource type by name.",
       "sources": [
         {
@@ -1470,17 +1403,14 @@
       ],
       "min_api": null,
       "hub_tag": "scim",
-      "planned": "pass7",
-      "requires": [
-        "org",
-        "plan=unknown"
-      ]
+      "skip_previous_name": "docker_hub_scim_resource_type",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker)."
     },
     {
       "id": "hub:scim-schemas",
       "layer": "hub",
-      "kind": "data_source",
-      "name": "docker_hub_scim_schemas",
+      "kind": "skip",
+      "name": null,
       "summary": "The SCIM schemas.",
       "sources": [
         {
@@ -1495,18 +1425,15 @@
       ],
       "min_api": null,
       "hub_tag": "scim",
-      "planned": "pass7",
-      "requires": [
-        "org",
-        "plan=unknown"
-      ],
+      "skip_previous_name": "docker_hub_scim_schemas",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
       "plural": true
     },
     {
       "id": "hub:scim-schema",
       "layer": "hub",
-      "kind": "data_source",
-      "name": "docker_hub_scim_schema",
+      "kind": "skip",
+      "name": null,
       "summary": "One SCIM schema by ID.",
       "sources": [
         {
@@ -1521,17 +1448,14 @@
       ],
       "min_api": null,
       "hub_tag": "scim",
-      "planned": "pass7",
-      "requires": [
-        "org",
-        "plan=unknown"
-      ]
+      "skip_previous_name": "docker_hub_scim_schema",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker)."
     },
     {
       "id": "hub:scim-users",
       "layer": "hub",
-      "kind": "data_source",
-      "name": "docker_hub_scim_users",
+      "kind": "skip",
+      "name": null,
       "summary": "The SCIM users of the organization (filter, sort, startIndex/count).",
       "sources": [
         {
@@ -1546,18 +1470,15 @@
       ],
       "min_api": null,
       "hub_tag": "scim",
-      "planned": "pass7",
-      "requires": [
-        "org",
-        "plan=unknown"
-      ],
+      "skip_previous_name": "docker_hub_scim_users",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
       "plural": true
     },
     {
       "id": "hub:scim-user",
       "layer": "hub",
-      "kind": "resource",
-      "name": "docker_hub_scim_user",
+      "kind": "skip",
+      "name": null,
       "summary": "A SCIM-provisioned user. The spec has no delete: destroy PUTs active=false (deactivate), the spec's documented way to remove access.",
       "sources": [
         {
@@ -1590,11 +1511,8 @@
       ],
       "min_api": null,
       "hub_tag": "scim",
-      "planned": "pass7",
-      "requires": [
-        "org",
-        "plan=unknown"
-      ],
+      "skip_previous_name": "docker_hub_scim_user",
+      "skip_reason": "Docker Hub management (repositories, groups, tokens, org settings, SCIM, audit logs) is out of scope for this provider by owner decision. Pull and push with Hub credentials stay supported through the image and registry types. Pointer: the Docker-published provider docker/docker (https://registry.terraform.io/providers/docker/docker).",
       "update": "in_place",
       "writable_fields": [
         {

@@ -104,7 +104,7 @@ if (-not $PythonExe -and $Python -eq 'python') { $PythonExe = Resolve-Tool 'pyth
 $TfPluginDocs = 'github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs'
 $Harness = Join-Path $BuildRoot 'test/harness/Invoke-E2E.ps1'
 # Every acceptance test that needs DOCKER_HOST to be a swarm manager: -Run of the swarm pass, -Skip of the plain one.
-$SwarmAccRegex = 'TestAcc(OwnerLabelSwarm|Service|Stack|Secret|DockerConfig|SwarmTokens|SwarmDataSources|Node_|Nodes_|NodeResource|SwarmNode|ComposeSwarm|ListSecret|P3SwarmList|ObjClusterVolume|Action(SwarmRotateTokens|NodeDrainActivate|ServiceScaleForceUpdateRollback|NodePromoteDemote|SwarmRotateCA|SwarmUnlockKey))'
+$SwarmAccRegex = 'TestAcc(TfFloor_writeOnly|OwnerLabelSwarm|Service|Stack|Secret|DockerConfig|SwarmTokens|SwarmDataSources|Node_|Nodes_|NodeResource|SwarmNode|ComposeSwarm|ListSecret|P3SwarmList|ObjClusterVolume|Action(SwarmRotateTokens|NodeDrainActivate|ServiceScaleForceUpdateRollback|NodePromoteDemote|SwarmRotateCA|SwarmUnlockKey))'
 
 $RefDir = Join-Path $BuildRoot 'reference'
 $InventoryFiles = 'reference/inventory.json', 'reference/INVENTORY.md'
@@ -744,7 +744,7 @@ task DeferredCheck {
 # The gate ledger (Invoke-LedgerGate, used by Test, TestAcc, ExampleTests, PairwiseTest), release tasks (Release), pre-release tasks (DriftCheck, PreRelease), example tests (ExampleTests, ExampleCoverage) and
 # pairwise tests (PairwiseTest) live in their own files, dot-sourced here so they share this script's variables and
 # helpers.
-foreach ($taskFile in 'build/ledger.tasks.ps1', 'build/release.tasks.ps1', 'build/prerelease.tasks.ps1', 'build/examples.tasks.ps1', 'build/pairwise.tasks.ps1', 'build/verification.tasks.ps1', 'build/enginematrix.tasks.ps1', 'build/tfmatrix.tasks.ps1', 'build/podmanmatrix.tasks.ps1') {
+foreach ($taskFile in 'build/ledger.tasks.ps1', 'build/release.tasks.ps1', 'build/prerelease.tasks.ps1', 'build/examples.tasks.ps1', 'build/pairwise.tasks.ps1', 'build/verification.tasks.ps1', 'build/enginematrix.tasks.ps1', 'build/tfmatrix.tasks.ps1', 'build/podmanmatrix.tasks.ps1', 'build/vulncheck.tasks.ps1') {
     . (Join-Path $BuildRoot $taskFile)
 }
 

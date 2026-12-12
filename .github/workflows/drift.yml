@@ -50,6 +50,15 @@ jobs:
           DRIFT_REPORT: ${{ runner.temp }}/drift-report.md
         run: Invoke-Build DriftCheck
 
+      # govulncheck (version pinned in reference/SOURCES.md): fails the job on a vulnerability reachable from called code.
+      # Its own step id and `if: always()`, so a drift failure above still runs it and a failure here never feeds the
+      # "Upstream drift" issue step (that one checks steps.drift only).
+      - name: Invoke-Build VulnCheck
+        id: vulncheck
+        if: always()
+        shell: pwsh
+        run: Invoke-Build VulnCheck
+
       - name: upload drift report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

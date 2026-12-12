@@ -375,7 +375,7 @@ func runWith(ctx context.Context, repo string, in inputs) (*result, error) {
 	// mapped. Once the item is registered, a field whose attribute is in the
 	// type's schema is auto-schema; anything else is a gap for lane H.
 	for _, it := range items {
-		if it.Layer != "hub" || it.Kind == "skip" {
+		if it.Layer != "hub" {
 			continue
 		}
 		for _, w := range it.WritableFields {
@@ -386,6 +386,9 @@ func runWith(ctx context.Context, repo string, in inputs) (*result, error) {
 			res.Fields = append(res.Fields, field{Pointer: ptr, Source: "hub", Ops: []string{w.Op},
 				Segs: strings.Split(w.Attr, "."), Context: w.Pointer, Query: w.In == "query"})
 			switch {
+			case it.Kind == "skip":
+				// Owner decision: Docker Hub management is out of scope; the item is a skip and its fields carry its reason.
+				res.Map[ptr] = entry{Item: it.ID, Skip: it.SkipReason, How: "manual:hub", Lane: "H"}
 			case it.Planned != "" && it.Registered == "":
 				res.Map[ptr] = entry{Item: it.ID, Attr: w.Attr, How: "planned"}
 			default:
