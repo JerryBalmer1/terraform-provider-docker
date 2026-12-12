@@ -12,7 +12,7 @@ HARNESS_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 if [ "${DOCKER_HOST:-}" = "tcp://127.0.0.1:12375" ]; then unset DOCKER_HOST; fi
 
 rc=0
-docker compose -f "${HARNESS_DIR}/docker-compose.yml" down -v --remove-orphans || rc=$?
+docker compose -f "${HARNESS_DIR}/docker-compose.yml" --profile podman down -v --remove-orphans || rc=$?
 rm -f "${HARNESS_DIR}/.env"
 rm -rf "${HARNESS_DIR}/tls" "${HARNESS_DIR}/.plugins"
 if [ "${rc}" -ne 0 ]; then

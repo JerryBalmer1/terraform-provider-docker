@@ -25,6 +25,8 @@ Only GoReleaser uploads release assets. The `sign` job's output stays off the re
 - SLSA build provenance for the zips, the SHA256SUMS and the manifest is stored as
   GitHub attestations on the repository (`gh attestation verify`).
 
+The GitHub release body is the `## [X.Y.Z]` section of `CHANGELOG.md`, extracted by a `release.yml` step into the runner's temp directory and passed to GoReleaser with `--release-notes` (never an asset); the step fails the release when the section is missing or empty.
+
 The target matrix lives in `.goreleaser.yml` and in `$ReleaseTargets` in
 `build/release.tasks.ps1`; `Invoke-Build ReleaseCheck` fails when they disagree
 or when a target does not cross-compile. Its asset-name gate (`tools/releaseassets`) fails when any

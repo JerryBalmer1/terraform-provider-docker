@@ -37,6 +37,12 @@
   it off for TestAccE2E and TestAccSwarmInit, which need a manager outside any
   swarm.
 
+.PARAMETER Podman
+  Also start the opt-in Podman node (compose profile `podman`, HARNESS_PODMAN=1; tcp://127.0.0.1:12388, exported as
+  TF_ACC_PODMAN_HOST) and run the tests against it: DOCKER_HOST is pointed at the Podman node after harness-up (the
+  harness manager is still brought up, it hosts the registry and the mirror). Used by Invoke-Build PodmanMatrix; not
+  combinable with -SwarmInit (Podman has no Swarm mode).
+
 .PARAMETER Script
   Run this PowerShell script (pwsh -NoProfile -File <Script> <ScriptArgs>)
   instead of go test, with the same harness lifecycle, environment (.env
@@ -67,6 +73,7 @@ param(
     [string]$Log = 'test/harness/last-e2e.log',
     [switch]$KeepUp,
     [switch]$SwarmInit,
+    [switch]$Podman,
     [string]$Script = '',
     [string[]]$ScriptArgs = @()
 )
@@ -100,6 +107,9 @@ if (-not $dockerState.Ok) {
     exit 1
 }
 
+if ($Podman -and $SwarmInit) { Write-Error 'Invoke-E2E: -Podman and -SwarmInit cannot be combined (Podman has no Swarm mode).'; exit 1 }
+if ($Podman) { $env:HARNESS_PODMAN = '1' }
+
 $testExit = 1
 $upAttempted = $false
 try {
@@ -117,8 +127,13 @@ try {
     }
     # Safety: acceptance tests create containers and swarms; only ever run
     # them against the disposable harness manager, never the host daemon.
-    if ($env:DOCKER_HOST -ne 'tcp://127.0.0.1:12375') {
+    if ($env:DOCKER_HOST -ne 'tcp://127.0.0.1:12375' -and -not ($Podman -and $env:DOCKER_HOST -eq $env:TF_ACC_PODMAN_HOST)) {
         throw "Invoke-E2E: refusing to run: DOCKER_HOST is '$env:DOCKER_HOST', not the harness manager"
+    }
+    if ($Podman) {
+        # The disposable Podman node stands in for the daemon under test; the manager stays up for the registry.
+        if (-not $env:TF_ACC_PODMAN_HOST) { throw 'Invoke-E2E: -Podman, but harness-up did not export TF_ACC_PODMAN_HOST' }
+        $env:DOCKER_HOST = $env:TF_ACC_PODMAN_HOST
     }
     if ($SwarmInit) {
         & $SwarmScript

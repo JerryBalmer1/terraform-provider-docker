@@ -16,7 +16,7 @@ $ErrorActionPreference = 'Stop'
 $HarnessDir  = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $ComposeFile = Join-Path $HarnessDir 'docker-compose.yml'
 $EnvFile     = Join-Path $HarnessDir '.env'
-$HarnessVars = 'DOCKER_HOST', 'DOCKER_WORKER1_HOST', 'DOCKER_WORKER2_HOST', 'DOCKER_WORKER3_HOST', 'DOCKER_WORKER4_HOST', 'TF_ACC_CONTAINERD_HOST',
+$HarnessVars = 'DOCKER_HOST', 'DOCKER_WORKER1_HOST', 'DOCKER_WORKER2_HOST', 'DOCKER_WORKER3_HOST', 'DOCKER_WORKER4_HOST', 'TF_ACC_CONTAINERD_HOST', 'TF_ACC_PODMAN_HOST', 'HARNESS_PODMAN',
     'E2E_MANAGER_ADDR', 'E2E_ADVERTISE_ADDR',
     'TF_ACC_REGISTRY', 'TF_ACC_REGISTRY_NODES', 'TF_ACC_TLS_HOST', 'TF_ACC_TLS_CA', 'TF_ACC_TLS_CERT', 'TF_ACC_TLS_KEY',
     'TF_ACC_TLS_CERT_PATH', 'TF_ACC_GPU_NODE_LABEL', 'TF_ACC_HARNESS_COMPOSE', 'TF_ACC_COMPOSE_CLI', 'TF_ACC_TERRAFORM_VERSION', 'TF_ACC_TERRAFORM_PATH',
@@ -30,7 +30,7 @@ if ($env:DOCKER_HOST -eq 'tcp://127.0.0.1:12375') { $env:DOCKER_HOST = $null }
 
 $composeExit = 0
 try {
-    & docker compose -f $ComposeFile down -v --remove-orphans
+    & docker compose -f $ComposeFile --profile podman down -v --remove-orphans
     $composeExit = $LASTEXITCODE
 } catch {
     Write-Warning "harness-down: $($_.Exception.Message)"

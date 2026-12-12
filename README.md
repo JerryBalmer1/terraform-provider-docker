@@ -82,11 +82,55 @@ deferred list, the default task, gofmt, docs validation, stubs, kreuzwerker pari
 acceptance tests, the example tests, the pairwise tests and a local release snapshot. It keeps going past a failure
 so one run shows every gate that needs work. `Invoke-Build ?` lists every task with a one-line synopsis.
 
+## How this is built and verified
+
+The provider is a plain Go binary. Users never touch PowerShell: `terraform init` downloads a signed release
+zip. PowerShell 7 with the [Invoke-Build](https://github.com/nightroman/Invoke-Build) module is only the build
+runner, chosen because it is cross-platform; CI runs the same tasks on `ubuntu-latest`
+([.github/workflows/ci.yml](.github/workflows/ci.yml)).
+
+The code is written by AI agents and held to deterministic gates: generated files must match their sources, every
+upstream field is mapped or skipped with a reason, and the acceptance, example and pairwise tests run against a
+real Docker daemon. [VERIFICATION.md](VERIFICATION.md) records what was verified.
+
+On every push to `main` and every pull request, CI runs, in order: `Invoke-Build` (the default task),
+`Invoke-Build Check`, `Invoke-Build ParityCheck, GuideCheck`, `Invoke-Build ReleaseCheck`,
+`Invoke-Build ApiWatchCheck`, then `Invoke-Build E2E` on the Docker-in-Docker harness (advisory until
+`test/harness/CI_GREEN_RUNS` holds a high enough number).
+
+Before a release the maintainer runs `Invoke-Build PreRelease`, which runs these gates one after another:
+`DriftCheck`, `DeferredReport`, the default task, `FmtCheck`, `DocsValidate`, `StubReport`, `Parity`, `GuideCheck`,
+`ContractCheck`, `TestAcc`, `ExampleTests`, `PairwiseTest` and `Release`
+(the list is `$PreReleaseTasks` in [build/prerelease.tasks.ps1](build/prerelease.tasks.ps1)).
+
+It builds on these upstream libraries (versions from [go.mod](go.mod)): terraform-plugin-framework v1.19.0,
+terraform-plugin-go v0.31.0, terraform-plugin-mux v0.23.1, terraform-plugin-testing v1.16.0,
+moby/moby/client v0.6.2 and moby/moby/api v1.56.1 (the Docker Engine API client), docker/cli v29.9.3, moby/buildkit
+v0.34.2 and compose-spec/compose-go v2.16.2.
+
+Releases are tagged `v*` and built by GoReleaser. The SHA256SUMS file is GPG-signed (detached `.sig`, the signature
+the Terraform Registry checks), then signed keyless with cosign (GitHub OIDC, the bundle kept as a workflow
+artifact) and given SLSA build provenance as a GitHub attestation. [RELEASING.md](RELEASING.md) has the details and
+how to verify them.
+
+Terraform versions: `Invoke-Build TerraformMatrix` runs a smoke set of 7 acceptance tests (provider configure, container, network, volume, image pull, one local compose project) on the dind harness under each version below. The results are in [VERIFICATION.md](VERIFICATION.md).
+
+| Terraform | Smoke set | Features that need it |
+|---|---|---|
+| 1.9.8 | 7 of 7 passed | resources and data sources only (the lowest version tested) |
+| 1.10.5 | 7 of 7 passed | adds ephemeral resources |
+| 1.11.4 | 7 of 7 passed | adds write-only `*_wo` arguments |
+| 1.13.5 | 7 of 7 passed | no feature gate of its own |
+| 1.14.9 | the harness default, used for every other acceptance run | adds actions and list resources (`terraform query`) |
+
+The smoke set does not exercise the features that need 1.10, 1.11 or 1.14 on the older versions; those tests skip below their minimum version. The Quick start requires the lowest version that passed the smoke set; use 1.14 or later for actions and list resources.
+Podman: the Podman 6.2.1 Docker-compatible API socket (API 1.44) was tried with `Invoke-Build PodmanMatrix`. 3 of the 7 smoke tests passed (the two connection checks and image pull); container, network and volume applies return a different value than planned and a local compose project hit a netavark nftables error, so Podman is not a supported target. Swarm and BuildKit builds are not supported by Podman.
+
 ## Quick start
 
 ```hcl
 terraform {
-  required_version = ">= 1.14.0"
+  required_version = ">= 1.9.8"
   required_providers {
     docker = {
       source = "JerryBalmer1/docker"

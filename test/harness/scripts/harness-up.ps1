@@ -342,7 +342,10 @@ if ($env:HARNESS_DIND_TAG) {
     $env:HARNESS_DIND_EXTRA = ''
 }
 
-& docker compose -f $ComposeFile up -d --wait
+# Opt-in Podman node (compose profile `podman`): HARNESS_PODMAN=1 or Invoke-E2E -Podman. Off by default.
+$PodmanOn = $env:HARNESS_PODMAN -eq '1'
+$ProfileArgs = if ($PodmanOn) { @('--profile', 'podman') } else { @() }
+& docker compose -f $ComposeFile @ProfileArgs up -d --wait
 if ($LASTEXITCODE -ne 0) {
     throw "harness-up: 'docker compose up -d --wait' failed (exit $LASTEXITCODE)."
 }
@@ -412,6 +415,14 @@ function Wait-HarnessTcp {
 }
 Wait-HarnessTcp -Name buildkit -HostName 127.0.0.1 -Port 12386
 Wait-HarnessTcp -Name proxy -HostName 127.0.0.1 -Port 12387
+if ($PodmanOn) {
+    # The Docker-compatible API of the Podman node: /_ping, then its version and API version.
+    $podmanHost = 'tcp://127.0.0.1:12388'
+    Wait-HarnessHttp -Name podman -Url 'http://127.0.0.1:12388/_ping'
+    $pv = Invoke-RestMethod -Uri 'http://127.0.0.1:12388/version' -TimeoutSec 15
+    Write-Host "podman: Version $($pv.Version) API $($pv.ApiVersion)"
+    $HarnessEnv['TF_ACC_PODMAN_HOST'] = $podmanHost
+}
 
 # Stale swarm state: a harness that never reached harness-down keeps its manager-data / worker volumes, and the daemon
 # comes back inside the old swarm. The plain pass and `docker swarm init` (the -SwarmInit pass) both need nodes outside

@@ -184,6 +184,15 @@ def check(root=ROOT, sources=None):
                     want = version(pins, key)
                     if m.group(1) != want:
                         problems.append("%s:%d: %s %s, SOURCES.md pins %s (%s)" % (rel, n, key, m.group(1), want, m.group(0)))
+    # Terraform versions of TerraformMatrix: the SOURCES.md rows (releases.hashicorp.com/terraform/<v>/) == the array in build/tfmatrix.tasks.ps1.
+    tf_src = re.findall(r"releases\.hashicorp\.com/terraform/(\d+\.\d+\.\d+)/", src_text)
+    tf_file = os.path.join(root, "build", "tfmatrix.tasks.ps1")
+    if tf_src and os.path.exists(tf_file):
+        with open(tf_file, encoding="utf-8") as f:
+            m = re.search(r"^\$TfMatrixVersions\s*=\s*(.+)$", f.read(), re.M)
+        got_tf = re.findall(r"'(\d+\.\d+\.\d+)'", m.group(1)) if m else []
+        if got_tf != tf_src:
+            problems.append("build/tfmatrix.tasks.ps1: $TfMatrixVersions %s, SOURCES.md pins %s" % (got_tf, tf_src))
     # Generated copies of the pins block.
     want = inventory_pins(pins)
     want_specs = inventory_spec_pins(spec_pins(sources))

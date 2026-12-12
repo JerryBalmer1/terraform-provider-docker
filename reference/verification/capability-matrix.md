@@ -20,7 +20,7 @@ A `yes` is a claim from docs until the verified column is filled.
 | swarm | 9 | 7 | 0 | 1 | 0 |
 | build | 9 | 2 | 0 | 5 | 0 |
 | compose | 11 | 1 | 0 | 7 | 0 |
-| terraform | 7 | 4 | 2 | 3 | 0 |
+| terraform | 10 | 4 | 2 | 6 | 0 |
 | not-covered | 5 | 0 | 0 | 5 | 0 |
 | parity-4.7 | 5 | 0 | 0 | 0 | 0 |
 | project | 2 | 0 | 0 | 0 | 0 |
@@ -335,7 +335,7 @@ A `yes` is a claim from docs until the verified column is filled.
 </details>
 
 <details>
-<summary><b>terraform</b> (7 rows)</summary>
+<summary><b>terraform</b> (10 rows)</summary>
 
 | does it do this? | JerryBalmer1/docker | kreuzwerker/docker | evidence | how to verify | verified (date + how) |
 |---|---|---|---|---|---|
@@ -343,6 +343,9 @@ A `yes` is a claim from docs until the verified column is filled.
 | List resources (TF 1.14+) | yes | no | type listing | - |   |
 | Provider functions | yes | no | type listing | - |   |
 | Works on Terraform older than 1.10 | no | yes | mine: README says actions and list need 1.14, _wo 1.11, ephemeral 1.10; required_version >= 1.14.0 in the quick start. kz: SDKv2 + framework mux | - |   |
+| Works on Terraform 1.10 | unverified | yes | mine: smoke set under Terraform 1.10.5 via Invoke-Build TerraformMatrix. kz: SDKv2 + framework mux | Invoke-Build TerraformMatrix |   |
+| Works on Terraform 1.11 | unverified | yes | mine: smoke set under Terraform 1.11.4 via Invoke-Build TerraformMatrix. kz: SDKv2 + framework mux | Invoke-Build TerraformMatrix |   |
+| Works on Terraform 1.13 | unverified | yes | mine: smoke set under Terraform 1.13.5 via Invoke-Build TerraformMatrix. kz: SDKv2 + framework mux | Invoke-Build TerraformMatrix |   |
 | OpenTofu | no | yes | mine: decision, Terraform only. kz README shows registry.opentofu.org source | - |   |
 | terraform import for every resource | unverified | unverified | both document import on most resources | import each example |   |
 | Ownership labels on everything it creates | yes | no | mine: provider owner argument | inspect labels |   |

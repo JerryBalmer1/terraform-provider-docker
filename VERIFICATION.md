@@ -7,21 +7,21 @@ when a named check ran against a named environment at a named commit. Everything
 
 | area | rows | pass | fail | absent | blocked | not applicable | unverified | last checked |
 |---|---|---|---|---|---|---|---|---|
-| **all** | 224 | 197 | 0 | 9 | 11 | 0 | 7 | 2026-12-08T22:58:30-07:00 |
+| **all** | 227 | 201 | 1 | 9 | 9 | 0 | 7 | 2026-12-11T18:18:13-07:00 |
 | types/resources | 17 | 17 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:31-07:00 |
 | types/data-sources | 54 | 54 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:23-07:00 |
 | types/actions | 52 | 52 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T18:43:00-07:00 |
 | types/ephemeral-resources | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:24-07:00 |
 | types/list-resources | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:27-07:00 |
 | types/functions | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:25-07:00 |
-| connect | 15 | 10 | 0 | 2 | 3 | 0 | 0 | 2026-12-08T21:20:50-07:00 |
+| connect | 15 | 10 | 1 | 2 | 2 | 0 | 0 | 2026-12-11T18:18:13-07:00 |
 | auth | 6 | 5 | 0 | 0 | 1 | 0 | 0 | 2026-12-08T19:34:05-07:00 |
 | container | 11 | 7 | 0 | 1 | 3 | 0 | 0 | 2026-12-08T17:48:13-07:00 |
 | image | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 2026-12-08T18:30:36-07:00 |
 | swarm | 9 | 9 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T15:03:00-07:00 |
 | build | 9 | 5 | 0 | 3 | 1 | 0 | 0 | 2026-12-08T18:46:28-07:00 |
 | compose | 11 | 8 | 0 | 3 | 0 | 0 | 0 | 2026-12-07T19:37:30-07:00 |
-| terraform | 7 | 5 | 0 | 0 | 2 | 0 | 0 | 2026-12-07T18:59:04-07:00 |
+| terraform | 10 | 9 | 0 | 0 | 1 | 0 | 0 | 2026-12-11T18:18:13-07:00 |
 | not-covered | 5 | 0 | 0 | 0 | 0 | 0 | 5 |   |
 | parity-4.7 | 5 | 4 | 0 | 0 | 1 | 0 | 0 | 2026-12-08T22:58:30-07:00 |
 | project | 2 | 0 | 0 | 0 | 0 | 0 | 2 |   |
@@ -31,7 +31,7 @@ when a named check ran against a named environment at a named commit. Everything
 | status | area | does it do this? | check | note |
 |---|---|---|---|---|
 | absent | connect | Honors ~/.ssh/config (Host aliases, IdentityFile) | Invoke-Build Test (unit gate) + new TestConnectVerify_sshConfigAliasNotHonored | A Host alias defined only in ~/.ssh/config does not resolve: the provider never reads ssh_config. Default identity files (~/.ssh/id_*) are honored (TestSSHDefaultIdentityFile) but not IdentityFile from the config. Test passes by asserting the alias is rejected. |
-| blocked | connect | Podman socket (Docker-compatible API) |   | Needs a podman system service socket (podman in WSL or a Linux host); the Ubuntu WSL distro here has no podman and no Docker socket. |
+| fail | connect | Podman socket (Docker-compatible API) | Invoke-Build PodmanMatrix (Invoke-E2E -Podman): smoke set + Swarm/BuildKit probes | 3 of 7 smoke tests pass (minAPIVersionFloor, apiVersionPin, ImagePull); 4 fail: Container_basic, Network_basic and Volume_basic with inconsistent result after apply (Podman network ipam_options/options and volume driver_opts SIZE differ from plan), ComposeLocal with netavark nftables error; Swarm and BuildKit not supported by Podman |
 | blocked | connect | SELinux-enforcing host (bind mounts with :z/:Z) |   | Needs an SELinux-enforcing host (Fedora/Rocky VM) running dockerd; the Windows host and WSL2 kernel have no SELinux enforcement. |
 | blocked | connect | Windows containers (process / hyperv isolation) |   | Needs Docker Desktop switched to Windows containers (or a Windows Server host); the harness and Docker Desktop here run Linux containers only. Switching would take down the harness daemon. |
 | blocked | auth | AWS ECR, Azure ACR, GHCR, Harbor token flows | none | needs real AWS ECR, Azure ACR and GHCR accounts and a Harbor instance, none in the harness; stand-in only: TestRegistryTokenEphemeralBearer (fake token server); TestAccRegistryTokenEphemeral proves only Docker Hub anonymous token flow |
@@ -47,7 +47,6 @@ when a named check ran against a named environment at a named commit. Everything
 | absent | compose | models (Docker Model Runner) | Invoke-E2E.ps1 -Run TestAccComposeVerifyModels | models recorded in the models output; applies, but no model is pulled or run and the binding sets no LLM_URL/LLM_MODEL variable (PARTIAL compose:models) |
 | absent | compose | watch / develop | Invoke-E2E.ps1 -Run TestAccComposeVerifyDevelop | develop.watch accepted and ignored: container runs, nothing syncs files (no watcher). Plan warning text not asserted |
 | absent | compose | publish --app | Invoke-E2E.ps1 -Run TestAccComposeVerifyPublishApp | docker_compose_publish rejects an app argument as unsupported at validate |
-| blocked | terraform | Works on Terraform older than 1.10 | none run | needs a real Terraform 1.9.x binary; ad hoc download+exec was denied, harness-up supports HARNESS_TF_VERSION but is not run here |
 | blocked | terraform | OpenTofu | none run | needs a real OpenTofu binary (TF_ACC_TERRAFORM_PATH); provider is decided Terraform-only |
 | blocked | parity-4.7 | Every device ID in a GPU or device request is kept | Invoke-Build Test: TestVerify47_deviceIDsKept | unit test shows four IDs kept through gpus=device=... and device_requests expand and read-back; the daemon accepting the request needs a GPU or CDI spec, which the harness lacks |
 
@@ -239,7 +238,7 @@ when a named check ran against a named environment at a named commit. Everything
 </details>
 
 <details>
-<summary><b>connect</b>: 10 pass, 0 fail, 2 absent, 3 blocked, 0 unverified of 15</summary>
+<summary><b>connect</b>: 10 pass, 1 fail, 2 absent, 2 blocked, 0 unverified of 15</summary>
 
 | status | does it do this? | claimed | kreuzwerker | check | environment | commit | checked at | note |
 |---|---|---|---|---|---|---|---|---|
@@ -254,7 +253,7 @@ when a named check ran against a named environment at a named commit. Everything
 | pass | Works behind HTTPS_PROXY | yes | unverified | Invoke-E2E.ps1 -Run TestAccConnectVerify_httpsProxy (acceptance, replaces the in-process TestConnectVerify_httpsProxy) | harness proxy service (ubuntu/squid 6.13) in front of tlsnode (dind Engine 29.9.3 API 1.56, mutual TLS), Windows 11 host | 93a3d26+dirty | 2026-12-08T18:51:20-07:00 | docker_volume created and destroyed on tcp://tlsnode:2376 (resolvable only inside the harness network) through squid; its access log shows TCP_TUNNEL/200 CONNECT tlsnode:2376. A wrong CA behind the proxy fails with the provider TLS diagnostic naming the proxy host (and the x509 cause) |
 | pass | Older Engine versions (24.x 25.x 26.x 27.x 28.x) | unverified | unverified | Invoke-Build EngineMatrix | dind 25.0.5 (API 1.44), 26.1.4 (1.45), 27.5.1 (1.47), 28.5.2 (1.51) | 5184c5a+dirty | 2026-12-08T21:20:50-07:00 | 25.0.5 7/7, 26.1.4 7/7, 27.5.1 7/7, 28.5.2 7/7 (min_api_version floor + api_version pin, container, network, volume, image pull, compose local); 24.x not run: default min_api_version 1.44 excludes it |
 | pass | Rootless Docker | unverified | unverified | Invoke-Build EngineMatrix | docker:29.9.3-dind-rootless (Engine 29.9.3 API 1.56), every node rootless | 5184c5a+dirty | 2026-12-08T21:20:49-07:00 | 7/7. TestAccContainer_basic asserts the new 'swap limit support' diagnostic instead of the memory update, because the rootless engine reports no swap limit support (memory.swap.max missing). Registry reachability fixed in the harness (default address pool 10.222.0.0/16) |
-| blocked | Podman socket (Docker-compatible API) | unverified | no |   |   |   | 2026-12-07T14:01:00-07:00 | Needs a podman system service socket (podman in WSL or a Linux host); the Ubuntu WSL distro here has no podman and no Docker socket. |
+| fail | Podman socket (Docker-compatible API) | unverified | no | Invoke-Build PodmanMatrix (Invoke-E2E -Podman): smoke set + Swarm/BuildKit probes | harness podman node quay.io/podman/stable v6.2.1 (Podman 6.2.1, API 1.44), Windows 11 host, Terraform 1.14.9 | 29eed33 | 2026-12-11T18:18:13-07:00 | 3 of 7 smoke tests pass (minAPIVersionFloor, apiVersionPin, ImagePull); 4 fail: Container_basic, Network_basic and Volume_basic with inconsistent result after apply (Podman network ipam_options/options and volume driver_opts SIZE differ from plan), ComposeLocal with netavark nftables error; Swarm and BuildKit not supported by Podman |
 | blocked | SELinux-enforcing host (bind mounts with :z/:Z) | unverified | unverified |   |   |   | 2026-12-07T14:01:00-07:00 | Needs an SELinux-enforcing host (Fedora/Rocky VM) running dockerd; the Windows host and WSL2 kernel have no SELinux enforcement. |
 | blocked | Windows containers (process / hyperv isolation) | unverified | unverified |   |   |   | 2026-12-07T14:01:00-07:00 | Needs Docker Desktop switched to Windows containers (or a Windows Server host); the harness and Docker Desktop here run Linux containers only. Switching would take down the harness daemon. |
 | absent | Several daemons from one provider config (per-resource daemon) | no | no | Invoke-Build Test (unit gate) + new TestConnectVerify_noPerResourceDaemon | Windows 11 host, go test in-process (no daemon), unit gate; provider schema walk | fad7d10 | 2026-12-07T14:01:00-07:00 | No general per-resource daemon: no resource or data source takes host/context/endpoint except docker_swarm_node.host (the joining node, with its own tls/ssh blocks) and docker_buildx_builder.endpoint (a BuildKit address). Several daemons need provider aliases. Test passes by asserting exactly that set. |
@@ -361,14 +360,17 @@ when a named check ran against a named environment at a named commit. Everything
 </details>
 
 <details>
-<summary><b>terraform</b>: 5 pass, 0 fail, 0 absent, 2 blocked, 0 unverified of 7</summary>
+<summary><b>terraform</b>: 9 pass, 0 fail, 0 absent, 1 blocked, 0 unverified of 10</summary>
 
 | status | does it do this? | claimed | kreuzwerker | check | environment | commit | checked at | note |
 |---|---|---|---|---|---|---|---|---|
 | pass | Ephemeral resources (TF 1.10+) | yes | no | Invoke-E2E -Run TestAccExecOutputEphemeral\|RegistryTokenEphemeral\|AuthRegistryLoginEphemeral\|ExecOutputEphemeralStdinP6bV; -SwarmInit TestAccSwarmTokensEphemeral\|SwarmTokensEphemeralNotInState | harness dind Engine 29.9.3 API 1.56, Terraform 1.14.9, Windows 11 | 473b246+dirty | 2026-12-07T16:10:37-07:00 | all 4 ephemeral types exercised on real daemon/registry; swarm tokens confirmed absent from state |
 | pass | List resources (TF 1.14+) | yes | no | Invoke-E2E -SwarmInit -Run TestAccListSecretQuery (terraform query) | harness dind Engine 29.9.3 API 1.56, Terraform 1.14.9, Windows 11, swarm manager | 473b246+dirty | 2026-12-07T16:10:37-07:00 | only docker_secret list resource queried end to end; the other 7 list types not run in this pass |
 | pass | Provider functions | yes | no | go test TestFunctionsTerraform + TestFunctionDefinitions (real terraform binary 1.14.9, no daemon needed) | Terraform 1.14.9, Windows 11 | 473b246+dirty | 2026-12-07T16:10:37-07:00 | all 4 functions called from HCL; invalid port_spec error checked |
-| blocked | Works on Terraform older than 1.10 | no | yes | none run | harness has Terraform 1.14.9 only | 473b246+dirty | 2026-12-07T16:10:38-07:00 | needs a real Terraform 1.9.x binary; ad hoc download+exec was denied, harness-up supports HARNESS_TF_VERSION but is not run here |
+| pass | Works on Terraform older than 1.10 | no | yes | Invoke-Build TerraformMatrix (HARNESS_TF_VERSION=1.9.8): 7 smoke tests TestAccConnectVerify_minAPIVersionFloor, _apiVersionPin, TestAccContainer_basic, TestAccNetwork_basic, TestAccVolume_basic, TestAccImagePull, TestAccComposeLocal | harness dind Engine 29.9.3 API 1.56, Windows 11, Terraform 1.9.8 | 29eed33 | 2026-12-11T18:18:12-07:00 | smoke set passed 7/7, no tfversion skips; only the smoke set was run, not the actions, ephemeral, write-only or list features that need 1.10/1.11/1.14 |
+| pass | Works on Terraform 1.10 | unverified | yes | Invoke-Build TerraformMatrix (HARNESS_TF_VERSION=1.10.5): 7 smoke tests TestAccConnectVerify_minAPIVersionFloor, _apiVersionPin, TestAccContainer_basic, TestAccNetwork_basic, TestAccVolume_basic, TestAccImagePull, TestAccComposeLocal | harness dind Engine 29.9.3 API 1.56, Windows 11, Terraform 1.10.5 | 29eed33 | 2026-12-11T18:18:12-07:00 | smoke set passed 7/7, no tfversion skips; only the smoke set was run, not the actions, ephemeral, write-only or list features that need 1.10/1.11/1.14 |
+| pass | Works on Terraform 1.11 | unverified | yes | Invoke-Build TerraformMatrix (HARNESS_TF_VERSION=1.11.4): 7 smoke tests TestAccConnectVerify_minAPIVersionFloor, _apiVersionPin, TestAccContainer_basic, TestAccNetwork_basic, TestAccVolume_basic, TestAccImagePull, TestAccComposeLocal | harness dind Engine 29.9.3 API 1.56, Windows 11, Terraform 1.11.4 | 29eed33 | 2026-12-11T18:18:13-07:00 | smoke set passed 7/7, no tfversion skips; only the smoke set was run, not the actions, ephemeral, write-only or list features that need 1.10/1.11/1.14 |
+| pass | Works on Terraform 1.13 | unverified | yes | Invoke-Build TerraformMatrix (HARNESS_TF_VERSION=1.13.5): 7 smoke tests TestAccConnectVerify_minAPIVersionFloor, _apiVersionPin, TestAccContainer_basic, TestAccNetwork_basic, TestAccVolume_basic, TestAccImagePull, TestAccComposeLocal | harness dind Engine 29.9.3 API 1.56, Windows 11, Terraform 1.13.5 | 29eed33 | 2026-12-11T18:18:13-07:00 | smoke set passed 7/7, no tfversion skips; only the smoke set was run, not the actions, ephemeral, write-only or list features that need 1.10/1.11/1.14 |
 | blocked | OpenTofu | no | yes | none run | no tofu binary on harness or PATH | 473b246+dirty | 2026-12-07T16:10:38-07:00 | needs a real OpenTofu binary (TF_ACC_TERRAFORM_PATH); provider is decided Terraform-only |
 | pass | terraform import for every resource | unverified | unverified | Invoke-Build Test: TestVerifyTerraform_importEveryResource; Invoke-E2E TestAccTag_basic (import step) | dind harness manager node, Engine 29.9.3 (API 1.56), Windows 11 | c306193+dirty | 2026-12-07T18:59:04-07:00 | docker_tag now imports by SOURCE_IMAGE,TARGET_IMAGE (or identity); every resource supports import |
 | pass | Ownership labels on everything it creates | yes | no | Invoke-E2E -Run TestAccOwnerLabel_singleHost\|OwnerLabel_swarmInit; -SwarmInit TestAccOwnerLabelSwarm_workload | harness dind Engine 29.9.3 API 1.56, Terraform 1.14.9, Windows 11 | 473b246+dirty | 2026-12-07T16:10:38-07:00 | network, volume, container, image build, compose local, swarm init and swarm workload objects carry the owner label |

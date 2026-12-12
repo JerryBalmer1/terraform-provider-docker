@@ -355,10 +355,53 @@ services:
       - ./tls:/tls:ro
     restart: "no"
 
+  # OPT-IN Podman node (compose profile `podman`; harness-up starts it only with HARNESS_PODMAN=1 or Invoke-E2E -Podman,
+  # so the normal runs are unchanged). The official quay.io/podman/stable image (v6.2.1, pinned by multi-arch index
+  # digest) running `podman system service`, the Docker-compatible API over plain TCP on 2375, published as
+  # 127.0.0.1:12388 and exported as TF_ACC_PODMAN_HOST. Rootful and privileged (the harness is throwaway). Not part of
+  # the swarm: Podman has no Swarm mode and no BuildKit daemon API. Used by Invoke-Build PodmanMatrix.
+  podman:
+    profiles: ["podman"]
+    image: quay.io/podman/stable:v6.2.1@sha256:966df7727c709f03bf0bada23dd3cb18789c910439f6363183253230b8dbfb59
+    privileged: true
+    user: root
+    hostname: podman
+    command: ["podman", "system", "service", "--time=0", "tcp://0.0.0.0:2375"]
+    configs:
+      - source: podman-registries
+        target: /etc/containers/registries.conf.d/99-harness.conf
+    networks:
+      - swarmnet
+    ports:
+      - "127.0.0.1:12388:2375"
+    volumes:
+      - podman-data:/var/lib/containers
+    healthcheck:
+      test: ["CMD", "podman", "--url", "tcp://127.0.0.1:2375", "version"]
+      interval: 3s
+      timeout: 10s
+      retries: 40
+      start_period: 5s
+    restart: "no"
+
 networks:
   # Workers reach the manager's swarm port at manager:2377 over this network.
   swarmnet:
     driver: bridge
+
+configs:
+  # The harness registry (manager:12380) and Docker Hub mirror over plain http, for the podman node.
+  podman-registries:
+    content: |
+      unqualified-search-registries = ["docker.io"]
+      [[registry]]
+      location = "manager:12380"
+      insecure = true
+      [[registry]]
+      location = "docker.io"
+      [[registry.mirror]]
+      location = "mirror:5000"
+      insecure = true
 
 volumes:
   manager-data:
@@ -368,6 +411,7 @@ volumes:
   worker4-data:
   tlsnode-data:
   cdnode-data:
+  podman-data:
   mirror-cache:
     external: true
     name: tfdocker-e2e-mirror-cache
