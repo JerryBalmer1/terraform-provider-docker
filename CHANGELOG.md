@@ -7,7 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Go 1.27.0 -> 1.27.5 (go.mod; the CI, drift and release workflows read it through `go-version-file`) and golang.org/x/net v0.60.0 -> v0.64.0. Closes GO-2026-7052 and GO-2026-7051 (x/net, also fixed in Go 1.27.5) and GO-2026-7049, GO-2026-7039, GO-2026-7038, GO-2026-7037, GO-2026-6859, GO-2026-6809 and GO-2026-6617 (Go standard library). `Invoke-Build VulnCheck` reports no called and no imported finding. Building needs Go 1.27.5 (or `GOTOOLCHAIN=auto`).
+
 ### Fixed
+
+- `docker_container`: one rule for unset attributes. After create, update and refresh, an Optional attribute that is null in the plan or prior state stays null whatever the engine reports, and for map, list and set attributes the entries the configuration did not set are dropped (`healthcheck` sub-fields included; `command`, `entrypoint` and healthcheck `test` only get the null rule). Import is unchanged. On a Podman 6.2.1 node the engine-filled `uts_mode`, `hostname`, `working_dir`, `pid_mode`, `stop_signal`, `env` (HOME, HOSTNAME, container), `annotations`, `tmpfs` and `healthcheck.timeout` no longer fail `TestAccContainer_basic`; it still fails there because Podman does not report back a configured `ulimits` block and one of two `mounts`. Docker is unchanged (`TestAccContainer*` and `TestAccCases*` pass, pairwise 74 of 74).
 
 - `docker_network` on Podman: `ipam_options` no longer comes back as `{driver = "host-local"}` where the plan (or an imported network) had none, and `options` keeps a configured `com.docker.network.bridge.enable_icc` that Podman does not report back, with a warning at apply naming the option the engine did not keep. A real difference in either map is still drift. Proven on a Podman 6.2.1 node: `TestAccNetwork_basic` passes (it failed with "Provider produced inconsistent result after apply").
 - `docker_volume` on Podman: the `SIZE` driver option Podman adds is no longer read back into `driver_opts` unless configured. `TestAccVolume_basic` passes on Podman.
@@ -15,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `docker_container` `env` and `labels` report only the keys the configuration sets, so a key added outside Terraform to a configured map is no longer shown as drift. Import still reports everything minus image defaults.
 - Docker Hub management (repositories, groups, tokens, organisation settings, SCIM, audit logs) is out of scope for this provider. The 37 planned Hub inventory items are now skipped with that reason, and so are their 61 planned fields. Pulling and pushing with Hub credentials is unchanged.
 
 ## [0.2.0] (2026-12-11)

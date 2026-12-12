@@ -942,6 +942,10 @@ func containerFromInspect(insp container.InspectResponse, imgCfg *container.Conf
 	if !containerKnown(out.WaitTimeout) {
 		out.WaitTimeout = durString(ctrDefaultWaitTimeout(out.State.ValueString()))
 	}
+	if !importing && !ctrUnsetRuleDisabled {
+		// The unset rule (container_unset_rule.go): what the configuration left null stays null.
+		out = ctrApplyUnsetRule(context.Background(), prior, out)
+	}
 	return out
 }
 
