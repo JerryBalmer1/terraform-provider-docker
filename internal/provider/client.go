@@ -48,7 +48,10 @@ type endpointConfig struct {
 	// from (resolveEndpoint; "" elsewhere), for the Configure preflight
 	// diagnostics (preflight.go).
 	HostSource string
-	TLSSource  string
+	// HostCandidates lists every default socket that answered when HostSource
+	// is a detected default (host_detect.go); nil otherwise.
+	HostCandidates []string
+	TLSSource      string
 	// MinAPIVersion is the min_api_version floor ("" = none). When set,
 	// finishDockerClient installs apiFloorHook, so every versioned request
 	// below the floor fails even on paths that never call pd.APIVersion.

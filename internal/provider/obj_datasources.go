@@ -319,8 +319,10 @@ func NewVersionDataSource() datasource.DataSource { return &objVersionDS{} }
 type objVersionDS struct{ objDSBase }
 
 type objVersionModel struct {
-	ID           types.String `tfsdk:"id"`
-	PlatformName types.String `tfsdk:"platform_name"`
+	ID               types.String `tfsdk:"id"`
+	PlatformName     types.String `tfsdk:"platform_name"`
+	EngineHost       types.String `tfsdk:"engine_host"`
+	EngineHostSource types.String `tfsdk:"engine_host_source"`
 	contractEngineVersion
 }
 
@@ -332,6 +334,10 @@ func (d *objVersionDS) Schema(_ context.Context, _ datasource.SchemaRequest, res
 	attrs := map[string]schema.Attribute{
 		"id":            objStrOut("ID of the daemon that answered (`ID` in `GET /info`)."),
 		"platform_name": objStrOut("Platform name of the daemon, e.g. `Docker Engine - Community`."),
+		"engine_host": objStrOut("Docker host the provider is using, e.g. `unix:///var/run/docker.sock`. When the provider block names no host, " +
+			"this is the socket found by detection (see the provider's endpoint precedence)."),
+		"engine_host_source": objStrOut("Which rule chose `host`, e.g. the provider's `host` argument, the `DOCKER_HOST` environment variable, " +
+			"a Docker context, or the detected default (such as the rootless Docker socket `$XDG_RUNTIME_DIR/docker.sock`)."),
 	}
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Reads the Docker Engine version, API version range and component versions of the provider's Docker host " +
@@ -378,6 +384,8 @@ func (d *objVersionDS) Read(ctx context.Context, _ datasource.ReadRequest, resp 
 	}
 	var m objVersionModel
 	m.PlatformName = types.StringValue(v.Platform.Name)
+	m.EngineHost = types.StringValue(d.pd.Endpoint.Host)
+	m.EngineHostSource = types.StringValue(d.pd.Endpoint.HostSource)
 	m.ID = types.StringNull()
 	if info, err := d.pd.Client.Info(ctx, client.InfoOptions{}); err == nil {
 		m.ID = types.StringValue(info.Info.ID)

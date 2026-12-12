@@ -184,17 +184,17 @@ single block. Reach the JOINING node's daemon over SSH in pure Go (same shape as
 | Name | Type | Status | Forces replacement | Sensitive | Description |
 |---|---|---|---|---|---|
 | `connect_timeout` | `string` | optional |  |  | Timeout for the TCP connection plus SSH handshake of each hop, as a Go duration (`10s`, `1m`). Default `10s`. |
-| `host` | `string` | optional |  |  | SSH server host name or IP. Default: the host of an `ssh://` Docker host (from `host`, the Docker context or `DOCKER_HOST`). |
+| `host` | `string` | optional |  |  | SSH server host name, IP or a `Host` alias of `~/.ssh/config` (its `HostName` is dialled). Default: the host of an `ssh://` Docker host (from `host`, the Docker context or `DOCKER_HOST`). |
 | `identity_agent` | `bool` | optional |  |  | Also offer the keys held by the running SSH agent: `SSH_AUTH_SOCK` on Linux/macOS, the Windows OpenSSH agent named pipe `\\.\pipe\openssh-ssh-agent` on Windows (or `SSH_AUTH_SOCK` when it names a pipe). Default `false`. |
-| `identity_file` | `string` | optional |  | yes | Private key used for public-key authentication: PEM/OpenSSH content or a path (`~` expands). Passphrase-protected keys are not supported; load them into an agent and use `identity_agent`. When unset, `~/.ssh/id_ed25519`, `~/.ssh/id_ecdsa` and `~/.ssh/id_rsa` are offered if they exist and are unencrypted. |
+| `identity_file` | `string` | optional |  | yes | Private key used for public-key authentication: PEM/OpenSSH content or a path (`~` expands). Passphrase-protected keys are not supported; load them into an agent and use `identity_agent`. When unset, the `IdentityFile` lines of `~/.ssh/config` for the host are used, else `~/.ssh/id_ed25519`, `~/.ssh/id_ecdsa` and `~/.ssh/id_rsa` are offered if they exist and are unencrypted. |
 | `known_hosts_file` | `string` | optional |  |  | OpenSSH `known_hosts` file used to verify the server's host key (and every `proxy_jump` hop). Default `~/.ssh/known_hosts`. |
 | `password` | `string` | optional |  | yes | SSH password (password and keyboard-interactive authentication). Conflicts with `password_wo`. |
 | `password_wo` | `string` | optional, write-only |  | yes | SSH password, write-only variant of `password`. Conflicts with `password`. Write-only: never stored in plan or state (needs Terraform >= 1.11). Because it is not in state, destroy cannot use it; give destroy another way in (`identity_file`, `identity_agent` or `password`). |
-| `port` | `number` | optional |  |  | SSH server port. Default `22` (or the port in an `ssh://` Docker host). |
-| `proxy_jump` | `string` | optional |  |  | Jump host(s) to reach the server through, OpenSSH `ProxyJump` style: `user@host:port`, or several hops separated by commas (`user@bastion:22,user@inner:2222`), dialled in order. User defaults to `user`, port to `22`. Each hop is authenticated with the same credentials and checked against the same `known_hosts_file`. |
+| `port` | `number` | optional |  |  | SSH server port. Default: the port in an `ssh://` Docker host, else `Port` from `~/.ssh/config`, else `22`. |
+| `proxy_jump` | `string` | optional |  |  | Jump host(s) to reach the server through, OpenSSH `ProxyJump` style: `user@host:port`, or several hops separated by commas (`user@bastion:22,user@inner:2222`), dialled in order. A hop name may be a `Host` alias of `~/.ssh/config` (its `HostName`, `User`, `Port` and own `ProxyJump` apply). User defaults to `user`, port to `22`. When unset, `ProxyJump` from `~/.ssh/config` for the host is used. Each hop is authenticated with the same credentials and checked against the same `known_hosts_file`. |
 | `remote_socket` | `string` | optional |  |  | Path of the Docker daemon's unix socket on the remote host. Default `/var/run/docker.sock`. |
 | `strict_host_key_checking` | `bool` | optional |  |  | Reject servers whose host key is missing from, or does not match, `known_hosts_file`. Default `true`. `false` accepts any host key (insecure; for throwaway hosts only). |
-| `user` | `string` | optional |  |  | SSH user. Default: the user in an `ssh://user@host` Docker host, else `USER`/`USERNAME` from the environment. |
+| `user` | `string` | optional |  |  | SSH user. Default: the user in an `ssh://user@host` Docker host, else `User` from `~/.ssh/config`, else `USER`/`USERNAME` from the environment. |
 
 ### `tls`
 

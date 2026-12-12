@@ -332,7 +332,7 @@ Names follow [DECISIONS.md](DECISIONS.md) (Pass 5). Status is computed by `_gen/
 
 ## Outputs
 
-The outputs contract ([CONTRACT.md](CONTRACT.md)): 160 items, 1164 outputs, from [_gen/fragments/outputs/](_gen/fragments/outputs/). `*` = sensitive, `(a.b*)` = only those nested fields are sensitive, `+` = known after apply. Full detail (types, sources, field maps) is in inventory.json.
+The outputs contract ([CONTRACT.md](CONTRACT.md)): 160 items, 1166 outputs, from [_gen/fragments/outputs/](_gen/fragments/outputs/). `*` = sensitive, `(a.b*)` = only those nested fields are sensitive, `+` = known after apply. Full detail (types, sources, field maps) is in inventory.json.
 
 ### Engine
 
@@ -365,7 +365,7 @@ The outputs contract ([CONTRACT.md](CONTRACT.md)): 160 items, 1164 outputs, from
 | data source | `docker_registry_image` | `inspect_json` | `manifests`, `config`(env*), `inspect` | `created` | `id`, `name`, `image_ref`, `image_digest_ref`, `digest`, `platforms`, `labels` | `engine_api_version`, `docker_server_version` | `content_sha256` | partial: Today: name, id (`name@digest`, ~ image_digest_ref), sha256_digest (= digest). Missing: image_ref, image_digest_ref, platforms, manifests, inspect, inspect_json, content_sha256, versions. labels, created and config stay null on this side: DistributionInspect returns only the descriptor and the platform list, not the image config or per-platform digests. |
 | data source | `docker_registry_image_tags` | `tags_json` | `tag_list` |  | `name`, `tags` | `distribution_api_version`+ | `content_sha256` |  |
 | data source | `docker_system_df` | `df_json` | `df` |  | `id` | `engine_api_version`, `docker_server_version` | `content_sha256` | missing: No docker_system_df data source today (inventory status missing). |
-| data source | `docker_version` | `version_json` | `version` |  | `id`, `platform_name` | `engine_api_version`, `docker_server_version` | `content_sha256` | missing: No docker_version data source today (inventory status missing). |
+| data source | `docker_version` | `version_json` | `version` |  | `id`, `platform_name`, `engine_host`, `engine_host_source` | `engine_api_version`, `docker_server_version` | `content_sha256` | missing: No docker_version data source today (inventory status missing). |
 | data source | `docker_volume` | `inspect_json`* | `inspect`(options*) |  | `name`, `labels`, `mountpoint` | `engine_api_version`, `docker_server_version` | `content_sha256` | partial: Exposed today: name, labels, mountpoint. Missing: inspect_json, inspect, engine_api_version, docker_server_version, content_sha256. |
 | data source | `docker_volumes` | `volumes_json`* | `volumes`(volumes.options*) |  | `names` | `engine_api_version`, `docker_server_version` | `content_sha256` | missing: No docker_volumes data source today (inventory status partial). |
 | action | `docker_builder_prune` |  |  | `result`+ | `caches_deleted`+ | `engine_api_version`+, `docker_server_version`+ |  | missing: Terraform actions have no result attributes; none of these values is exposed today (status of the action itself: partial). |

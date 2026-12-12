@@ -163,7 +163,12 @@ func (p *dockerProvider) Schema(_ context.Context, _ provider.SchemaRequest, res
 			"(`DOCKER_CONFIG`, else `~/.docker/config.json`); else anonymous. Inside a docker config: `credHelpers[<registry>]`, then " +
 			"`credsStore` (both need `allow_credential_helpers`), then `auths`.\n\n" +
 			"Endpoint precedence: `host`, then the `ssh` block's `host`, then `context`, then `DOCKER_HOST`, then `DOCKER_CONTEXT`, " +
-			"then `currentContext` in the docker `config.json`, then the built-in default (`unix:///var/run/docker.sock`, or `npipe:////./pipe/docker_engine` on Windows).\n\n" +
+			"then `currentContext` in the docker `config.json`, then socket detection: the first of these that exists and answers `GET /_ping` " +
+			"(Linux and other Unix, most restricted first: `$XDG_RUNTIME_DIR/docker.sock` (rootless Docker), `$XDG_RUNTIME_DIR/podman/podman.sock` (rootless Podman), " +
+			"`/var/run/docker.sock`, `/run/podman/podman.sock`; Windows: the Docker Desktop pipe `npipe:////./pipe/docker_engine`, then the Podman machine pipe " +
+			"`npipe:////./pipe/podman-machine-default`), and, when none answers, the built-in default (`unix:///var/run/docker.sock`, or `npipe:////./pipe/docker_engine` on Windows). " +
+			"Detection runs only when nothing above is set and `disable_docker_daemon_check` is not `true` (it then costs at most one short ping per candidate at Configure); the chosen host and the rule that chose it are " +
+			"logged at info level and shown by the `docker_version` data source (`engine_host`, `engine_host_source`). When more than one candidate answered, Configure adds one warning naming the chosen host and how to pin another with `host`.\n\n" +
 			"Daemon check: unless `disable_docker_daemon_check = true`, Configure pings the daemon once (`GET /_ping`, " +
 			daemonCheckTimeout.String() + " timeout). A daemon that does not answer is a *warning*, never an error, so validate and plan " +
 			"work offline; the warning says which of these it was: not reachable (naming the host and where it came from: `host`, the " +
@@ -176,7 +181,7 @@ func (p *dockerProvider) Schema(_ context.Context, _ provider.SchemaRequest, res
 				Optional: true,
 				MarkdownDescription: "Docker daemon address, e.g. `unix:///var/run/docker.sock`, `npipe:////./pipe/docker_engine`, `tcp://10.0.0.5:2376` " +
 					"or `ssh://user@10.0.0.5[:port]` (see the `ssh` block). Environment: `DOCKER_HOST`. Wins over `context`. " +
-					"Default: the Docker context, else `unix:///var/run/docker.sock`, or `npipe:////./pipe/docker_engine` on Windows.",
+					"Default: the Docker context, else the first Docker or Podman socket that answers (see the provider description), else `unix:///var/run/docker.sock`, or `npipe:////./pipe/docker_engine` on Windows.",
 			},
 			"api_version": schema.StringAttribute{
 				Optional:            true,
@@ -430,6 +435,11 @@ func (p *dockerProvider) Configure(ctx context.Context, req provider.ConfigureRe
 	}
 	ep.UserAgent = "terraform-provider-docker/" + p.version
 	ep.MinAPIVersion = minAPI
+	// Socket detection (host_detect.go): only when nothing names a host, and
+	// not with the daemon check disabled (it would ping every candidate).
+	if !m.DisableDockerDaemonCheck.ValueBool() && !m.DisableDockerDaemonCheck.IsUnknown() {
+		applyDetectedHost(ctx, &ep, runtime.GOOS, os.Getenv, probeDockerHost, &resp.Diagnostics)
+	}
 	// The client is lazy: no daemon round trip happens here, so validate and
 	// plan work without a reachable daemon.
 	c, err := newDockerClient(ep)
@@ -451,7 +461,7 @@ func (p *dockerProvider) Configure(ctx context.Context, req provider.ConfigureRe
 			return
 		}
 	}
-	tflog.Debug(ctx, "docker provider configured", map[string]any{"host": ep.Host, "context": ep.Context, "ssh": ep.SSH != nil,
+	tflog.Debug(ctx, "docker provider configured", map[string]any{"host": ep.Host, "host_source": ep.HostSource, "context": ep.Context, "ssh": ep.SSH != nil,
 		"min_api_version": minAPI, "api_version": negotiated})
 	if m.Owner.IsUnknown() {
 		resp.Diagnostics.AddAttributeError(path.Root("owner"), "Unknown docker provider argument",

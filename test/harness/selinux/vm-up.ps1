@@ -15,7 +15,9 @@ param(
     [int]$MemoryMB = 2048,
     [int]$Cpus = 2,
     [int]$ReadyTimeoutSec = 1200,
-    [string]$HostDir = '/srv/tfacc-selinux'
+    [string]$HostDir = '/srv/tfacc-selinux',
+    # Host key types the VM's sshd offers and known_hosts lists (comma list). 'ed25519' = an ed25519-only server.
+    [string]$HostKeyTypes = 'ecdsa,ed25519,rsa'
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'wsl.ps1')
@@ -26,7 +28,7 @@ $keyDir = ConvertTo-WslPath $sshDir
 $up = Invoke-SELinuxWslScript (Join-Path $PSScriptRoot 'vm-up.sh') @($SELinuxWslWork, $ImageName, $ImageSha256, "$Port", "$MemoryMB", "$Cpus", $keyDir)
 if ($up.ExitCode -ne 0) { Write-Host "vm-up.sh failed (exit $($up.ExitCode))"; exit 1 }
 
-$wait = Invoke-SELinuxWslScript (Join-Path $PSScriptRoot 'vm-wait.sh') @($SELinuxWslWork, "$Port", "$ReadyTimeoutSec", $keyDir, $HostDir)
+$wait = Invoke-SELinuxWslScript (Join-Path $PSScriptRoot 'vm-wait.sh') @($SELinuxWslWork, "$Port", "$ReadyTimeoutSec", $keyDir, $HostDir, $HostKeyTypes)
 $ready = $wait.Output | Where-Object { $_ -match '^READY ' } | Select-Object -Last 1
 if ($wait.ExitCode -ne 0 -or -not $ready) { Write-Host "vm-wait.sh failed (exit $($wait.ExitCode))"; exit 1 }
 $info = @{}

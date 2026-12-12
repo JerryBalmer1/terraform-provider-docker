@@ -12199,6 +12199,32 @@
           "description": "Platform.Name of the daemon (e.g. Docker Engine - Community)."
         },
         {
+          "name": "engine_host",
+          "tf_type": "string",
+          "category": "identity",
+          "source": {
+            "type": "derived",
+            "from": "provider configuration",
+            "how": "the Docker host the provider resolved at Configure: host, ssh block, context, DOCKER_HOST, Docker context, else the detected default socket"
+          },
+          "known_after_apply": false,
+          "sensitive": false,
+          "description": "Docker host the provider is using (the resolved host, e.g. unix:///var/run/docker.sock)."
+        },
+        {
+          "name": "engine_host_source",
+          "tf_type": "string",
+          "category": "identity",
+          "source": {
+            "type": "derived",
+            "from": "provider configuration",
+            "how": "the endpoint rule the provider recorded at Configure"
+          },
+          "known_after_apply": false,
+          "sensitive": false,
+          "description": "Which rule chose host, e.g. the provider's host argument, the DOCKER_HOST environment variable, or the detected rootless Docker socket."
+        },
+        {
           "name": "version_json",
           "tf_type": "string",
           "category": "raw",

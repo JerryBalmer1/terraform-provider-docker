@@ -97,7 +97,13 @@ func newClientKey(t *testing.T) (string, ssh.PublicKey) {
 
 func startTestSSHServer(t *testing.T, engineAddr string, authorized ssh.PublicKey) *testSSHServer {
 	t.Helper()
-	s := &testSSHServer{HostKey: newHostKey(t)}
+	return startTestSSHServerKeys(t, engineAddr, authorized, newHostKey(t))
+}
+
+// startTestSSHServerKeys is startTestSSHServer with explicit host keys (HostKey is the first).
+func startTestSSHServerKeys(t *testing.T, engineAddr string, authorized ssh.PublicKey, hostKeys ...ssh.Signer) *testSSHServer {
+	t.Helper()
+	s := &testSSHServer{HostKey: hostKeys[0]}
 	cfg := &ssh.ServerConfig{
 		PasswordCallback: func(c ssh.ConnMetadata, pw []byte) (*ssh.Permissions, error) {
 			if c.User() == testSSHUser && string(pw) == testSSHPassword {
@@ -112,7 +118,9 @@ func startTestSSHServer(t *testing.T, engineAddr string, authorized ssh.PublicKe
 			return nil, fmt.Errorf("unknown key")
 		},
 	}
-	cfg.AddHostKey(s.HostKey)
+	for _, k := range hostKeys {
+		cfg.AddHostKey(k)
+	}
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)

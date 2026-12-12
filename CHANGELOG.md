@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Docker socket detection. With no `host`, `ssh` block host, `context`, `DOCKER_HOST` or Docker CLI context, the provider tries, most restricted first, `$XDG_RUNTIME_DIR/docker.sock` (rootless Docker), `$XDG_RUNTIME_DIR/podman/podman.sock` (rootless Podman), `/var/run/docker.sock` and `/run/podman/podman.sock` (Windows: the Docker Desktop pipe, then `podman-machine-default`), and uses the first that exists and answers a ping. `docker_version` has new computed attributes `engine_host` and `engine_host_source`; one warning names the choice when more than one socket answered. Detection is skipped when `disable_docker_daemon_check` is true.
+- `ssh://` hosts honour `~/.ssh/config`: Host aliases and patterns, `HostName`, `User`, `Port`, `IdentityFile`, `ProxyJump` and `Include`. Explicit provider settings win over the file. New dependency github.com/kevinburke/ssh_config. `Match` blocks are not evaluated.
+- `Invoke-Build LinuxClientMatrix`: the smoke set run from a Linux container on the harness network.
+
+### Fixed
+
+- SSH host key verification: when `known_hosts` holds a key for the host, its algorithm is now offered first, as OpenSSH does. Before, the Go client offered ecdsa and rsa ahead of ed25519, so a server that has several host keys but is known by its ed25519 key presented a key `known_hosts` did not hold and was rejected as a mismatch.
+
 ## [0.3.0] (2026-12-11)
 
 ### Security

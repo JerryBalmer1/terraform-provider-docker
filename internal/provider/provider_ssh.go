@@ -7,6 +7,8 @@ package provider
 
 import (
 	"context"
+	"crypto/ed25519"
+	"crypto/rand"
 	"errors"
 	"fmt"
 	"net"
@@ -59,12 +61,12 @@ type sshModel struct {
 // sshAttrDocs holds one MarkdownDescription per ssh block attribute so the
 // provider and resource variants of the block document the same thing.
 var sshAttrDocs = map[string]string{
-	"user": "SSH user. Default: the user in an `ssh://user@host` Docker host, else `USER`/`USERNAME` from the environment.",
-	"host": "SSH server host name or IP. Default: the host of an `ssh://` Docker host (from `host`, the Docker context or `DOCKER_HOST`).",
-	"port": "SSH server port. Default `22` (or the port in an `ssh://` Docker host).",
+	"user": "SSH user. Default: the user in an `ssh://user@host` Docker host, else `User` from `~/.ssh/config`, else `USER`/`USERNAME` from the environment.",
+	"host": "SSH server host name, IP or a `Host` alias of `~/.ssh/config` (its `HostName` is dialled). Default: the host of an `ssh://` Docker host (from `host`, the Docker context or `DOCKER_HOST`).",
+	"port": "SSH server port. Default: the port in an `ssh://` Docker host, else `Port` from `~/.ssh/config`, else `22`.",
 	"identity_file": "Private key used for public-key authentication: PEM/OpenSSH content or a path (`~` expands). Passphrase-protected keys " +
-		"are not supported; load them into an agent and use `identity_agent`. When unset, `~/.ssh/id_ed25519`, `~/.ssh/id_ecdsa` and " +
-		"`~/.ssh/id_rsa` are offered if they exist and are unencrypted.",
+		"are not supported; load them into an agent and use `identity_agent`. When unset, the `IdentityFile` lines of `~/.ssh/config` for the host " +
+		"are used, else `~/.ssh/id_ed25519`, `~/.ssh/id_ecdsa` and `~/.ssh/id_rsa` are offered if they exist and are unencrypted.",
 	"identity_agent": "Also offer the keys held by the running SSH agent: `SSH_AUTH_SOCK` on Linux/macOS, the Windows OpenSSH agent " +
 		"named pipe `\\\\.\\pipe\\openssh-ssh-agent` on Windows (or `SSH_AUTH_SOCK` when it names a pipe). Default `false`.",
 	"password":    "SSH password (password and keyboard-interactive authentication). Conflicts with `password_wo`.",
@@ -74,15 +76,18 @@ var sshAttrDocs = map[string]string{
 	"strict_host_key_checking": "Reject servers whose host key is missing from, or does not match, `known_hosts_file`. Default `true`. " +
 		"`false` accepts any host key (insecure; for throwaway hosts only).",
 	"proxy_jump": "Jump host(s) to reach the server through, OpenSSH `ProxyJump` style: `user@host:port`, or several hops separated by " +
-		"commas (`user@bastion:22,user@inner:2222`), dialled in order. User defaults to `user`, port to `22`. Each hop is authenticated " +
-		"with the same credentials and checked against the same `known_hosts_file`.",
+		"commas (`user@bastion:22,user@inner:2222`), dialled in order. A hop name may be a `Host` alias of `~/.ssh/config` (its `HostName`, `User`, " +
+		"`Port` and own `ProxyJump` apply). User defaults to `user`, port to `22`. When unset, `ProxyJump` from `~/.ssh/config` for the host is used. " +
+		"Each hop is authenticated with the same credentials and checked against the same `known_hosts_file`.",
 	"connect_timeout": "Timeout for the TCP connection plus SSH handshake of each hop, as a Go duration (`10s`, `1m`). Default `10s`.",
 	"remote_socket":   "Path of the Docker daemon's unix socket on the remote host. Default `" + defaultSSHRemoteSocket + "`.",
 }
 
 const sshBlockDoc = "Reach the Docker daemon over SSH in pure Go (no `ssh` binary is run): the provider opens one SSH connection, " +
 	"reuses it for every API call, and forwards each call to the remote daemon's unix socket. Applies when the Docker host is " +
-	"`ssh://user@host[:port]` (from `host`, the Docker context or `DOCKER_HOST`), or when `host` is unset and this block names a `host`."
+	"`ssh://user@host[:port]` (from `host`, the Docker context or `DOCKER_HOST`), or when `host` is unset and this block names a `host`. " +
+	"`~/.ssh/config` is honored for the host and every jump host: `Host` aliases and patterns, `HostName`, `User`, `Port`, `IdentityFile`, " +
+	"`ProxyJump` and `Include`. Settings in this block and in the `ssh://` URL win over the file, the file wins over the defaults."
 
 func sshPasswordConflict(other string) []validator.String {
 	return []validator.String{stringvalidator.ConflictsWith(path.MatchRelative().AtParent().AtName(other))}
@@ -154,10 +159,13 @@ func sshResourceBlockSchema(blockDoc string) rschema.SingleNestedBlock {
 // sshConfig is a resolved SSH endpoint. It is comparable and used as the key
 // of the connection pool.
 type sshConfig struct {
-	User           string
-	Host           string
-	Port           int
-	IdentityFile   string
+	User         string
+	Host         string
+	Port         int
+	IdentityFile string
+	// FileIdentities are the IdentityFile paths ~/.ssh/config names for the host, newline separated; used only
+	// when IdentityFile is empty.
+	FileIdentities string
 	IdentityAgent  bool
 	Password       string
 	KnownHostsFile string
@@ -272,6 +280,37 @@ func sshConfigFrom(m *sshModel, dockerHost string, getenv func(string) string) (
 	if c.Host == "" {
 		return nil, errors.New("no SSH host: set ssh.host or use an ssh://user@host Docker host")
 	}
+	localUser := getenv("USER")
+	if localUser == "" {
+		localUser = getenv("USERNAME")
+	}
+	// ~/.ssh/config fills what the ssh block and the ssh:// URL left unset (explicit settings win, the file wins
+	// over the built-in defaults below). The host name given is looked up as an alias.
+	file, err := loadSSHConfigFile()
+	if err != nil {
+		return nil, err
+	}
+	alias := c.Host
+	fh, err := file.lookup(alias, localUser)
+	if err != nil {
+		return nil, err
+	}
+	if fh.HostName != "" {
+		c.Host = fh.HostName
+	}
+	if c.User == "" {
+		c.User = fh.User
+	}
+	if c.Port == 0 {
+		c.Port = fh.Port
+	}
+	if c.IdentityFile == "" && len(fh.Identities) > 0 {
+		c.FileIdentities = strings.Join(fh.Identities, "\n")
+	}
+	jumps := c.ProxyJump
+	if jumps == "" {
+		jumps = fh.ProxyJump
+	}
 	if c.Port == 0 {
 		c.Port = defaultSSHPort
 	}
@@ -287,7 +326,15 @@ func sshConfigFrom(m *sshModel, dockerHost string, getenv func(string) string) (
 	if c.User == "" {
 		return nil, errors.New("no SSH user: set ssh.user or use an ssh://user@host Docker host")
 	}
-	if c.ProxyJump != "" {
+	if jumps != "" {
+		if file != nil {
+			hops, err := resolveSSHJumps(file, jumps, c.User, localUser, map[string]bool{alias: true})
+			if err != nil {
+				return nil, err
+			}
+			jumps = strings.Join(hops, ",")
+		}
+		c.ProxyJump = jumps
 		if _, err := c.hops(); err != nil {
 			return nil, err
 		}
@@ -371,6 +418,19 @@ func (c sshConfig) authMethods(ctx context.Context) ([]ssh.AuthMethod, func(), e
 			return nil, closer, err
 		}
 		signers = append(signers, s)
+	} else if c.FileIdentities != "" {
+		// IdentityFile lines of ~/.ssh/config replace the default keys, as in OpenSSH; missing files are skipped.
+		for _, p := range strings.Split(c.FileIdentities, "\n") {
+			b, err := os.ReadFile(p)
+			if err != nil {
+				continue
+			}
+			s, err := parseSigner(b, "IdentityFile "+p+" (from ~/.ssh/config)")
+			if err != nil {
+				return nil, closer, err
+			}
+			signers = append(signers, s)
+		}
 	} else {
 		for _, name := range []string{"id_ed25519", "id_ecdsa", "id_rsa"} {
 			p := homePath(".ssh", name)
@@ -421,9 +481,16 @@ func (c sshConfig) authMethods(ctx context.Context) ([]ssh.AuthMethod, func(), e
 	return methods, closer, nil
 }
 
-func (c sshConfig) hostKeyCallback() (ssh.HostKeyCallback, error) {
+// hostKeyChecker verifies host keys and says which host key algorithms to offer for a hop.
+type hostKeyChecker struct {
+	callback ssh.HostKeyCallback
+	// algorithms returns the HostKeyAlgorithms for the hop address (host:port); nil means the library default.
+	algorithms func(addr string) []string
+}
+
+func (c sshConfig) hostKeyCallback() (*hostKeyChecker, error) {
 	if !c.Strict {
-		return ssh.InsecureIgnoreHostKey(), nil //nolint:gosec // explicit strict_host_key_checking = false
+		return &hostKeyChecker{callback: ssh.InsecureIgnoreHostKey()}, nil //nolint:gosec // explicit strict_host_key_checking = false
 	}
 	file := c.KnownHostsFile
 	if file == "" {
@@ -438,7 +505,7 @@ func (c sshConfig) hostKeyCallback() (ssh.HostKeyCallback, error) {
 	if err != nil {
 		return nil, fmt.Errorf("loading known_hosts %s (set ssh.known_hosts_file, or strict_host_key_checking = false): %w", file, err)
 	}
-	return func(hostname string, remote net.Addr, key ssh.PublicKey) error {
+	wrapped := func(hostname string, remote net.Addr, key ssh.PublicKey) error {
 		err := cb(hostname, remote, key)
 		var ke *knownhosts.KeyError
 		if errors.As(err, &ke) {
@@ -449,7 +516,86 @@ func (c sshConfig) hostKeyCallback() (ssh.HostKeyCallback, error) {
 			return fmt.Errorf("host %s is not in %s (add it with ssh-keyscan, or set strict_host_key_checking = false)", hostname, file)
 		}
 		return err
+	}
+	return &hostKeyChecker{
+		callback:   wrapped,
+		algorithms: func(addr string) []string { return knownHostKeyAlgorithms(cb, addr) },
 	}, nil
+}
+
+// probeHostKey is a throwaway key no known_hosts file contains. Offered to the knownhosts callback it can only
+// fail, and the resulting *knownhosts.KeyError lists every key recorded for the host.
+var probeHostKey = sync.OnceValue(func() ssh.PublicKey {
+	pub, _, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		return nil
+	}
+	k, err := ssh.NewPublicKey(pub)
+	if err != nil {
+		return nil
+	}
+	return k
+})
+
+// knownHostKeyAlgorithms returns the host key algorithms to offer for addr (host:port): the algorithms of the
+// keys known_hosts holds for it first (OpenSSH's order), then every other supported algorithm as a fallback.
+// It returns nil (library default) when known_hosts has no key for addr.
+//
+// Why this is needed: golang.org/x/crypto/ssh offers host key algorithms in its own default order
+// (certificates, ecdsa-sha2-nistp256/384/521, rsa-sha2-256/512, ssh-rsa, and ssh-ed25519 LAST) and the server signs
+// with the first of them it has a key for. A server with an ed25519 and an ecdsa (or rsa) host key therefore
+// presents the ecdsa one, knownhosts compares it with the ed25519 line the user recorded and reports a mismatch,
+// although the recorded key is the server's. OpenSSH avoids this by putting the algorithms of the known keys first
+// (ssh_config HostKeyAlgorithms default from known_hosts, order_hostkeyalgs); so do we.
+func knownHostKeyAlgorithms(cb ssh.HostKeyCallback, addr string) []string {
+	probe := probeHostKey()
+	if probe == nil {
+		return nil
+	}
+	var ke *knownhosts.KeyError
+	if err := cb(addr, &net.TCPAddr{}, probe); !errors.As(err, &ke) || len(ke.Want) == 0 {
+		return nil
+	}
+	var out []string
+	seen := map[string]bool{}
+	add := func(a string) {
+		if !seen[a] {
+			seen[a] = true
+			out = append(out, a)
+		}
+	}
+	for _, w := range ke.Want {
+		for _, a := range algorithmsForKeyType(w.Key.Type()) {
+			add(a)
+		}
+	}
+	for _, a := range ssh.SupportedAlgorithms().HostKeys {
+		add(a)
+	}
+	return out
+}
+
+// algorithmsForKeyType lists the signature algorithms a server may use for a host key of keyType, in preference
+// order, including the certificate variants (a known_hosts line may be a @cert-authority).
+func algorithmsForKeyType(keyType string) []string {
+	switch keyType {
+	case ssh.KeyAlgoRSA:
+		return []string{ssh.KeyAlgoRSASHA512, ssh.KeyAlgoRSASHA256, ssh.KeyAlgoRSA,
+			ssh.CertAlgoRSASHA512v01, ssh.CertAlgoRSASHA256v01, ssh.CertAlgoRSAv01}
+	case ssh.KeyAlgoECDSA256:
+		return []string{keyType, ssh.CertAlgoECDSA256v01}
+	case ssh.KeyAlgoECDSA384:
+		return []string{keyType, ssh.CertAlgoECDSA384v01}
+	case ssh.KeyAlgoECDSA521:
+		return []string{keyType, ssh.CertAlgoECDSA521v01}
+	case ssh.KeyAlgoED25519:
+		return []string{keyType, ssh.CertAlgoED25519v01}
+	case ssh.KeyAlgoSKECDSA256:
+		return []string{keyType, ssh.CertAlgoSKECDSA256v01}
+	case ssh.KeyAlgoSKED25519:
+		return []string{keyType, ssh.CertAlgoSKED25519v01}
+	}
+	return []string{keyType}
 }
 
 // ---------------------------------------------------------------------------
@@ -519,7 +665,7 @@ type sshDialError struct {
 func (e *sshDialError) Error() string { return fmt.Sprintf("ssh: connecting to %s: %v", e.Addr, e.Err) }
 func (e *sshDialError) Unwrap() error { return e.Err }
 
-func sshHandshake(ctx context.Context, conn net.Conn, hop sshHop, auth []ssh.AuthMethod, hk ssh.HostKeyCallback, timeout time.Duration) (*ssh.Client, error) {
+func sshHandshake(ctx context.Context, conn net.Conn, hop sshHop, auth []ssh.AuthMethod, hk *hostKeyChecker, timeout time.Duration) (*ssh.Client, error) {
 	// Channel connections (jump hops) do not support deadlines; a timer that
 	// closes the connection bounds the handshake for both kinds.
 	done := make(chan struct{})
@@ -535,9 +681,11 @@ func sshHandshake(ctx context.Context, conn net.Conn, hop sshHop, auth []ssh.Aut
 			_ = conn.Close()
 		}
 	}()
-	cc, chans, reqs, err := ssh.NewClientConn(conn, hop.Addr, &ssh.ClientConfig{
-		User: hop.User, Auth: auth, HostKeyCallback: hk, Timeout: timeout,
-	})
+	conf := &ssh.ClientConfig{User: hop.User, Auth: auth, HostKeyCallback: hk.callback, Timeout: timeout}
+	if hk.algorithms != nil {
+		conf.HostKeyAlgorithms = hk.algorithms(hop.Addr)
+	}
+	cc, chans, reqs, err := ssh.NewClientConn(conn, hop.Addr, conf)
 	if err != nil {
 		if ctx.Err() != nil {
 			return nil, ctx.Err()

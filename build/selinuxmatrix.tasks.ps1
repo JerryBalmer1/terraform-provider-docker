@@ -16,6 +16,8 @@
 #      only this run's key and known_hosts. Test-only convention: TF_ACC_SELINUX=1, TF_ACC_SELINUX_DIR=<dir on the VM>.
 #   5. Always (finally): vm-down.ps1 stops qemu, deletes the overlay disk, seed and key, and checks no qemu is left.
 #
+# TPD_SELINUX_HOSTKEYS=ed25519 makes the VM an ed25519-only SSH server (sshd offers and known_hosts lists only those types).
+#
 # Results: test/harness/.logs/selinuxmatrix/results.txt, a header line
 #   selinux header enforce=<getenforce> docker=<server version> rocky=<VERSION_ID> secopts=... seconds=N exit=N [note=...]
 # then one line per test:
@@ -75,7 +77,7 @@ task SELinuxMatrix {
         $remainSec = [int]($deadline - (Get-Date)).TotalSeconds
         Write-Build Cyan "SELinuxMatrix: booting $RockyImageName (KVM, 2 GB, 2 vCPUs), limit $limitMin min in all"
         $waitSec = [math]::Max(60, [math]::Min(1200, $remainSec - 900))
-        & pwsh -NoProfile -File (Join-Path $selinux 'vm-up.ps1') -RunDir $runDir -ImageName $RockyImageName -ImageSha256 $RockyImageSha256 -Port $port -ReadyTimeoutSec $waitSec -HostDir $hostDir *>&1 | Tee-Object -FilePath $vmLog | ForEach-Object { Write-Host $_ }
+        & pwsh -NoProfile -File (Join-Path $selinux 'vm-up.ps1') -RunDir $runDir -ImageName $RockyImageName -ImageSha256 $RockyImageSha256 -Port $port -ReadyTimeoutSec $waitSec -HostDir $hostDir -HostKeyTypes $(if ($env:TPD_SELINUX_HOSTKEYS) { $env:TPD_SELINUX_HOSTKEYS } else { 'ecdsa,ed25519,rsa' }) *>&1 | Tee-Object -FilePath $vmLog | ForEach-Object { Write-Host $_ }
         $vmJson = Join-Path $runDir 'vm.json'
         if (-not (Test-Path -LiteralPath $vmJson)) {
             $note = "the VM did not come up (see $(Split-Path -Leaf $vmLog))"

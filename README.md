@@ -21,7 +21,7 @@ that exercises what is counted.
 |---|---|---|---|
 | Registered types | 139: 17 resources, 54 data sources, 52 actions, 4 ephemeral resources, 4 provider functions, 8 list resources | `internal/provider/registry_gen.go` (from `reference/inventory.json`) | `RegistryCheck`, `DocCountsCheck` |
 | Writable upstream fields (Engine API request bodies and query parameters, compose-spec, bake) | 1261: 1101 mapped to an attribute, 153 skipped with a reason, 7 partial, 0 gaps (mapped/skipped/partial: bake 30/0/0, compose 378/29/7, engine 693/63/0, hub 0/61/0) | `reference/_gen/fieldmap.json` (`tools/fieldcov`) | `FieldCoverage` |
-| Acceptance tests (`func TestAcc*`) | 240 | `internal/provider/*_test.go` | `TestAcc` on the dind harness |
+| Acceptance tests (`func TestAcc*`) | 242 | `internal/provider/*_test.go` | `TestAcc` on the dind harness |
 | Compose fixtures diffed against the real compose CLI | 13 | `composeHashCompatFixtures` in `internal/provider/compose_hash_compat_test.go` + the non-swarm docker_compose blocks of `examples/resources/docker_compose/resource.tf` | `TestAccComposeParity` |
 | Examples applied, re-planned empty and destroyed | 140 | `examples/**/*.tests.ps1` | `ExampleTests` |
 | Pairwise configs (every value pair covered; fixed seed) | 74 (container 25, network 17, service 19, volume 13) | `go run ./tools/pairwise -gen` over `reference/_gen/pairwise/*.json` | `PairwiseTest` |
@@ -128,6 +128,8 @@ Podman: the Podman 6.2.1 Docker-compatible API socket (API 1.44, the harness nod
 
 SELinux: `Invoke-Build SELinuxMatrix` boots Rocky Linux 9.9 (SELinux Enforcing, Docker Engine 29.10.2) under qemu/KVM and drives it over `ssh://`. The 7 smoke tests passed, and so did the three `TestAccSELinux_*` tests: a bind mount without relabel is denied inside the container, `selinux_relabel = "Z"` makes it readable and writable, and `"z"` is shared between two containers. `TestAccSwarmInit_basic` is not applicable on a standalone engine.
 
+Linux client: `Invoke-Build LinuxClientMatrix` runs the smoke set, a rootless-socket detection test and an `~/.ssh/config` alias test from inside a Linux container on the harness network (Terraform 1.14.9 installed there), so the provider, Terraform and the unix paths are all Linux. 9 of 9 passed.
+
 GPU: `Invoke-Build GpuMatrix` runs against Docker Desktop 29.5.3 with one NVIDIA RTX 3060 Laptop GPU. `gpus = "all"` runs `nvidia-smi` to exit 0 and the log names the GPU. `device_requests` device IDs in state equal the daemon's after apply and after a refresh (only one ID could be exercised, with a single GPU). A CDI request (`nvidia.com/gpu=all`) was rejected by the daemon: "CDI device injection failed: unresolvable CDI devices nvidia.com/gpu=all" (no CDI spec is registered there), so the CDI half is not proven.
 
 ## Quick start
@@ -142,8 +144,12 @@ terraform {
   }
 }
 
-# DOCKER_HOST, else the current Docker CLI context, else the default socket
-# (unix:///var/run/docker.sock; npipe:////./pipe/docker_engine on Windows).
+# DOCKER_HOST, else the current Docker CLI context, else the first socket that
+# answers a ping: $XDG_RUNTIME_DIR/docker.sock (rootless Docker),
+# $XDG_RUNTIME_DIR/podman/podman.sock (rootless Podman), /var/run/docker.sock,
+# /run/podman/podman.sock; on Windows the Docker Desktop pipe
+# (npipe:////./pipe/docker_engine), then the Podman machine pipe. `docker_version`
+# reports the choice (engine_host, engine_host_source).
 provider "docker" {}
 
 resource "docker_network" "app" {

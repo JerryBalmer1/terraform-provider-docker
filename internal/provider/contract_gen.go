@@ -8121,6 +8121,8 @@ var contractItems = map[string]*contractItem{
 		Outputs: []contractOutput{
 			{Name: "id", Category: "identity", TFType: "string", Sensitive: false, KnownAfterApply: false, Description: "ID of the daemon answering (GET /info ID)."},
 			{Name: "platform_name", Category: "identity", TFType: "string", Sensitive: false, KnownAfterApply: false, Description: "Platform.Name of the daemon (e.g. Docker Engine - Community)."},
+			{Name: "engine_host", Category: "identity", TFType: "string", Sensitive: false, KnownAfterApply: false, Description: "Docker host the provider is using (the resolved host, e.g. unix:///var/run/docker.sock)."},
+			{Name: "engine_host_source", Category: "identity", TFType: "string", Sensitive: false, KnownAfterApply: false, Description: "Which rule chose host, e.g. the provider's host argument, the DOCKER_HOST environment variable, or the detected rootless Docker socket."},
 			{Name: "version_json", Category: "raw", TFType: "string", Sensitive: false, KnownAfterApply: false, Description: "The Engine API GET /version response as JSON. Re-encoded, not byte-exact: the moby client keeps no raw body for this call, so this is the decoded response written as canonical JSON (keys sorted, compact).", Serializes: "version"},
 			{Name: "version", Category: "structured", TFType: "object({...})", Sensitive: false, KnownAfterApply: false, Description: "The GET /version response as a nested object, field by field.", FieldsComplete: true, Fields: []contractField{
 				{Name: "platform", Upstream: "Platform", TFType: "object({...})", Fields: []contractField{

@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -17,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/moby/moby/client"
+	"golang.org/x/crypto/ssh"
 )
 
 // TestConnectVerify_sshWithoutSSHBinary: the ssh transport is pure Go. With
@@ -113,24 +115,41 @@ func TestConnectVerify_unixSocket(t *testing.T) {
 	}
 }
 
-// TestConnectVerify_sshConfigAliasNotHonored: a Host alias defined only in ~/.ssh/config is NOT resolved. The ssh
-// transport is pure Go and never reads ssh_config (only default identity files), so an alias fails to connect.
-// Passing means the alias was rejected; if the provider ever learns ssh_config this test fails and the row flips.
-func TestConnectVerify_sshConfigAliasNotHonored(t *testing.T) {
+// TestConnectVerify_sshConfigHonored: a Host alias, an IdentityFile and a jump host defined ONLY in ~/.ssh/config
+// resolve and connect: ssh://tfalias reaches the (fake) Engine through the jump host with the file's key and
+// user, nothing else configured. (Replaces the absent-row test sshConfigAliasNotHonored.)
+func TestConnectVerify_sshConfigHonored(t *testing.T) {
 	home := hermeticSSH(t)
 	eng := fakeEngine(t)
-	srv := startTestSSHServer(t, eng.Listener.Addr().String(), nil)
-	if err := os.MkdirAll(filepath.Join(home, ".ssh"), 0o700); err != nil {
+	pem, pub := newClientKey(t)
+	target := startTestSSHServer(t, eng.Listener.Addr().String(), pub)
+	jump := startTestSSHServer(t, "", pub)
+	writeTestFile(t, filepath.Join(home, "keys", "id_tf"), pem)
+	writeTestFile(t, filepath.Join(home, ".ssh", "config"), strings.Join([]string{
+		"Host tfjump",
+		"  HostName 127.0.0.1",
+		"  Port " + strconv.Itoa(jump.Port),
+		"Host tfalias",
+		"  HostName 127.0.0.1",
+		"  Port " + strconv.Itoa(target.Port),
+		"  IdentityFile %d/keys/id_tf",
+		"  ProxyJump tfjump",
+		"Host *",
+		"  User " + testSSHUser,
+		"",
+	}, "\n"))
+	sc, err := sshConfigFrom(nil, "ssh://tfalias", func(string) string { return "" })
+	if err != nil {
 		t.Fatal(err)
 	}
-	port := srv.Addr[strings.LastIndex(srv.Addr, ":")+1:]
-	cfg := strings.Join([]string{"Host tfalias", "  HostName 127.0.0.1", "  Port " + port, "  User " + testSSHUser, ""}, "\n")
-	if err := os.WriteFile(filepath.Join(home, ".ssh", "config"), []byte(cfg), 0o600); err != nil {
-		t.Fatal(err)
+	sc.KnownHostsFile = writeKnownHosts(t, map[string]ssh.PublicKey{target.Addr: target.HostKey.PublicKey(), jump.Addr: jump.HostKey.PublicKey()})
+	sc.ConnectTimeout = 5 * time.Second
+	if v, err := sshPingVersion(t, sc); err != nil || v != "ssh-fake-engine" {
+		t.Fatalf("through the config file: %q, %v", v, err)
 	}
-	sc := &sshConfig{User: testSSHUser, Host: "tfalias", Port: 22, Password: testSSHPassword,
-		ConnectTimeout: 3 * time.Second, RemoteSocket: defaultSSHRemoteSocket}
-	if v, err := sshPingVersion(t, sc); err == nil {
-		t.Fatalf("alias resolved through ~/.ssh/config (version %q): the row's claim changed", v)
+	jump.mu.Lock()
+	defer jump.mu.Unlock()
+	if len(jump.tcpTargets) != 1 || jump.tcpTargets[0] != target.Addr {
+		t.Errorf("jump host forwarded to %v, want [%s]", jump.tcpTargets, target.Addr)
 	}
 }

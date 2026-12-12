@@ -55,7 +55,7 @@ const (
 	hostSourceArgument = "the provider's `host` argument"
 	hostSourceSSHBlock = "the provider's `ssh` block (`ssh.host`)"
 	hostSourceEnv      = "the DOCKER_HOST environment variable"
-	hostSourceDefault  = "the built-in default (no `host`, `ssh` block, `context`, DOCKER_HOST, DOCKER_CONTEXT or `currentContext` in the docker config.json)"
+	hostSourceDefault  = "the built-in default (no `host`, `ssh` block, `context`, DOCKER_HOST, DOCKER_CONTEXT or `currentContext` in the docker config.json, and no Docker or Podman socket answered at the usual paths)"
 	tlsSourceBlock     = "the provider's `tls` block"
 )
 

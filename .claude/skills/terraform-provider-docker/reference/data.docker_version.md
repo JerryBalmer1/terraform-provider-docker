@@ -13,6 +13,8 @@ Reads the Docker Engine version, API version range and component versions of the
 | `content_sha256` | `string` | computed |  |  | sha256 of version_json. |
 | `docker_server_version` | `string` | computed |  |  | Docker Engine version from GET /version. |
 | `engine_api_version` | `string` | computed |  |  | Engine API version negotiated with the daemon (min of the client maximum and GET /version ApiVersion). |
+| `engine_host` | `string` | computed |  |  | Docker host the provider is using, e.g. `unix:///var/run/docker.sock`. When the provider block names no host, this is the socket found by detection (see the provider's endpoint precedence). |
+| `engine_host_source` | `string` | computed |  |  | Which rule chose `host`, e.g. the provider's `host` argument, the `DOCKER_HOST` environment variable, a Docker context, or the detected default (such as the rootless Docker socket `$XDG_RUNTIME_DIR/docker.sock`). |
 | `id` | `string` | computed |  |  | ID of the daemon that answered (`ID` in `GET /info`). |
 | `platform_name` | `string` | computed |  |  | Platform name of the daemon, e.g. `Docker Engine - Community`. |
 | `version` | `object` | computed |  |  | The GET /version response as a nested object, field by field. |
@@ -66,6 +68,10 @@ output "engine" {
     version     = data.docker_version.engine.version.version
     api_version = data.docker_version.engine.version.api_version
     min_api     = data.docker_version.engine.version.min_api_version
+    # The host in use and the rule that chose it (a detected socket when the
+    # provider block, DOCKER_HOST and the Docker context name none).
+    engine_host        = data.docker_version.engine.engine_host
+    engine_host_source = data.docker_version.engine.engine_host_source
   }
 }
 ```

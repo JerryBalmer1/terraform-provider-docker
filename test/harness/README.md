@@ -112,6 +112,16 @@ manager's loopback `127.0.0.1:12380`, so tests that name the registry that way w
 The probes are listed as not-supported (no Swarm mode, no BuildKit daemon API) and never fail the task; a probe that
 passes is recorded as `pass` with a note.
 
+### Linux client (`Invoke-Build LinuxClientMatrix`)
+
+`Invoke-Build LinuxClientMatrix` (build/linuxclientmatrix.tasks.ps1, helpers in test/harness/linuxclient/; not in the default task,
+PreRelease or CI; cap 45 minutes, `LINUXCLIENTMATRIX_LIMIT_MIN`, default 15) runs the smoke set from inside a Linux container on
+`swarmnet`, so the provider, Terraform, `HOME`, `USER` and paths are Linux end to end. It builds the linux/amd64 test binary on the
+host, mounts it with the repo and a Linux Terraform (cached in `.bin/linux`, SHA256-checked) read-only into the harness's dind image,
+and points the tests at `tcp://manager:2375` and `manager:12380`. Results: `test/harness/.logs/linuxclientmatrix/results.txt`
+(`linuxclient header ...`, then `linuxclient test=<name> status=pass|fail|not-applicable seconds=N note=...`). Extra tests: set
+`LINUXCLIENTMATRIX_EXTRA=TestAccA,TestAccB` or see the hook in the task file's header.
+
 ### Proxy and remote BuildKit
 
 `proxy` resolves `tlsnode` on `swarmnet` and the host cannot (`TF_ACC_TLS_HOST_BEHIND_PROXY` is `tcp://tlsnode:2376`), so

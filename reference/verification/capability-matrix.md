@@ -13,7 +13,7 @@ A `yes` is a claim from docs until the verified column is filled.
 | types/ephemeral-resources | 4 | 4 | 0 | 0 | 0 |
 | types/list-resources | 8 | 8 | 0 | 0 | 0 |
 | types/functions | 4 | 4 | 0 | 0 | 0 |
-| connect | 15 | 1 | 0 | 8 | 0 |
+| connect | 18 | 2 | 0 | 7 | 0 |
 | auth | 6 | 2 | 0 | 1 | 0 |
 | container | 11 | 2 | 0 | 3 | 0 |
 | image | 5 | 1 | 0 | 4 | 0 |
@@ -213,7 +213,7 @@ A `yes` is a claim from docs until the verified column is filled.
 </details>
 
 <details>
-<summary><b>connect</b> (15 rows)</summary>
+<summary><b>connect</b> (18 rows)</summary>
 
 | does it do this? | JerryBalmer1/docker | kreuzwerker/docker | evidence | how to verify | verified (date + how) |
 |---|---|---|---|---|---|
@@ -221,7 +221,7 @@ A `yes` is a claim from docs until the verified column is filled.
 | TCP with TLS client certs | yes | yes | both docs/index.md | harness TLS node |   |
 | SSH with no ssh binary on the runner | yes | unverified | mine: ssh block, pure Go. kz: ssh_opts are flags appended for ssh://, which implies the ssh binary | run both in a container that has no ssh client |   |
 | SSH ProxyJump / jump hosts | yes | unverified | mine: ssh.proxy_jump. kz: only through ssh_opts | two-hop lab |   |
-| Honors ~/.ssh/config (Host aliases, IdentityFile) | unverified | unverified | mine: docs/index.md never mentions ssh config. kz: would come from the ssh binary | ssh://alias host defined only in ~/.ssh/config |   |
+| Honors ~/.ssh/config (Host aliases, IdentityFile) | yes | unverified | mine: Host aliases, HostName, User, Port, IdentityFile, ProxyJump and Include are read from ~/.ssh/config (provider_ssh.go). kz: would come from the ssh binary | ssh://alias host defined only in ~/.ssh/config |   |
 | Windows named pipe (Docker Desktop) | partial | unverified | mine: TestAccNpipeSmoke is opt-in and outside the gates (deferred.json acceptance) | TF_ACC_NPIPE=1 on Windows; add to a gate |   |
 | Docker CLI contexts | yes | yes | both docs/index.md | context pointing at harness |   |
 | Pin or floor the Engine API version | yes | no | mine: api_version, min_api_version. kz index.md has neither | old dind tag |   |
@@ -229,6 +229,9 @@ A `yes` is a claim from docs until the verified column is filled.
 | Older Engine versions (24.x 25.x 26.x 27.x 28.x) | unverified | unverified | mine: harness runs one Engine version. kz builds against docker v28.5.2 (go.mod) | matrix of docker:<ver>-dind tags |   |
 | Rootless Docker | unverified | unverified | neither repo documents or tests it | docker:dind-rootless image in the harness |   |
 | Podman socket (Docker-compatible API) | unverified | no | mine: docs never mention podman. kz: open PR #495 'Support podman' since 2022-12, 6 of 11 tasks | podman system service in WSL, point host at it |   |
+| Finds the Docker or Podman socket when no host is set | yes | no | mine: rootless Docker, rootless Podman, /var/run/docker.sock, /run/podman/podman.sock (Windows: Docker Desktop pipe, Podman machine pipe); the answering socket is reported on docker_version. kz: fixed default only | Linux container with only $XDG_RUNTIME_DIR/docker.sock present and no host configured |   |
+| SSH server that has only an ed25519 host key | yes | unverified | mine: known_hosts decides which host key algorithm is offered first, as OpenSSH does | SELinux VM whose sshd offers only ed25519 |   |
+| Linux client end to end (provider and Terraform on Linux) | yes | unverified | mine: LinuxClientMatrix runs the smoke set from a Linux container on the harness network | Invoke-Build LinuxClientMatrix |   |
 | SELinux-enforcing host (bind mounts with :z/:Z) | unverified | unverified | both document relabel options, neither tests on an enforcing host | Fedora or Rocky VM |   |
 | Windows containers (process / hyperv isolation) | unverified | unverified | both document isolation; no Windows-container test in either | Docker Desktop switched to Windows containers |   |
 | Several daemons from one provider config (per-resource daemon) | no | no | kz: open PR #1033. mine: no such argument in docs; provider aliases only | - |   |
