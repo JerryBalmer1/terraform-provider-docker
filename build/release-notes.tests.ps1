@@ -56,3 +56,37 @@ Describe 'Get-ReleaseNotes' {
         $r.Text | Should -Match '- two b'
     }
 }
+
+Describe 'Test-ReleaseNotesWiring' {
+    BeforeAll {
+        $script:Wire = Join-Path $PSScriptRoot 'Test-ReleaseNotesWiring.ps1'
+        $root = Split-Path $PSScriptRoot
+        $script:Wf = [System.IO.File]::ReadAllText((Join-Path $root '.github/workflows/release.yml'))
+        $script:Gr = [System.IO.File]::ReadAllText((Join-Path $root '.goreleaser.yml'))
+        function script:Invoke-Wire([string]$W, [string]$G) {
+            [System.IO.File]::WriteAllText((Join-Path $script:Dir 'w.yml'), $W)
+            [System.IO.File]::WriteAllText((Join-Path $script:Dir 'g.yml'), $G)
+            $o = & pwsh -NoProfile -File $script:Wire -Workflow (Join-Path $script:Dir 'w.yml') -Goreleaser (Join-Path $script:Dir 'g.yml')
+            [pscustomobject]@{ Exit = $LASTEXITCODE; Msg = ($o -join "`n") }
+        }
+    }
+    It 'passes for the repo files' { (Invoke-Wire $script:Wf $script:Gr).Exit | Should -Be 0 }
+    It 'fails when changelog is disabled' {
+        $r = Invoke-Wire $script:Wf ($script:Gr + "`nchangelog:`n  disable: true`n")
+        $r.Exit | Should -Be 1
+        $r.Msg | Should -Match 'disable'
+    }
+    It 'fails when goreleaser args drop --release-notes' {
+        $r = Invoke-Wire ($script:Wf -replace ' --release-notes \$\{\{ env\.RELEASE_NOTES \}\}', '') $script:Gr
+        $r.Exit | Should -Be 1
+        $r.Msg | Should -Match 'release-notes'
+    }
+    It 'fails when a later step edits the release body' {
+        $r = Invoke-Wire ($script:Wf + "`n      - run: gh release edit `$TAG --notes x`n") $script:Gr
+        $r.Exit | Should -Be 1
+    }
+    It 'fails when release mode is keep-existing' {
+        $r = Invoke-Wire $script:Wf ($script:Gr -replace '(?m)^release:', "release:`n  mode: keep-existing")
+        $r.Exit | Should -Be 1
+    }
+}

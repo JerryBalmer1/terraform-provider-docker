@@ -80,4 +80,6 @@ release:
       name_template: "{{ .ProjectName }}_{{ .Version }}_manifest.json"
 
 changelog:
-  disable: true
+  # Not disabled on purpose: goreleaser reads --release-notes inside its changelog pipe, so "disable: true" drops the
+  # notes file and publishes an empty body (v0.2.0, v0.3.0). With --release-notes the file is the body and nothing is generated.
+  use: git

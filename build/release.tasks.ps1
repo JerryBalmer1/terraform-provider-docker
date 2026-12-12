@@ -138,6 +138,8 @@ task ReleaseCheck {
     if (-not $GoExe) { throw 'go not found on PATH.' }
     if (Test-Path (Join-Path $ReleaseDist 'artifacts.json')) { Assert-ReleaseAssets $ReleaseDist }
     else { Write-Build Yellow 'asset gate: no goreleaser snapshot in dist/ (Invoke-Build Release makes one); checking release.yml only.'; Assert-ReleaseAssets '' }
+    # The notes must reach the publish step (v0.2.0 and v0.3.0 shipped an empty body: changelog disable drops --release-notes).
+    exec { & pwsh -NoProfile -File (Join-Path $BuildRoot 'build/Test-ReleaseNotesWiring.ps1') -Workflow $ReleaseWorkflow -Goreleaser $GoreleaserConfig } -ErrorMessage 'Release notes wiring check failed (NOTES lines above): the release body would be empty.'
     $out = Join-Path $TpdWork 'release-check'
     New-Item -ItemType Directory -Force $out | Out-Null
     # The release-notes step of release.yml, run for the top released CHANGELOG.md version: it must produce a non-empty body.

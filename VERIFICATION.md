@@ -7,23 +7,23 @@ when a named check ran against a named environment at a named commit. Everything
 
 | area | rows | pass | fail | absent | blocked | not applicable | unverified | last checked |
 |---|---|---|---|---|---|---|---|---|
-| **all** | 227 | 201 | 1 | 9 | 9 | 0 | 7 | 2026-12-11T20:51:28-07:00 |
+| **all** | 227 | 203 | 1 | 9 | 7 | 0 | 7 | 2026-12-11T23:16:38-07:00 |
 | types/resources | 17 | 17 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:31-07:00 |
 | types/data-sources | 54 | 54 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:23-07:00 |
 | types/actions | 52 | 52 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T18:43:00-07:00 |
 | types/ephemeral-resources | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:24-07:00 |
 | types/list-resources | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:27-07:00 |
 | types/functions | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:25-07:00 |
-| connect | 15 | 10 | 1 | 2 | 2 | 0 | 0 | 2026-12-11T20:51:28-07:00 |
+| connect | 15 | 11 | 1 | 2 | 1 | 0 | 0 | 2026-12-11T23:16:38-07:00 |
 | auth | 6 | 5 | 0 | 0 | 1 | 0 | 0 | 2026-12-08T19:34:05-07:00 |
-| container | 11 | 7 | 0 | 1 | 3 | 0 | 0 | 2026-12-08T17:48:13-07:00 |
+| container | 11 | 7 | 0 | 1 | 3 | 0 | 0 | 2026-12-11T23:16:38-07:00 |
 | image | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 2026-12-08T18:30:36-07:00 |
 | swarm | 9 | 9 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T15:03:00-07:00 |
 | build | 9 | 5 | 0 | 3 | 1 | 0 | 0 | 2026-12-08T18:46:28-07:00 |
 | compose | 11 | 8 | 0 | 3 | 0 | 0 | 0 | 2026-12-07T19:37:30-07:00 |
 | terraform | 10 | 9 | 0 | 0 | 1 | 0 | 0 | 2026-12-11T19:46:07-07:00 |
 | not-covered | 5 | 0 | 0 | 0 | 0 | 0 | 5 |   |
-| parity-4.7 | 5 | 4 | 0 | 0 | 1 | 0 | 0 | 2026-12-08T22:58:30-07:00 |
+| parity-4.7 | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 2026-12-11T23:16:38-07:00 |
 | project | 2 | 0 | 0 | 0 | 0 | 0 | 2 |   |
 
 ## Failing, absent or blocked
@@ -32,10 +32,9 @@ when a named check ran against a named environment at a named commit. Everything
 |---|---|---|---|---|
 | absent | connect | Honors ~/.ssh/config (Host aliases, IdentityFile) | Invoke-Build Test (unit gate) + new TestConnectVerify_sshConfigAliasNotHonored | A Host alias defined only in ~/.ssh/config does not resolve: the provider never reads ssh_config. Default identity files (~/.ssh/id_*) are honored (TestSSHDefaultIdentityFile) but not IdentityFile from the config. Test passes by asserting the alias is rejected. |
 | fail | connect | Podman socket (Docker-compatible API) | Invoke-Build PodmanMatrix (Invoke-E2E -Podman): smoke set + Swarm/BuildKit probes | 6 of 7 smoke tests pass (minAPIVersionFloor, apiVersionPin, Network_basic, Volume_basic, ImagePull, ComposeLocal). TestAccContainer_basic passes its apply steps (ulimits and tmpfs mounts read back) and fails at step 3, ImportStateVerify: an imported container reports what Podman fills in (annotations, env HOME/HOSTNAME/container, hostname, pid_mode, stop_signal, uts_mode, working_dir, ports host_ip/host_port, tmpfs map) and the configured tmpfs mount is read from mounts as tmpfs map instead. Swarm and BuildKit not supported by Podman. |
-| blocked | connect | SELinux-enforcing host (bind mounts with :z/:Z) |   | Needs an SELinux-enforcing host (Fedora/Rocky VM) running dockerd; the Windows host and WSL2 kernel have no SELinux enforcement. |
 | blocked | connect | Windows containers (process / hyperv isolation) |   | Needs Docker Desktop switched to Windows containers (or a Windows Server host); the harness and Docker Desktop here run Linux containers only. Switching would take down the harness daemon. |
 | blocked | auth | AWS ECR, Azure ACR, GHCR, Harbor token flows | none | needs real AWS ECR, Azure ACR and GHCR accounts and a Harbor instance, none in the harness; stand-in only: TestRegistryTokenEphemeralBearer (fake token server); TestAccRegistryTokenEphemeral proves only Docker Hub anonymous token flow |
-| blocked | container | GPUs / CDI devices |   | Needs a host with a GPU, the NVIDIA container toolkit or a CDI spec registered with dockerd; the harness has none. Stand-in (error path only, not a pass): TestAccContainerP3_gpusNoDriver passes. |
+| blocked | container | GPUs / CDI devices | Invoke-Build GpuMatrix: TestAccGpu_runsNvidiaSmi, TestAccGpu_cdiRequest | GPUs half PASSED: gpus=all ran nvidia-smi to exit 0 and the log names the GPU (TestAccGpu_runsNvidiaSmi). CDI half still BLOCKED: the daemon rejected driver cdi device nvidia.com/gpu=all with 'Error response from daemon: CDI device injection failed: unresolvable CDI devices nvidia.com/gpu=all' (no CDI spec registered on Docker Desktop); needs a host with a generated NVIDIA CDI spec. |
 | blocked | container | blkio_weight_device, in-place update |   | Needs a daemon whose kernel exposes the block IO weight cgroup file (io.weight on cgroup v2, or cgroup v1 blkio); the harness dockerd fails to start any container with BlkioWeight (runc: openat2 .../io.weight: no such file). TestAccContainerVerify_blkio (new) probes for this and skips. Docs say blkio_weight_device forces replacement, blkio_weight updates in place; neither was exercised. |
 | blocked | container | Container from an interrupted create still lands in state |   | Needs a real interrupt (SIGINT or kill) delivered to a running terraform apply while ContainerCreate/start is in flight; the Windows runner cannot send SIGINT to the child terraform, and a hard kill is not what the row is about. Stand-in (failure path, not a pass): TestAccContainerVerify_failedStartIsTracked passes: a create whose start fails leaves the container in state and destroy removes it. |
 | absent | connect | Several daemons from one provider config (per-resource daemon) | Invoke-Build Test (unit gate) + new TestConnectVerify_noPerResourceDaemon | No general per-resource daemon: no resource or data source takes host/context/endpoint except docker_swarm_node.host (the joining node, with its own tls/ssh blocks) and docker_buildx_builder.endpoint (a BuildKit address). Several daemons need provider aliases. Test passes by asserting exactly that set. |
@@ -48,7 +47,6 @@ when a named check ran against a named environment at a named commit. Everything
 | absent | compose | watch / develop | Invoke-E2E.ps1 -Run TestAccComposeVerifyDevelop | develop.watch accepted and ignored: container runs, nothing syncs files (no watcher). Plan warning text not asserted |
 | absent | compose | publish --app | Invoke-E2E.ps1 -Run TestAccComposeVerifyPublishApp | docker_compose_publish rejects an app argument as unsupported at validate |
 | blocked | terraform | OpenTofu | none run | needs a real OpenTofu binary (TF_ACC_TERRAFORM_PATH); provider is decided Terraform-only |
-| blocked | parity-4.7 | Every device ID in a GPU or device request is kept | Invoke-Build Test: TestVerify47_deviceIDsKept | unit test shows four IDs kept through gpus=device=... and device_requests expand and read-back; the daemon accepting the request needs a GPU or CDI spec, which the harness lacks |
 
 <details>
 <summary><b>types/resources</b>: 17 pass, 0 fail, 0 absent, 0 blocked, 0 unverified of 17</summary>
@@ -238,7 +236,7 @@ when a named check ran against a named environment at a named commit. Everything
 </details>
 
 <details>
-<summary><b>connect</b>: 10 pass, 1 fail, 2 absent, 2 blocked, 0 unverified of 15</summary>
+<summary><b>connect</b>: 11 pass, 1 fail, 2 absent, 1 blocked, 0 unverified of 15</summary>
 
 | status | does it do this? | claimed | kreuzwerker | check | environment | commit | checked at | note |
 |---|---|---|---|---|---|---|---|---|
@@ -254,7 +252,7 @@ when a named check ran against a named environment at a named commit. Everything
 | pass | Older Engine versions (24.x 25.x 26.x 27.x 28.x) | unverified | unverified | Invoke-Build EngineMatrix | dind 25.0.5 (API 1.44), 26.1.4 (1.45), 27.5.1 (1.47), 28.5.2 (1.51) | 5184c5a+dirty | 2026-12-08T21:20:50-07:00 | 25.0.5 7/7, 26.1.4 7/7, 27.5.1 7/7, 28.5.2 7/7 (min_api_version floor + api_version pin, container, network, volume, image pull, compose local); 24.x not run: default min_api_version 1.44 excludes it |
 | pass | Rootless Docker | unverified | unverified | Invoke-Build EngineMatrix | docker:29.9.3-dind-rootless (Engine 29.9.3 API 1.56), every node rootless | 5184c5a+dirty | 2026-12-08T21:20:49-07:00 | 7/7. TestAccContainer_basic asserts the new 'swap limit support' diagnostic instead of the memory update, because the rootless engine reports no swap limit support (memory.swap.max missing). Registry reachability fixed in the harness (default address pool 10.222.0.0/16) |
 | fail | Podman socket (Docker-compatible API) | unverified | no | Invoke-Build PodmanMatrix (Invoke-E2E -Podman): smoke set + Swarm/BuildKit probes | harness podman node quay.io/podman/stable v6.2.1 (Podman 6.2.1, API 1.44, systemd PID 1), Windows 11 host, Terraform 1.14.9 | 021f30c+dirty | 2026-12-11T20:51:28-07:00 | 6 of 7 smoke tests pass (minAPIVersionFloor, apiVersionPin, Network_basic, Volume_basic, ImagePull, ComposeLocal). TestAccContainer_basic passes its apply steps (ulimits and tmpfs mounts read back) and fails at step 3, ImportStateVerify: an imported container reports what Podman fills in (annotations, env HOME/HOSTNAME/container, hostname, pid_mode, stop_signal, uts_mode, working_dir, ports host_ip/host_port, tmpfs map) and the configured tmpfs mount is read from mounts as tmpfs map instead. Swarm and BuildKit not supported by Podman. |
-| blocked | SELinux-enforcing host (bind mounts with :z/:Z) | unverified | unverified |   |   |   | 2026-12-07T14:01:00-07:00 | Needs an SELinux-enforcing host (Fedora/Rocky VM) running dockerd; the Windows host and WSL2 kernel have no SELinux enforcement. |
+| pass | SELinux-enforcing host (bind mounts with :z/:Z) | unverified | unverified | Invoke-Build SELinuxMatrix: TestAccSELinux_bindWithoutRelabelDenied, TestAccSELinux_bindRelabelZ, TestAccSELinux_bindRelabelzShared | Rocky Linux 9.9 cloud image under qemu/KVM in WSL2 Ubuntu, SELinux Enforcing, Docker Engine 29.10.2, provider over ssh://rocky@127.0.0.1:12522 | fada9f7+dirty | 2026-12-11T23:16:38-07:00 | No relabel: denied. Z: read and write. z: shared by two containers. Smoke set also passed (TestAccSwarmInit_basic not-applicable: standalone engine). |
 | blocked | Windows containers (process / hyperv isolation) | unverified | unverified |   |   |   | 2026-12-07T14:01:00-07:00 | Needs Docker Desktop switched to Windows containers (or a Windows Server host); the harness and Docker Desktop here run Linux containers only. Switching would take down the harness daemon. |
 | absent | Several daemons from one provider config (per-resource daemon) | no | no | Invoke-Build Test (unit gate) + new TestConnectVerify_noPerResourceDaemon | Windows 11 host, go test in-process (no daemon), unit gate; provider schema walk | fad7d10 | 2026-12-07T14:01:00-07:00 | No general per-resource daemon: no resource or data source takes host/context/endpoint except docker_swarm_node.host (the joining node, with its own tls/ssh blocks) and docker_buildx_builder.endpoint (a BuildKit address). Several daemons need provider aliases. Test passes by asserting exactly that set. |
 
@@ -283,7 +281,7 @@ when a named check ran against a named environment at a named commit. Everything
 | pass | Static IPv4/IPv6 per network | yes | unverified | Invoke-E2E.ps1 -Run TestAccContainerP3_ipv6Address (existing) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | fad7d10 | 2026-12-07T14:18:00-07:00 | ipv4_address 10.77.0.10 and ipv6_address fd00:77::10 on a dual-subnet network match inspect; import verifies; empty plan. |
 | pass | Dual-stack IPv6 port bindings without a diff on every apply | unverified | no | Invoke-E2E.ps1 -Run TestAccContainerVerify_dualStackPorts (new) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host; daemon published both 0.0.0.0 and :: for the port | fad7d10 | 2026-12-07T14:18:00-07:00 | ports block with an ephemeral host port: inspect showed 0.0.0.0:32768 and :::32768 and the post-apply plan was empty. Only the harness manager daemon was tried. |
 | pass | Unset optional fields stay out of the refresh diff | unverified | no | Invoke-E2E.ps1 -Run TestAccContainerVerify_minimalRefreshClean (new) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | fad7d10 | 2026-12-07T14:18:00-07:00 | name+image only (nginx:alpine): empty plan before and after refresh, a refresh-only step and a plan-only step are all clean. |
-| blocked | GPUs / CDI devices | yes | yes |   |   |   | 2026-12-07T14:18:00-07:00 | Needs a host with a GPU, the NVIDIA container toolkit or a CDI spec registered with dockerd; the harness has none. Stand-in (error path only, not a pass): TestAccContainerP3_gpusNoDriver passes. |
+| blocked | GPUs / CDI devices | yes | yes | Invoke-Build GpuMatrix: TestAccGpu_runsNvidiaSmi, TestAccGpu_cdiRequest | Docker Desktop 29.5.3 API 1.54, nvidia runtime, RTX 3060 Laptop GPU | fada9f7+dirty | 2026-12-11T23:16:38-07:00 | GPUs half PASSED: gpus=all ran nvidia-smi to exit 0 and the log names the GPU (TestAccGpu_runsNvidiaSmi). CDI half still BLOCKED: the daemon rejected driver cdi device nvidia.com/gpu=all with 'Error response from daemon: CDI device injection failed: unresolvable CDI devices nvidia.com/gpu=all' (no CDI spec registered on Docker Desktop); needs a host with a generated NVIDIA CDI spec. |
 | pass | device_cgroup_rules | yes | yes | Invoke-E2E.ps1 -Run TestAccContainerVerify_oomAndDeviceCgroupRules (new) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | fad7d10 | 2026-12-07T14:18:00-07:00 | ["c 1:3 mr","a 7:* rmw"] equal HostConfig.DeviceCgroupRules; empty plan. |
 | blocked | blkio_weight_device, in-place update | yes | no |   |   |   | 2026-12-07T14:18:00-07:00 | Needs a daemon whose kernel exposes the block IO weight cgroup file (io.weight on cgroup v2, or cgroup v1 blkio); the harness dockerd fails to start any container with BlkioWeight (runc: openat2 .../io.weight: no such file). TestAccContainerVerify_blkio (new) probes for this and skips. Docs say blkio_weight_device forces replacement, blkio_weight updates in place; neither was exercised. |
 | pass | File upload with owner and group | yes | yes | Invoke-E2E.ps1 -Run TestAccContainerVerify_filesOwner (new) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | fa365e8+dirty | 2026-12-08T17:48:13-07:00 | files block with uid 1234, gid 5678, mode 0640: stat inside the container printed 1234:5678:640. Missing parent directories are created (root, 0755): TestAccContainerVerify_filesMissingParents. |
@@ -391,12 +389,12 @@ when a named check ran against a named environment at a named commit. Everything
 </details>
 
 <details>
-<summary><b>parity-4.7</b>: 4 pass, 0 fail, 0 absent, 1 blocked, 0 unverified of 5</summary>
+<summary><b>parity-4.7</b>: 5 pass, 0 fail, 0 absent, 0 blocked, 0 unverified of 5</summary>
 
 | status | does it do this? | claimed | kreuzwerker | check | environment | commit | checked at | note |
 |---|---|---|---|---|---|---|---|---|
 | pass | A container's CPU limit is read back from the daemon, and changing it updates in place | yes | yes | Invoke-E2E.ps1 -Run TestAccContainerVerify47_cpusReadBack | dind harness manager, Engine 29.9.3 API 1.56, Windows 11 host | 2ba6497+dirty | 2026-12-08T22:14:28-07:00 | nano_cpus 1.5e9 applied (daemon HostConfig.NanoCPUs checked), refresh and empty re-plan, change to 2e9 is an in-place update with the same container ID |
-| blocked | Every device ID in a GPU or device request is kept | yes | yes | Invoke-Build Test: TestVerify47_deviceIDsKept | dind harness manager, Engine 29.9.3 API 1.56, Windows 11 host | 2ba6497+dirty | 2026-12-08T22:14:28-07:00 | unit test shows four IDs kept through gpus=device=... and device_requests expand and read-back; the daemon accepting the request needs a GPU or CDI spec, which the harness lacks |
+| pass | Every device ID in a GPU or device request is kept | yes | yes | Invoke-Build GpuMatrix: TestAccGpu_deviceIDsKept | Docker Desktop 29.5.3 API 1.54, nvidia runtime, one RTX 3060 Laptop GPU | fada9f7+dirty | 2026-12-11T23:16:38-07:00 | State device_ids equal inspect HostConfig.DeviceRequests after apply and after refresh. Only ONE device ID could be exercised (single GPU); the multi-ID case is proven only by the unit test TestVerify47_deviceIDsKept. |
 | pass | Equivalent time durations (60s and 1m) produce no diff | yes | yes | Invoke-E2E.ps1 -Run TestAccContainerVerify47_durationSpelling; -SwarmInit -Run TestAccServiceVerify47_durationSpelling; unit TestDurationAttributesUseDurationType | dind harness manager node, Engine 29.9.3 (API 1.56), Windows 11, Terraform 1.14.9 | bdc9936+dirty | 2026-12-08T22:58:30-07:00 | 60s -> 1m (healthcheck interval/start_period, service update_config.delay) plans no change, in place or replace; state keeps the spelling written; every duration attribute uses durationType + durationPlanModifier |
 | pass | A swarm service with no endpoint spec yet is read without crashing | yes | yes | Invoke-E2E.ps1 -SwarmInit -Run TestAccServiceVerify47_noEndpointSpec; Invoke-Build Test: TestVerify47_serviceWithoutEndpointSpec | dind harness manager, Engine 29.9.3 API 1.56, Windows 11 host | 2ba6497+dirty | 2026-12-08T22:14:28-07:00 | service created through the Engine API with Spec.EndpointSpec nil (the daemon kept it nil); import and generated-config plan read it without error |
 | pass | A config, secret, network or plugin leaves state only when the daemon says it is gone, not on a transient error | yes | yes | Invoke-E2E.ps1 -Run TestAccNetworkVerify47_transientRead, TestAccPluginVerify47_transientRead; -SwarmInit -Run TestAccDockerConfigVerify47_transientRead, TestAccSecretVerify47_transientRead | dind harness manager, Engine 29.9.3 API 1.56, Windows 11 host | 2ba6497+dirty | 2026-12-08T22:14:28-07:00 | inspect answered 500 through a proxy: refresh errors, object stays in state (empty plan); removed by hand: next plan shows it gone |

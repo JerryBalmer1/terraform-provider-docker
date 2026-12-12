@@ -205,6 +205,17 @@ def check(root=ROOT, sources=None):
             problems.append("build/vulncheck.tasks.ps1: $GovulncheckVersion %s, SOURCES.md pins %s" % (got_v, vuln_src))
         for other in sorted(set(re.findall(r"govulncheck@(v\d+\.\d+\.\d+)", vtext)) - set(vuln_src)):
             problems.append("build/vulncheck.tasks.ps1: govulncheck@%s, SOURCES.md pins %s" % (other, vuln_src))
+    # Rocky Linux image of SELinuxMatrix: the SOURCES.md row (image file name + sha256) == $RockyImageName / $RockyImageSha256 in build/selinuxmatrix.tasks.ps1.
+    rocky_src = re.findall(r"rockylinux\.org/pub/rocky/9/images/x86_64/(Rocky-9-GenericCloud-Base-[\w.\-]+\.qcow2) \| [^|]*@ sha256 ([0-9a-f]{64})", src_text)
+    rocky_file = os.path.join(root, "build", "selinuxmatrix.tasks.ps1")
+    if rocky_src and os.path.exists(rocky_file):
+        with open(rocky_file, encoding="utf-8") as f:
+            rtext = f.read()
+        mn = re.search(r"^\$RockyImageName\s*=\s*'([^']+)'", rtext, re.M)
+        ms = re.search(r"^\$RockyImageSha256\s*=\s*'([0-9a-f]{64})'", rtext, re.M)
+        got_r = [(mn.group(1) if mn else None, ms.group(1) if ms else None)]
+        if got_r != rocky_src:
+            problems.append("build/selinuxmatrix.tasks.ps1: $RockyImageName/$RockyImageSha256 %s, SOURCES.md pins %s" % (got_r, rocky_src))
     # Generated copies of the pins block.
     want = inventory_pins(pins)
     want_specs = inventory_spec_pins(spec_pins(sources))

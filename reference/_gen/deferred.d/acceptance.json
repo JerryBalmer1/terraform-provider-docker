@@ -10,6 +10,36 @@
       "test": "TestAccBuildxBuilderCloud_live",
       "file": "internal/provider/buildx_builder_cloud_p6c_c_acc_test.go",
       "reason": "Needs the live Docker Build Cloud service (auth.docker.io, build-cloud.docker.com:443), Docker Hub credentials and a Build Cloud builder the account may use; the dind harness has none. Covered against a fake auth server and a fake BuildKit proxy by TestBuildxBuilderCloud and TestBKCloudLogin; run by hand with TF_ACC=1 TF_ACC_BUILD_CLOUD=1 TF_ACC_BUILD_CLOUD_BUILDER=<org>/<builder> DOCKER_REGISTRY_USER DOCKER_REGISTRY_PASS. Until it has run, buildx:builder carries PARTIAL(pass5) not verified against the live service."
+    },
+    {
+      "test": "TestAccGpu_runsNvidiaSmi",
+      "file": "internal/provider/i_gpu_acc_test.go",
+      "reason": "Needs an NVIDIA GPU and the nvidia runtime on Docker Desktop; the dind harness cannot see the GPU. Run with Invoke-Build GpuMatrix (TF_ACC=1 TF_ACC_GPU=1)."
+    },
+    {
+      "test": "TestAccGpu_deviceIDsKept",
+      "file": "internal/provider/i_gpu_acc_test.go",
+      "reason": "Needs an NVIDIA GPU and the nvidia runtime on Docker Desktop; the dind harness cannot see the GPU. Run with Invoke-Build GpuMatrix (TF_ACC=1 TF_ACC_GPU=1)."
+    },
+    {
+      "test": "TestAccGpu_cdiRequest",
+      "file": "internal/provider/i_gpu_acc_test.go",
+      "reason": "Needs an NVIDIA GPU and the nvidia runtime on Docker Desktop; the dind harness cannot see the GPU. Run with Invoke-Build GpuMatrix (TF_ACC=1 TF_ACC_GPU=1)."
+    },
+    {
+      "test": "TestAccSELinux_bindWithoutRelabelDenied",
+      "file": "internal/provider/i_selinux_acc_test.go",
+      "reason": "Needs an SELinux-enforcing Docker host reached over ssh://; the dind harness has none. Run with Invoke-Build SELinuxMatrix (Rocky Linux 9 VM under qemu/KVM in WSL)."
+    },
+    {
+      "test": "TestAccSELinux_bindRelabelZ",
+      "file": "internal/provider/i_selinux_acc_test.go",
+      "reason": "Needs an SELinux-enforcing Docker host reached over ssh://; the dind harness has none. Run with Invoke-Build SELinuxMatrix (Rocky Linux 9 VM under qemu/KVM in WSL)."
+    },
+    {
+      "test": "TestAccSELinux_bindRelabelzShared",
+      "file": "internal/provider/i_selinux_acc_test.go",
+      "reason": "Needs an SELinux-enforcing Docker host reached over ssh://; the dind harness has none. Run with Invoke-Build SELinuxMatrix (Rocky Linux 9 VM under qemu/KVM in WSL)."
     }
   ]
 }
