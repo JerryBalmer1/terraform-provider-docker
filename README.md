@@ -21,7 +21,7 @@ that exercises what is counted.
 |---|---|---|---|
 | Registered types | 139: 17 resources, 54 data sources, 52 actions, 4 ephemeral resources, 4 provider functions, 8 list resources | `internal/provider/registry_gen.go` (from `reference/inventory.json`) | `RegistryCheck`, `DocCountsCheck` |
 | Writable upstream fields (Engine API request bodies and query parameters, compose-spec, bake) | 1200: 1101 mapped to an attribute, 92 skipped with a reason, 7 partial, 0 gaps (mapped/skipped/partial: bake 30/0/0, compose 378/29/7, engine 693/63/0) | `reference/_gen/fieldmap.json` (`tools/fieldcov`) | `FieldCoverage` |
-| Acceptance tests (`func TestAcc*`) | 230 | `internal/provider/*_test.go` | `TestAcc` on the dind harness |
+| Acceptance tests (`func TestAcc*`) | 234 | `internal/provider/*_test.go` | `TestAcc` on the dind harness |
 | Compose fixtures diffed against the real compose CLI | 13 | `composeHashCompatFixtures` in `internal/provider/compose_hash_compat_test.go` + the non-swarm docker_compose blocks of `examples/resources/docker_compose/resource.tf` | `TestAccComposeParity` |
 | Examples applied, re-planned empty and destroyed | 140 | `examples/**/*.tests.ps1` | `ExampleTests` |
 | Pairwise configs (every value pair covered; fixed seed) | 74 (container 25, network 17, service 19, volume 13) | `go run ./tools/pairwise -gen` over `reference/_gen/pairwise/*.json` | `PairwiseTest` |
@@ -113,18 +113,18 @@ the Terraform Registry checks), then signed keyless with cosign (GitHub OIDC, th
 artifact) and given SLSA build provenance as a GitHub attestation. [RELEASING.md](RELEASING.md) has the details and
 how to verify them.
 
-Terraform versions: `Invoke-Build TerraformMatrix` runs a smoke set of 7 acceptance tests (provider configure, container, network, volume, image pull, one local compose project) on the dind harness under each version below. The results are in [VERIFICATION.md](VERIFICATION.md).
+Terraform versions: `Invoke-Build TerraformMatrix` runs a smoke set of 7 acceptance tests (provider configure, container, network, volume, image pull, one local compose project) on the dind harness under each version below, plus tests for the features that version introduces (`TestAccTfFloor_*`). The results are in [VERIFICATION.md](VERIFICATION.md).
 
 | Terraform | Smoke set | Features that need it |
 |---|---|---|
-| 1.9.8 | 7 of 7 passed | resources and data sources only (the lowest version tested) |
-| 1.10.5 | 7 of 7 passed | adds ephemeral resources |
-| 1.11.4 | 7 of 7 passed | adds write-only `*_wo` arguments |
-| 1.13.5 | 7 of 7 passed | no feature gate of its own |
+| 1.9.8 | 7 of 7 passed, plus 1 of 1 version-specific test: an ephemeral block is refused with "Unsupported block type"; a test that needs 1.10 is reported as skipped | resources and data sources only (the lowest version tested) |
+| 1.10.5 | 7 of 7 passed, plus ephemeral resources | adds ephemeral resources |
+| 1.11.4 | 7 of 7 passed, plus ephemeral resources and write-only arguments | adds write-only `*_wo` arguments |
+| 1.13.5 | 7 of 7 passed, plus ephemeral resources and write-only arguments | no feature gate of its own |
 | 1.14.9 | the harness default, used for every other acceptance run | adds actions and list resources (`terraform query`) |
 
-The smoke set does not exercise the features that need 1.10, 1.11 or 1.14 on the older versions; those tests skip below their minimum version. The Quick start requires the lowest version that passed the smoke set; use 1.14 or later for actions and list resources.
-Podman: the Podman 6.2.1 Docker-compatible API socket (API 1.44) was tried with `Invoke-Build PodmanMatrix`. 3 of the 7 smoke tests passed (the two connection checks and image pull); container, network and volume applies return a different value than planned and a local compose project hit a netavark nftables error, so Podman is not a supported target. Swarm and BuildKit builds are not supported by Podman.
+The version-specific tests cover ephemeral resources and write-only arguments on their floor versions; actions and list resources need 1.14 and run only on the harness default. The Quick start requires the lowest version that passed the smoke set; use 1.14 or later for actions and list resources.
+Podman: the Podman 6.2.1 Docker-compatible API socket (API 1.44, the harness node runs it under systemd with the firewall driver off) was tried with `Invoke-Build PodmanMatrix`. 6 of the 7 smoke tests passed (the two connection checks, network, volume, image pull and a local compose project). `docker_container` still fails there: Podman reports a healthcheck `timeout` of 30s and leaves the tmpfs mount out of the mounts list, where the plan had neither. Podman is therefore not a supported target. Swarm and BuildKit builds are not supported by Podman.
 
 ## Quick start
 
@@ -138,7 +138,8 @@ terraform {
   }
 }
 
-# DOCKER_HOST, else the current Docker CLI context, else unix:///var/run/docker.sock.
+# DOCKER_HOST, else the current Docker CLI context, else the default socket
+# (unix:///var/run/docker.sock; npipe:////./pipe/docker_engine on Windows).
 provider "docker" {}
 
 resource "docker_network" "app" {

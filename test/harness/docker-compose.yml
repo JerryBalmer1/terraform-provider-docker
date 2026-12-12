@@ -366,10 +366,26 @@ services:
     privileged: true
     user: root
     hostname: podman
-    command: ["podman", "system", "service", "--time=0", "tcp://0.0.0.0:2375"]
+    # systemd is PID 1: Podman runs a container's healthcheck from a transient systemd timer, so without systemd the
+    # health status stays "starting" forever and `wait = true` on a container with a healthcheck times out.
+    # The unit below runs the TCP API service; a systemd preset enables it (first boot applies presets, which would
+    # drop a `systemctl enable` done before boot).
+    # The same preset disables systemd-resolved, whose stub does not use Docker's embedded DNS (127.0.0.11), so the node
+    # could not resolve manager:12380.
+    command: ["/sbin/init"]
+    stop_signal: SIGRTMIN+3
+    tmpfs:
+      - /run
+      - /tmp
     configs:
+      - source: podman-tcp-unit
+        target: /etc/systemd/system/podman-tcp.service
+      - source: podman-tcp-preset
+        target: /usr/lib/systemd/system-preset/00-harness.preset
       - source: podman-registries
         target: /etc/containers/registries.conf.d/99-harness.conf
+      - source: podman-containers
+        target: /etc/containers/containers.conf.d/99-harness.conf
     networks:
       - swarmnet
     ports:
@@ -390,6 +406,28 @@ networks:
     driver: bridge
 
 configs:
+  podman-tcp-preset:
+    content: |
+      enable podman-tcp.service
+      disable systemd-resolved.service
+  podman-tcp-unit:
+    content: |
+      [Unit]
+      Description=Podman Docker-compatible API over TCP (harness)
+      After=network-online.target
+      [Service]
+      ExecStart=/usr/bin/podman system service --time=0 tcp://0.0.0.0:2375
+      Restart=always
+      [Install]
+      WantedBy=multi-user.target
+  # netavark (Podman 6) has only an nftables firewall driver (the image ships no iptables). Its bridge ruleset needs
+  # nft_ct, nft_redir and nft_fib, which are =m in the Docker Desktop (WSL2) kernel and not loadable from inside a
+  # container, so every non-default network failed with 'Could not process rule: No such file or directory'.
+  # firewall_driver = none skips the rules: no NAT and no published-port forwarding, bridge traffic still works.
+  podman-containers:
+    content: |
+      [network]
+      firewall_driver = "none"
   # The harness registry (manager:12380) and Docker Hub mirror over plain http, for the podman node.
   podman-registries:
     content: |

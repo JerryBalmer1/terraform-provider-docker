@@ -305,6 +305,14 @@ func networkFlattenIPAM(got []network.IPAMConfig, prior []networkIPAMConfigModel
 // networkFromInspect maps NetworkInspect output onto prior. An import is
 // detected by a null prior name.
 func networkFromInspect(n network.Inspect, prior networkResourceModel) networkResourceModel {
+	out, _ := networkFromInspectKept(n, prior)
+	return out
+}
+
+// networkFromInspectKept is networkFromInspect that also returns the names of
+// configured options the engine did not report (Podman drops
+// com.docker.network.bridge.enable_icc) and flatten kept from prior.
+func networkFromInspectKept(n network.Inspect, prior networkResourceModel) (networkResourceModel, []string) {
 	importing := prior.Name.IsNull()
 	out := prior
 	out.ID = types.StringValue(n.ID)
@@ -340,10 +348,15 @@ func networkFromInspect(n network.Inspect, prior networkResourceModel) networkRe
 			out.IPAMConfig = prior.IPAMConfig
 		}
 	}
-	out.IPAMOptions = containerMapValue(prior.IPAMOptions, n.IPAM.Options)
+	ipamOpts := n.IPAM.Options
+	// An import has no prior: engine defaults (Podman's driver=host-local) are dropped as well.
+	ipamOpts = networkIPAMOptionsRead(prior.IPAMOptions, ipamOpts)
+	out.IPAMOptions = containerMapValue(prior.IPAMOptions, ipamOpts)
 	opts := n.Options
+	var kept []string
 	if !importing {
 		opts = containerSubtractDefaults(n.Options, nil, containerMapKeys(prior.Options), true)
+		opts, kept = networkOptionsKeepDropped(prior.Options, opts)
 	}
 	out.Options = containerMapValue(prior.Options, opts)
 	out.Labels = containerMapValue(prior.Labels, ownerStrip(userLabels(n.Labels, false)))
@@ -360,7 +373,17 @@ func networkFromInspect(n network.Inspect, prior networkResourceModel) networkRe
 	if containerKnown(prior.EnableIPv4) {
 		out.EnableIPv4 = types.BoolValue(n.EnableIPv4)
 	}
-	return out
+	return out, kept
+}
+
+// networkWarnDroppedOptions warns that the engine did not keep options the
+// configuration set. The engine is unknown at plan time, so this runs at apply.
+func networkWarnDroppedOptions(d *diag.Diagnostics, kept []string) {
+	for _, k := range kept {
+		d.AddAttributeWarning(path.Root("options"), "Engine did not keep network option",
+			"The container engine accepted the network but did not report the option "+k+" back (Podman drops it). "+
+				"The configured value is kept in state; the engine may not enforce it.")
+	}
 }
 
 func (r *networkResource) IdentitySchema(_ context.Context, _ resource.IdentitySchemaRequest, resp *resource.IdentitySchemaResponse) {
@@ -433,7 +456,8 @@ func (r *networkResource) Create(ctx context.Context, req resource.CreateRequest
 		resp.Diagnostics.AddError("Cannot inspect network", err.Error())
 		return
 	}
-	state := networkFromInspect(nRes.Network, plan)
+	state, kept := networkFromInspectKept(nRes.Network, plan)
+	networkWarnDroppedOptions(&resp.Diagnostics, kept)
 	resp.Diagnostics.Append(state.contractFill(ctx, r.pd, contractFillInput{Raw: map[string][]byte{"inspect_json": rEngineBody(nRes.Raw)}})...)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 	resp.Diagnostics.Append(listSetIDIdentity(ctx, resp.Identity, state.ID.ValueString())...)

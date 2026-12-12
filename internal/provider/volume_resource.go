@@ -120,7 +120,7 @@ func volumeFromInspect(v volume.Volume, prior volumeResourceModel) volumeResourc
 	out.ID = types.StringValue(v.Name)
 	out.Name = types.StringValue(v.Name)
 	out.Driver = volumeDriverValue(prior.Driver, v.Driver)
-	out.DriverOpts = containerMapValue(prior.DriverOpts, v.Options)
+	out.DriverOpts = containerMapValue(prior.DriverOpts, volumeDriverOptsRead(prior.DriverOpts, v.Options))
 	out.Labels = containerMapValue(prior.Labels, volumeStripAnonymous(ownerStrip(userLabels(v.Labels, false)), prior.Labels))
 	out.Mountpoint = types.StringValue(v.Mountpoint)
 	out.ClusterVolumeSpec, out.ClusterVolumeID = objClusterVolumeState(prior.ClusterVolumeSpec, v.ClusterVolume)

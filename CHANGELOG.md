@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `docker_network` on Podman: `ipam_options` no longer comes back as `{driver = "host-local"}` where the plan (or an imported network) had none, and `options` keeps a configured `com.docker.network.bridge.enable_icc` that Podman does not report back, with a warning at apply naming the option the engine did not keep. A real difference in either map is still drift. Proven on a Podman 6.2.1 node: `TestAccNetwork_basic` passes (it failed with "Provider produced inconsistent result after apply").
+- `docker_volume` on Podman: the `SIZE` driver option Podman adds is no longer read back into `driver_opts` unless configured. `TestAccVolume_basic` passes on Podman.
+- `docker_container` on Podman: a `ports` block with no `host_port` or `host_ip` keeps them unset instead of reading back the port Podman allocated and `0.0.0.0`. Docker is unchanged.
+
 ## [0.2.0] (2026-12-11)
 
 ### Added

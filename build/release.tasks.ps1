@@ -140,6 +140,12 @@ task ReleaseCheck {
     else { Write-Build Yellow 'asset gate: no goreleaser snapshot in dist/ (Invoke-Build Release makes one); checking release.yml only.'; Assert-ReleaseAssets '' }
     $out = Join-Path $TpdWork 'release-check'
     New-Item -ItemType Directory -Force $out | Out-Null
+    # The release-notes step of release.yml, run for the top released CHANGELOG.md version: it must produce a non-empty body.
+    $notesVersion = Get-ChangelogReleasedVersion
+    $notesFile = Join-Path $out 'release-notes.md'
+    & (Join-Path $BuildRoot 'build/Get-ReleaseNotes.ps1') -Version $notesVersion -Changelog (Join-Path $BuildRoot 'CHANGELOG.md') -Out $notesFile
+    if ($LASTEXITCODE) { throw "release notes: CHANGELOG.md section [$notesVersion] is empty or missing." }
+    Write-Build Green "release notes ok: [$notesVersion] ($((Get-Item $notesFile).Length) bytes)"
     $saved = @{ GOOS = $env:GOOS; GOARCH = $env:GOARCH; CGO_ENABLED = $env:CGO_ENABLED }
     $failed = [System.Collections.Generic.List[string]]::new()
     try {

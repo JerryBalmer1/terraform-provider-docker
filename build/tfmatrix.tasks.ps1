@@ -5,7 +5,10 @@
 # reference/verification/verification.py --record.
 #
 # Unlike EngineMatrix, a smoke test that needs a newer Terraform must SKIP by tfversion, and that skip is not a failure.
-# status=pass: no failed test, at least one passed test, and every skip is a tfversion skip (noted as "needs >= X").
+# Each version runs the common smoke set plus its own extras ($TfMatrixExtra): the 1.10 and 1.11 features on their floor
+# versions, and on 1.9.x the checks that Terraform refuses an ephemeral block and that a tfversion skip is detected.
+# status=pass: no failed test, at least one passed test, every skip is a tfversion skip (noted as "needs >= X"), every
+# extra test of the version passed (a skip of one is a failure), and on 1.9.x the skip-detection test was skipped by tfversion.
 # status=fail: anything else (a failed test, a non-tfversion skip, nothing passed, a timeout, no output).
 # status=skip-only: every smoke test skipped by tfversion and none passed.
 
@@ -17,6 +20,16 @@ $TfMatrixSmoke = @(
     'TestAccConnectVerify_minAPIVersionFloor', 'TestAccConnectVerify_apiVersionPin',
     'TestAccContainer_basic', 'TestAccNetwork_basic', 'TestAccVolume_basic', 'TestAccImagePull', 'TestAccComposeLocal'
 )
+
+# Extras per version. Pass: must PASS on that version. SkipDetect: must be reported --- SKIP with a tfversion reason.
+$TfMatrixExtra = @{
+    '1.9.8'  = @{ Pass = @('TestAccTfFloor_ephemeralRejectedOnOldTerraform'); SkipDetect = @('TestAccTfFloor_skippedByTfversion') }
+    '1.10.5' = @{ Pass = @('TestAccTfFloor_ephemeral') }
+    '1.11.4' = @{ Pass = @('TestAccTfFloor_ephemeral', 'TestAccTfFloor_writeOnly') }
+    '1.13.5' = @{ Pass = @('TestAccTfFloor_ephemeral', 'TestAccTfFloor_writeOnly') }
+}
+
+Import-Module (Join-Path $PSScriptRoot 'TfMatrix.psm1') -Force
 
 # Synopsis: The smoke set under Terraform 1.9.8, 1.10.5, 1.11.4 and 1.13.5 (HARNESS_TF_VERSION); one result line per version under test/harness/.logs/tfmatrix.
 task TerraformMatrix {
@@ -30,11 +43,11 @@ task TerraformMatrix {
     $limitMin = if ($env:TFMATRIX_LIMIT_MIN) { [int]$env:TFMATRIX_LIMIT_MIN } else { 15 }
     $versions = @($TfMatrixVersions)
     if ($env:TFMATRIX_ONLY) { $versions = @($versions | Where-Object { $_ -like "*$($env:TFMATRIX_ONLY)*" }) }
-    $runRegex = '^(' + ($TfMatrixSmoke -join '|') + ')$'
     $savedTf = $env:HARNESS_TF_VERSION
     try {
         foreach ($ver in $versions) {
             $started = Get-Date
+            $runRegex = '^(' + ((Get-TfMatrixTestList -Version $ver -Smoke $TfMatrixSmoke -Extra $TfMatrixExtra).All -join '|') + ')$'
             $console = Join-Path $outDir "$ver.console.log"
             $errLog = Join-Path $outDir "$ver.console.err.log"
             $goLog = Join-Path $outDir "$ver.go.log"
@@ -50,41 +63,14 @@ task TerraformMatrix {
                 $exit = 124
             } else { $exit = $proc.ExitCode }
             $goText = if (Test-Path -LiteralPath $goLog) { @(Get-Content -LiteralPath $goLog) } else { @() }
-            $passed = [System.Collections.Generic.List[string]]::new()
-            $failed = [System.Collections.Generic.List[string]]::new()
-            $tfSkips = [System.Collections.Generic.List[string]]::new()
-            $otherSkips = [System.Collections.Generic.List[string]]::new()
-            for ($i = 0; $i -lt $goText.Count; $i++) {
-                $line = $goText[$i]
-                if ($line -match '^--- PASS: (\S+)') { $passed.Add($Matches[1]) }
-                elseif ($line -match '^--- FAIL: (\S+)') { $failed.Add($Matches[1]) }
-                elseif ($line -match '^--- SKIP: (\S+)') {
-                    $name = $Matches[1]
-                    # The skip reason is the indented line(s) after the header (go test -v), or the line before it in the sub-test stream.
-                    $reason = ''
-                    for ($j = $i + 1; $j -lt [Math]::Min($i + 4, $goText.Count) -and $goText[$j] -match '^\s+'; $j++) { $reason += ' ' + $goText[$j].Trim() }
-                    if (-not $reason) { for ($j = $i - 1; $j -ge [Math]::Max($i - 4, 0); $j--) { $reason = ' ' + $goText[$j].Trim() + $reason; if ($goText[$j] -match '^=== ') { break } } }
-                    if ($reason -match '(?i)terraform.*(version|constraint|below|older|requires)|tfversion|>=\s*1\.\d+') {
-                        $need = if ($reason -match '(\d+\.\d+(\.\d+)?)') { "needs >= $($Matches[1])" } else { 'needs a newer Terraform' }
-                        $tfSkips.Add("$name ($need)")
-                    } else { $otherSkips.Add("$name ($($reason.Trim()))") }
-                }
-            }
-            $status = 'fail'
-            if (-not $timedOut -and $exit -eq 0 -and $failed.Count -eq 0 -and $otherSkips.Count -eq 0) {
-                if ($passed.Count -ge 1) { $status = 'pass' } elseif ($tfSkips.Count -ge 1) { $status = 'skip-only' }
-            }
-            $tfLine = ''
+            $parsed = ConvertFrom-TfMatrixGoLog -GoText $goText
+            $installed = ''
             $m = Select-String -LiteralPath $console -Pattern '^Terraform (\S+) at ' | Select-Object -First 1
-            if ($m) { $tfLine = "Terraform $($m.Matches[0].Groups[1].Value) installed; " }
-            $note = "${tfLine}passed $($passed.Count)/$($TfMatrixSmoke.Count)"
-            if ($passed.Count) { $note += "; passed: $($passed -join ',')" }
-            if ($tfSkips.Count) { $note += "; skipped: $($tfSkips -join ', ')" }
-            if ($otherSkips.Count) { $note += "; skipped (not by tfversion): $($otherSkips -join ', ')" }
-            if ($failed.Count) { $note += "; failed: $($failed -join ',')" }
-            if ($timedOut) { $note += "; TIMED OUT after $limitMin min (hard limit per version), harness torn down" }
-            if (-not $goText) { $note += '; no go test output (the harness did not come up, see ' + (Split-Path -Leaf $console) + ')' }
-            elseif ($exit -ne 0 -and -not $failed.Count -and -not $timedOut) { $note += "; Invoke-E2E exit $exit with no failed test (see $(Split-Path -Leaf $goLog))" }
+            if ($m) { $installed = $m.Matches[0].Groups[1].Value }
+            $verdict = Get-TfMatrixVerdict -Version $ver -Smoke $TfMatrixSmoke -Extra $TfMatrixExtra -Parsed $parsed -Exit $exit -TimedOut $timedOut `
+                -HaveOutput ([bool]$goText) -InstalledTf $installed -LimitMin $limitMin -ConsoleName (Split-Path -Leaf $console) -GoLogName (Split-Path -Leaf $goLog)
+            $status = $verdict.Status
+            $note = $verdict.Note
             $secs = [int]((Get-Date) - $started).TotalSeconds
             $line = "terraform=$ver status=$status seconds=$secs note=$note"
             Add-Content -LiteralPath $results -Value $line -Encoding utf8

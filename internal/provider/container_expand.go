@@ -336,6 +336,24 @@ func containerFlattenPorts(pm network.PortMap, prior []containerPortModel) []con
 					m.HostPort = types.Int64Value(n)
 				}
 			}
+			// Podman reports the allocated host port and 0.0.0.0 in HostConfig.PortBindings where Docker keeps the
+			// request (empty): a prior block that left them unset keeps them unset.
+			for _, pp := range prior {
+				if pp.ContainerPort.ValueInt64() != m.ContainerPort.ValueInt64() || containerPortProtocol(pp) != m.Protocol.ValueString() {
+					continue
+				}
+				if !pp.HostPort.IsNull() {
+					if pp.HostPort.Equal(m.HostPort) {
+						break // an exact match of a configured block: nothing to normalize
+					}
+					continue
+				}
+				m.HostPort = types.Int64Null()
+				if pp.HostIP.IsNull() {
+					m.HostIP = types.StringNull()
+				}
+				break
+			}
 			got = append(got, m)
 		}
 	}
