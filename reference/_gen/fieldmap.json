@@ -3423,13 +3423,13 @@
       "item": "engine:container",
       "attr": "mounts.target",
       "how": "auto-code",
-      "code": "mount.Mount.Target @ container_expand.go"
+      "code": "mount.Mount.Target @ container_expand.go, container_expand.go"
     },
     "engine:ContainerCreate/HostConfig/Mounts/[]/TmpfsOptions/Mode": {
       "item": "engine:container",
       "attr": "mounts.tmpfs_options.mode",
       "how": "auto-code",
-      "code": "mount.TmpfsOptions.Mode @ container_expand.go"
+      "code": "mount.TmpfsOptions.Mode @ container_expand.go, container_expand.go"
     },
     "engine:ContainerCreate/HostConfig/Mounts/[]/TmpfsOptions/Options": {
       "item": "engine:container",
@@ -3441,13 +3441,13 @@
       "item": "engine:container",
       "attr": "mounts.tmpfs_options.size_bytes",
       "how": "auto-code",
-      "code": "mount.TmpfsOptions.SizeBytes @ container_expand.go"
+      "code": "mount.TmpfsOptions.SizeBytes @ container_expand.go, container_expand.go"
     },
     "engine:ContainerCreate/HostConfig/Mounts/[]/Type": {
       "item": "engine:container",
       "attr": "mounts.type",
       "how": "auto-code",
-      "code": "mount.Mount.Type @ container_expand.go"
+      "code": "mount.Mount.Type @ container_expand.go, container_expand.go"
     },
     "engine:ContainerCreate/HostConfig/Mounts/[]/VolumeOptions/DriverConfig/Name": {
       "item": "engine:container",
@@ -5312,13 +5312,13 @@
       "item": "swarm:service",
       "attr": "mounts.target",
       "how": "auto-code",
-      "code": "mount.Mount.Target @ container_expand.go, service_expand_p5.go"
+      "code": "mount.Mount.Target @ container_expand.go, container_expand.go, service_expand_p5.go"
     },
     "engine:ServiceCreate/TaskTemplate/ContainerSpec/Mounts/[]/TmpfsOptions/Mode": {
       "item": "swarm:service",
       "attr": "mounts.tmpfs_options.mode",
       "how": "auto-code",
-      "code": "mount.TmpfsOptions.Mode @ container_expand.go, service_expand_p5.go"
+      "code": "mount.TmpfsOptions.Mode @ container_expand.go, container_expand.go, service_expand_p5.go"
     },
     "engine:ServiceCreate/TaskTemplate/ContainerSpec/Mounts/[]/TmpfsOptions/Options": {
       "item": "swarm:service",
@@ -5330,13 +5330,13 @@
       "item": "swarm:service",
       "attr": "mounts.tmpfs_options.size_bytes",
       "how": "auto-code",
-      "code": "mount.TmpfsOptions.SizeBytes @ container_expand.go, service_expand_p5.go"
+      "code": "mount.TmpfsOptions.SizeBytes @ container_expand.go, container_expand.go, service_expand_p5.go"
     },
     "engine:ServiceCreate/TaskTemplate/ContainerSpec/Mounts/[]/Type": {
       "item": "swarm:service",
       "attr": "mounts.type",
       "how": "auto-code",
-      "code": "mount.Mount.Type @ container_expand.go, service_expand_p5.go"
+      "code": "mount.Mount.Type @ container_expand.go, container_expand.go, service_expand_p5.go"
     },
     "engine:ServiceCreate/TaskTemplate/ContainerSpec/Mounts/[]/VolumeOptions/DriverConfig/Name": {
       "item": "swarm:service",
@@ -6133,13 +6133,13 @@
       "item": "swarm:service",
       "attr": "mounts.target",
       "how": "auto-code",
-      "code": "mount.Mount.Target @ container_expand.go, service_expand_p5.go"
+      "code": "mount.Mount.Target @ container_expand.go, container_expand.go, service_expand_p5.go"
     },
     "engine:ServiceUpdate/TaskTemplate/ContainerSpec/Mounts/[]/TmpfsOptions/Mode": {
       "item": "swarm:service",
       "attr": "mounts.tmpfs_options.mode",
       "how": "auto-code",
-      "code": "mount.TmpfsOptions.Mode @ container_expand.go, service_expand_p5.go"
+      "code": "mount.TmpfsOptions.Mode @ container_expand.go, container_expand.go, service_expand_p5.go"
     },
     "engine:ServiceUpdate/TaskTemplate/ContainerSpec/Mounts/[]/TmpfsOptions/Options": {
       "item": "swarm:service",
@@ -6151,13 +6151,13 @@
       "item": "swarm:service",
       "attr": "mounts.tmpfs_options.size_bytes",
       "how": "auto-code",
-      "code": "mount.TmpfsOptions.SizeBytes @ container_expand.go, service_expand_p5.go"
+      "code": "mount.TmpfsOptions.SizeBytes @ container_expand.go, container_expand.go, service_expand_p5.go"
     },
     "engine:ServiceUpdate/TaskTemplate/ContainerSpec/Mounts/[]/Type": {
       "item": "swarm:service",
       "attr": "mounts.type",
       "how": "auto-code",
-      "code": "mount.Mount.Type @ container_expand.go, service_expand_p5.go"
+      "code": "mount.Mount.Type @ container_expand.go, container_expand.go, service_expand_p5.go"
     },
     "engine:ServiceUpdate/TaskTemplate/ContainerSpec/Mounts/[]/VolumeOptions/DriverConfig/Name": {
       "item": "swarm:service",

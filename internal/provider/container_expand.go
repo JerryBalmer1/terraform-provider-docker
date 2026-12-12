@@ -719,6 +719,76 @@ func containerExpandUlimits(in []containerUlimitModel) []*container.Ulimit {
 
 func containerUlimitKey(u containerUlimitModel) string { return u.Name.ValueString() }
 
+// ctrUlimitName returns the name the prior state would use for a daemon ulimit
+// name: Podman reports RLIMIT_NOFILE where Docker says nofile. The name is
+// normalised (lower case, RLIMIT_ stripped) only when that makes it match a
+// prior name, so Docker output is untouched.
+func ctrUlimitName(name string, want map[string]bool) string {
+	if want[name] {
+		return name
+	}
+	n := strings.ToLower(strings.TrimPrefix(strings.ToUpper(name), "RLIMIT_"))
+	if want[n] {
+		return n
+	}
+	return name
+}
+
+// ctrMergeTmpfs adds, for each HostConfig.Tmpfs entry (Podman reports tmpfs
+// mounts there instead of in Mounts) that a prior tmpfs mount names and
+// Mounts lacks, a tmpfs mount read from the entry's size= and mode= options.
+func ctrMergeTmpfs(in []mount.Mount, tmpfs map[string]string, prior []containerMountModel) []mount.Mount {
+	if len(tmpfs) == 0 {
+		return in
+	}
+	have := map[string]bool{}
+	for _, m := range in {
+		have[m.Target] = true
+	}
+	out := in
+	for _, p := range prior {
+		t := p.Target.ValueString()
+		opts, ok := tmpfs[t]
+		if p.Type.ValueString() != string(mount.TypeTmpfs) || !ok || have[t] {
+			continue
+		}
+		to := &mount.TmpfsOptions{}
+		for _, o := range strings.Split(opts, ",") {
+			k, v, _ := strings.Cut(strings.TrimSpace(o), "=")
+			switch k {
+			case "size":
+				to.SizeBytes = ctrParseSize(v)
+			case "mode":
+				if mode, err := ctrParseMode(v); err == nil {
+					to.Mode = ctrFileMode(mode)
+				}
+			}
+		}
+		out = append(out[:len(out):len(out)], mount.Mount{Type: mount.TypeTmpfs, Target: t, TmpfsOptions: to})
+		have[t] = true
+	}
+	return out
+}
+
+// ctrParseSize parses a tmpfs size= value: bytes, or with a k, m or g suffix.
+func ctrParseSize(v string) int64 {
+	v = strings.ToLower(strings.TrimSpace(v))
+	mult := int64(1)
+	switch {
+	case strings.HasSuffix(v, "k"):
+		mult, v = 1<<10, strings.TrimSuffix(v, "k")
+	case strings.HasSuffix(v, "m"):
+		mult, v = 1<<20, strings.TrimSuffix(v, "m")
+	case strings.HasSuffix(v, "g"):
+		mult, v = 1<<30, strings.TrimSuffix(v, "g")
+	}
+	n, err := strconv.ParseInt(v, 10, 64)
+	if err != nil {
+		return 0
+	}
+	return n * mult
+}
+
 // containerFlattenUlimits maps HostConfig.Ulimits back to blocks. Unless
 // importing, only names the prior state lists are reported, because the
 // daemon may merge its default-ulimits into HostConfig.
@@ -729,10 +799,10 @@ func containerFlattenUlimits(in []*container.Ulimit, prior []containerUlimitMode
 	}
 	got := make([]containerUlimitModel, 0, len(in))
 	for _, u := range in {
-		if u == nil || (!importing && !want[u.Name]) {
+		if u == nil || (!importing && !want[ctrUlimitName(u.Name, want)]) {
 			continue
 		}
-		got = append(got, containerUlimitModel{Name: types.StringValue(u.Name), Soft: types.Int64Value(u.Soft), Hard: types.Int64Value(u.Hard)})
+		got = append(got, containerUlimitModel{Name: types.StringValue(ctrUlimitName(u.Name, want)), Soft: types.Int64Value(u.Soft), Hard: types.Int64Value(u.Hard)})
 	}
 	return containerOrderByPrior(prior, got, containerUlimitKey)
 }

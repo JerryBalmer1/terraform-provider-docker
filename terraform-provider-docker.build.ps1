@@ -95,6 +95,31 @@ function Resolve-Tool([string]$Name) {
     if ($cmd) { $cmd.Source }
 }
 $GoExe = Resolve-Tool $Go
+
+# The build must not depend on a machine setting: when the installed Go is older than go.mod's `go` line, every go
+# invocation (this script, tools, Invoke-Logged and harness children, nested Invoke-Build runs) gets GOTOOLCHAIN=auto
+# so go downloads the toolchain. Child processes inherit it; TPD_GOTOOLCHAIN_NOTED keeps nested runs from printing again.
+if ($GoExe -and -not $env:TPD_GOTOOLCHAIN_NOTED) {
+    $modGo = Select-String -LiteralPath (Join-Path $BuildRoot 'go.mod') -Pattern '^go\s+(\d+(\.\d+)*)' | Select-Object -First 1
+    $savedTc = $env:GOTOOLCHAIN
+    try {
+        $env:GOTOOLCHAIN = 'local'
+        $verText = (& $GoExe version) -join ' '
+    }
+    finally {
+        if ($null -eq $savedTc) { Remove-Item Env:GOTOOLCHAIN -ErrorAction Ignore } else { $env:GOTOOLCHAIN = $savedTc }
+    }
+    if ($modGo -and $verText -match 'go(\d+(\.\d+)+)') {
+        $need = $modGo.Matches[0].Groups[1].Value
+        $have = $Matches[1]
+        $pad = { param($v) $p = @($v.Split('.') | ForEach-Object { [int]$_ }); while ($p.Count -lt 3) { $p += 0 }; [version]($p[0..2] -join '.') }
+        if ((& $pad $have) -lt (& $pad $need)) {
+            $env:GOTOOLCHAIN = 'auto'
+            Write-Host "GOTOOLCHAIN=auto: installed go $have is older than go.mod's $need; letting go download the toolchain"
+        }
+    }
+    $env:TPD_GOTOOLCHAIN_NOTED = '1'
+}
 $GofmtExe = Resolve-Tool 'gofmt'
 $GitExe = Resolve-Tool 'git'
 $PythonExe = Resolve-Tool $Python

@@ -90,6 +90,14 @@ func TestPinsFrom(t *testing.T) {
 	}
 }
 
+func TestPinsFromHarnessRowSkipped(t *testing.T) {
+	b, _ := os.ReadFile(filepath.Join("testdata", "SOURCES.md"))
+	text := string(b) + "\n| harness | Terraform 1.9.8 | https://releases.hashicorp.com/terraform/1.9.8/ | terraform 1.9.8 | build/x.ps1 | BUSL-1.1 | 2026-12-11 |\n"
+	if _, err := pinsFrom(text, defaultSources); err != nil {
+		t.Fatalf("harness row must not need a watched source: %v", err)
+	}
+}
+
 func TestPinsFromUnknownRow(t *testing.T) {
 	b, _ := os.ReadFile(filepath.Join("testdata", "SOURCES.md"))
 	text := string(b) + "\n| x | new thing | https://github.com/example/new/tree/abc | v1.0.0 @ 0000000000000000000000000000000000000000 | upstream/x/ | MIT | 2026-11-09 |\n"

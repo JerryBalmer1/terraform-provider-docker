@@ -7,12 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] (2026-12-11)
+
 ### Security
 
 - Go 1.27.0 -> 1.27.5 (go.mod; the CI, drift and release workflows read it through `go-version-file`) and golang.org/x/net v0.60.0 -> v0.64.0. Closes GO-2026-7052 and GO-2026-7051 (x/net, also fixed in Go 1.27.5) and GO-2026-7049, GO-2026-7039, GO-2026-7038, GO-2026-7037, GO-2026-6859, GO-2026-6809 and GO-2026-6617 (Go standard library). `Invoke-Build VulnCheck` reports no called and no imported finding. Building needs Go 1.27.5 (or `GOTOOLCHAIN=auto`).
 
 ### Fixed
 
+- `docker_container` on Podman: a configured `ulimits` block is read back when Podman names the limit `RLIMIT_NOFILE` rather than `nofile`, and a configured `tmpfs` mount that Podman reports under the container's tmpfs map instead of its mounts list is read from there (`size` and `mode`). Docker is unchanged. Proven on a Podman 6.2.1 node: the apply and update steps of `TestAccContainer_basic` pass (they failed with "block count changed from 1 to 0" and "from 2 to 1"). The test still fails at its import step on Podman, see the README.
 - `docker_container`: one rule for unset attributes. After create, update and refresh, an Optional attribute that is null in the plan or prior state stays null whatever the engine reports, and for map, list and set attributes the entries the configuration did not set are dropped (`healthcheck` sub-fields included; `command`, `entrypoint` and healthcheck `test` only get the null rule). Import is unchanged. On a Podman 6.2.1 node the engine-filled `uts_mode`, `hostname`, `working_dir`, `pid_mode`, `stop_signal`, `env` (HOME, HOSTNAME, container), `annotations`, `tmpfs` and `healthcheck.timeout` no longer fail `TestAccContainer_basic`; it still fails there because Podman does not report back a configured `ulimits` block and one of two `mounts`. Docker is unchanged (`TestAccContainer*` and `TestAccCases*` pass, pairwise 74 of 74).
 
 - `docker_network` on Podman: `ipam_options` no longer comes back as `{driver = "host-local"}` where the plan (or an imported network) had none, and `options` keeps a configured `com.docker.network.bridge.enable_icc` that Podman does not report back, with a warning at apply naming the option the engine did not keep. A real difference in either map is still drift. Proven on a Podman 6.2.1 node: `TestAccNetwork_basic` passes (it failed with "Provider produced inconsistent result after apply").

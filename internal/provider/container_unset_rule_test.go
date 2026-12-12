@@ -153,3 +153,31 @@ func TestContainerUnsetRuleImport(t *testing.T) {
 		t.Errorf("import must report env minus image defaults: %v", got.Env)
 	}
 }
+
+// TestContainerUnsetRulePodmanNeedsRule proves the guard above has teeth: with
+// the rule switched off, the same Podman-shaped inspect leaks engine-filled
+// values into state, so the state differs from the plan.
+func TestContainerUnsetRulePodmanNeedsRule(t *testing.T) {
+	plan := ctrUnsetPlan()
+	img := &container.Config{StopSignal: "SIGTERM"}
+	insp := ctrUnsetInspect(t, plan, true)
+
+	ctrUnsetRuleDisabled = true
+	t.Cleanup(func() { ctrUnsetRuleDisabled = false })
+	got := containerFromInspect(insp, img, plan)
+
+	leaks := map[string]bool{
+		"working_dir":         !got.WorkingDir.IsNull(),
+		"uts_mode":            !got.UTSMode.IsNull(),
+		"pid_mode":            !got.PidMode.IsNull(),
+		"tmpfs":               !got.Tmpfs.IsNull(),
+		"annotations":         !got.Annotations.IsNull(),
+		"env":                 !got.Env.Equal(plan.Env),
+		"healthcheck.timeout": got.Healthcheck != nil && !got.Healthcheck.Timeout.IsNull(),
+	}
+	for k, leaked := range leaks {
+		if !leaked {
+			t.Errorf("%s: expected the engine-filled value to leak with the rule off, but state equals the plan", k)
+		}
+	}
+}

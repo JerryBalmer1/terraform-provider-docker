@@ -109,7 +109,7 @@ var (
 
 // sourceRow is one data row of the SOURCES.md table.
 type sourceRow struct {
-	Source, URL, TagSHA string
+	Kind, Source, URL, TagSHA string
 }
 
 func parseSourcesTable(text string) ([]sourceRow, error) {
@@ -131,7 +131,7 @@ func parseSourcesTable(text string) ([]sourceRow, error) {
 		if len(cols) < 4 {
 			return nil, fmt.Errorf("SOURCES.md: short table row %q", line)
 		}
-		rows = append(rows, sourceRow{Source: strings.TrimSpace(cols[1]), URL: strings.TrimSpace(cols[2]), TagSHA: strings.TrimSpace(cols[3])})
+		rows = append(rows, sourceRow{Kind: strings.TrimSpace(cols[0]), Source: strings.TrimSpace(cols[1]), URL: strings.TrimSpace(cols[2]), TagSHA: strings.TrimSpace(cols[3])})
 	}
 	if len(rows) == 0 {
 		return nil, fmt.Errorf("SOURCES.md: no source table")
@@ -156,7 +156,8 @@ func pinsFrom(text string, srcs []source) (map[string]pin, error) {
 	}
 	pins := map[string]pin{}
 	for _, r := range rows {
-		matched := r.URL == localRow
+		// harness rows pin tooling (Terraform, Podman, govulncheck), checked by PinCheck; they have no upstream surface to diff.
+		matched := r.URL == localRow || r.Kind == "harness"
 		for _, s := range srcs {
 			if !strings.Contains(r.URL, s.RowKey) {
 				continue

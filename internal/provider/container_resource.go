@@ -893,7 +893,7 @@ func containerFromInspect(insp container.InspectResponse, imgCfg *container.Conf
 	out.Healthcheck = containerFlattenHealthcheck(cfg.Healthcheck, img.Healthcheck, prior.Healthcheck)
 
 	out.Ports = containerFlattenPorts(hc.PortBindings, prior.Ports)
-	out.Mounts = containerFlattenMounts(hc.Mounts, hc.Binds, prior.Mounts)
+	out.Mounts = containerFlattenMounts(ctrMergeTmpfs(hc.Mounts, hc.Tmpfs, prior.Mounts), hc.Binds, prior.Mounts)
 	out.Ulimits = containerFlattenUlimits(hc.Ulimits, prior.Ulimits, importing)
 	var eps map[string]*network.EndpointSettings
 	if insp.NetworkSettings != nil {
