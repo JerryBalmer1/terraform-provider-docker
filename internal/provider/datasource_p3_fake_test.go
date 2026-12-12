@@ -38,6 +38,10 @@ func newP3eFake(t *testing.T) (*p3eFake, *providerData) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// The default daemon answers like an engine before 29.10 (or one without
+	// explicit insecure-registries): loopback listed in InsecureRegistryCIDRs.
+	// Tests of the 29.10 rule override GET /info.
+	f.json("GET /info", map[string]any{"RegistryConfig": map[string]any{"InsecureRegistryCIDRs": []string{"127.0.0.0/8", "::1/128"}}})
 	return f, &providerData{Client: c}
 }
 

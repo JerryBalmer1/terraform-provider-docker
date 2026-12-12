@@ -6,7 +6,7 @@ import (
 )
 
 // Pass 6b Lane Z: `target.<name>.<attr>` sees every bake target attribute,
-// null when the target leaves it unset, as buildx v0.38.2 stores the whole
+// null when the target leaves it unset, as buildx v0.39.1 stores the whole
 // decoded Target struct (bake/hclparser/hclparser.go:558-580,
 // bake/bake.go:895-929). inherits are not applied to the referenced value.
 const bakeUnsetRefHCL = `

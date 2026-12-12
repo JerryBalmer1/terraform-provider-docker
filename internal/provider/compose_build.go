@@ -106,8 +106,8 @@ func composeBuildRequest(p *ctypes.Project, svc ctypes.ServiceConfig, image stri
 		}
 	}
 	// additional_contexts, entitlements and privileged as compose's bake
-	// path sends them (compose v5.7.0 pkg/compose/build_bake.go:291,
-	// :706-715 additionalContexts, :351-360 bakeEntitlements, :492-494):
+	// path sends them (compose v5.8.1 internal/build/bake.go:298,
+	// :713-722 additionalContexts, :358-367 bakeEntitlements, :499-501):
 	// "service:<x>" names another service's image (built
 	// first by composeBuild), privileged adds the security.insecure
 	// entitlement.

@@ -251,7 +251,7 @@ func (a *composePushAction) Invoke(ctx context.Context, req action.InvokeRequest
 	status, refs, digests := map[string]string{}, map[string]string{}, map[string]string{}
 	for _, svc := range svcs {
 		names = append(names, svc.Name)
-		// compose v5.7.0 pkg/compose/push.go:50-60: only a service that is
+		// compose v5.8.1 pkg/compose/push.go:50-60: only a service that is
 		// both built (`build`) and named (`image`) is pushed; the others
 		// are skipped. :61-64: its `build.tags` are pushed too.
 		switch {
@@ -265,7 +265,7 @@ func (a *composePushAction) Invoke(ctx context.Context, req action.InvokeRequest
 		tags := append([]string{svc.Image}, svc.Build.Tags...)
 		var pushed, missing []string
 		for _, tag := range tags {
-			// compose v5.7.0 pkg/compose/push.go:68-71 and :90-95: with
+			// compose v5.8.1 pkg/compose/push.go:68-71 and :90-95: with
 			// --ignore-missing an image the local store definitely lacks
 			// (ImageInspect not found) is skipped; other inspect errors
 			// fall through to the push. It applies per tag.
@@ -330,7 +330,7 @@ const (
 	composeManifestMedia   = "application/vnd.oci.image.manifest.v1+json"
 	composeFileAnnotation  = "com.docker.compose.file"
 	composeVersionAnnotate = "com.docker.compose.version"
-	// compose v5.7.0 internal/oci/push.go:46-60: the OCI 1.0 config media
+	// compose v5.8.1 internal/oci/push.go:46-60: the OCI 1.0 config media
 	// type and the env file layers (`--with-env`).
 	composeEmptyConfig10   = "application/vnd.docker.compose.config.empty.v1+json"
 	composeEnvFileMedia    = "application/vnd.docker.compose.envfile"
@@ -703,7 +703,7 @@ func (a *composePublishAction) Invoke(ctx context.Context, req action.InvokeRequ
 	oci := m.OCIVersion.ValueString()
 	digest, layers, err := composePublishVersion(ctx, reg, tag, files, oci)
 	var netErr net.Error
-	if err != nil && registryImageIsLocal(host) && (errors.As(err, &netErr) || strings.Contains(err.Error(), "HTTP response to HTTPS client")) {
+	if err != nil && regDaemonDeclaresInsecure(ctx, a.pd, host) && (errors.As(err, &netErr) || strings.Contains(err.Error(), "HTTP response to HTTPS client")) {
 		reg.base = "http://" + host
 		digest, layers, err = composePublishVersion(ctx, reg, tag, files, oci)
 	}

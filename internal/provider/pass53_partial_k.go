@@ -15,7 +15,7 @@ package provider
 // the `--oci-version` manifest forms (action_compose_images.go,
 // compose_publish_k.go). `--app` also copies every service image into the
 // target repository and pushes an image index whose subject is the compose
-// manifest (compose v5.7.1 pkg/compose/publish.go:140-194
+// manifest (compose v5.8.1 internal/publish/publish.go:169-223
 // pushApplicationIndex, oci.Copy in internal/oci/resolver.go:155-185): that
 // needs a registry-to-registry manifest and blob copy client the provider
 // does not have (its registry client only pushes the artifact's own blobs).
@@ -25,10 +25,10 @@ package provider
 // docker_compose records top-level models (the `models` output) but never
 // pulls or runs them, and a service's `models` bindings are ignored (plan
 // warning, compose_local.go). Docker Model Runner is not part of the Engine
-// API: the v1.56 swagger (reference/upstream/engine-api/api/swagger.yaml)
-// has no model endpoint, and docker compose v5.7.1 drives models by running
-// the `docker model` CLI plugin binary (pkg/compose/model.go:85 GetPlugin,
-// :127 `model pull`, :191 `model configure`, :210 `model status`), which
+// API: the v1.57 swagger (reference/upstream/engine-api/api/swagger.yaml)
+// has no model endpoint, and docker compose v5.8.1 drives models by running
+// the `docker model` CLI plugin binary (pkg/compose/model.go:113 GetPlugin,
+// :155 `model pull`, :219 `model configure`, :238 `model status`), which
 // the provider cannot do: nothing shells out.
 //
-// PARTIAL(pass5) compose:models models are recorded in the `models` output but never pulled or run (Engine API 1.56 has no model endpoint; compose runs the docker-model CLI plugin), and service `models` bindings are ignored
+// PARTIAL(pass5) compose:models models are recorded in the `models` output but never pulled or run (Engine API 1.57 has no model endpoint; compose runs the docker-model CLI plugin), and service `models` bindings are ignored

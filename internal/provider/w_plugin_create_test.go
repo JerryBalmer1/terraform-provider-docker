@@ -77,7 +77,7 @@ func wPreFixTarDir(dir string) (*bytes.Buffer, error) {
 
 // wChmodTarEntry is the docker CLI's rule, verbatim from
 // github.com/moby/go-archive v0.3.3 archive_windows.go (the version docker/cli
-// v29.9.3 vendors; `docker plugin create` tars the context with
+// v29.10.2 vendors; `docker plugin create` tars the context with
 // archive.TarWithOptions, whose FileInfoHeader applies it to every entry).
 // On unix chmodTarEntry is the identity.
 func wChmodTarEntry(mode int64) int64 {

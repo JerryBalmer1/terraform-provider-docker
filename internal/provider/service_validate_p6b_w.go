@@ -6,7 +6,7 @@ package provider
 // applied cleanly while the service spec had no replica count).
 //
 // Pass 6b Lane Z: ValidateConfig now rejects the combination, as the docker
-// CLI does. docker/cli v29.9.3 cli/command/service/opts.go:630 (global) and
+// CLI does. docker/cli v29.10.2 cli/command/service/opts.go:630 (global) and
 // :666 (global-job) return "replicas can only be used with replicated or
 // replicated-job mode". The CLI maps --replicas onto ReplicatedJob's
 // TotalCompletions for replicated-job; this provider has a dedicated
@@ -25,7 +25,7 @@ import (
 var _ resource.ResourceWithValidateConfig = (*serviceResource)(nil)
 
 // svcReplicasModeCLIError is the docker CLI's message for --replicas with a
-// non-replicated mode (docker/cli v29.9.3 cli/command/service/opts.go:630).
+// non-replicated mode (docker/cli v29.10.2 cli/command/service/opts.go:630).
 const svcReplicasModeCLIError = "replicas can only be used with replicated or replicated-job mode"
 
 // ValidateConfig rejects replicas configured for a non-replicated mode.

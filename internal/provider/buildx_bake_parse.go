@@ -721,7 +721,7 @@ func bakeOrderTargets(blocks []*hcl.Block) ([]*hcl.Block, error) {
 
 // bakeTargetAttrNulls is every attribute of a buildx bake target, as the
 // null value a reference sees when the target does not set it. buildx
-// v0.38.2 decodes a target block into its Target struct and stores the
+// v0.39.1 decodes a target block into its Target struct and stores the
 // whole struct as a cty value for `target.<name>` references
 // (bake/hclparser/hclparser.go:558-580, ImpliedType + ToCtyValue of the
 // output; the fields and their cty names are bake/bake.go:895-929), so an

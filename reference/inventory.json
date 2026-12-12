@@ -11431,7 +11431,7 @@
           },
           "known_after_apply": false,
           "sensitive": false,
-          "description": "Same shape as data.docker_image.config, read from the image config blob in the registry (Registry HTTP API v2, the `config` object of the OCI / Docker image config). For an index or manifest list, one platform's config: the daemon's os/arch when an entry matches, else linux/amd64, else the first non-attestation entry. Null, with a warning, when the provider itself cannot read the registry the daemon read: for a certificate only the daemon trusts (insecure-registries), set insecure_skip_verify; a plain-HTTP registry on a host other than localhost or a loopback address is never read over plain HTTP by the provider, so config stays null there.",
+          "description": "Same shape as data.docker_image.config, read from the image config blob in the registry (Registry HTTP API v2, the `config` object of the OCI / Docker image config). For an index or manifest list, one platform's config: the daemon's os/arch when an entry matches, else linux/amd64, else the first non-attestation entry. Null, with a warning, when the provider itself cannot read the registry the daemon read: for a certificate only the daemon trusts (insecure-registries), set insecure_skip_verify; a registry is read over plain HTTP only when the daemon reports it as insecure in GET /info (insecure-registries by name or InsecureRegistryCIDRs; Engine 29.10 no longer lists loopback once insecure-registries is configured), so for any other plain-HTTP registry config stays null.",
           "fields": [
             {
               "name": "user",
@@ -34021,7 +34021,7 @@
       "uses_cli": false,
       "outputs_lane": "C",
       "status": "partial",
-      "status_note": "models are recorded in the `models` output but never pulled or run (Engine API 1.56 has no model endpoint; compose runs the docker-model CLI plugin), and service `models` bindings are ignored",
+      "status_note": "models are recorded in the `models` output but never pulled or run (Engine API 1.57 has no model endpoint; compose runs the docker-model CLI plugin), and service `models` bindings are ignored",
       "registered": "docker_compose",
       "stub_files": [
         "pass53_partial_k.go"

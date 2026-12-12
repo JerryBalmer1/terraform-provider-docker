@@ -18,7 +18,7 @@ Set-StrictMode -Version Latest
 
 $script:RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $script:ProviderAddress = 'JerryBalmer1/docker'
-$script:ApiVersion = 'v1.56'
+$script:ApiVersion = 'v1.57'
 $script:HarnessHostPattern = '^tcp://127\.0\.0\.1:123(7[5-9]|8[0-3])/?$'
 $script:SwarmActiveCache = @{}
 # The version the mirror publishes the local build as (a release version: Terraform never selects a prerelease for an

@@ -55,7 +55,8 @@ func (d *registryImageDataSource) Schema(_ context.Context, _ datasource.SchemaR
 			"By default the daemon's distribution endpoint (`GET /distribution/<name>/json`, with the provider's `registry_auth`) gives the digest " +
 			"and platforms; that endpoint returns no image config, so the provider then reads the image config blob for that digest from the " +
 			"registry itself (Registry HTTP API v2, `registry_auth`, TLS verification on; a registry the daemon lists in its `insecure-registries` " +
-			"(and `localhost` and loopback registries) is read over plain HTTP when HTTPS fails, like the daemon) to fill `config`, `labels` and `created`. If the provider cannot reach the registry the daemon reached " +
+			"(by name or through `InsecureRegistryCIDRs`, as `GET /info` reports it; `localhost` and loopback addresses count only when the daemon lists them, " +
+			"which Engine 29.10 no longer does once `insecure-registries` is set explicitly) is read over plain HTTP when HTTPS fails, like the daemon) to fill `config`, `labels` and `created`. If the provider cannot reach the registry the daemon reached " +
 			"(for example a certificate only the daemon trusts through `insecure-registries`), those three stay null and a warning says why; set " +
 			"`insecure_skip_verify` to read the registry directly instead. A registry the daemon does not list as insecure is " +
 			"never read over plain HTTP. For an index or manifest list, `config`, `labels` and `created` " +

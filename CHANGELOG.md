@@ -7,8 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] (2026-12-12)
+
 ### Added
 
+- `Invoke-Build PinCheck` also fails on a citation in `internal/provider`, `reference/_gen/fieldmap.d` or `tools/` that names a compose, compose-go, docker/cli, moby, buildx or buildkit tag other than the one pinned in `reference/SOURCES.md` (`reference/_gen/stale-citations.json` lists reasoned exceptions).
 - `Invoke-Build SchemaCompat` (default task): compares the provider schema with the newest saved release schema (`reference/schema/v0.3.0.json`, dumped from the v0.3.0 tag's code by `tools/schemadump`) and fails on a removed type or attribute, a changed type, optional made required, a new required attribute, or computed / write-only / sensitive removed. An intended break needs a reasoned entry in `reference/schema/accepted-breaks.json`.
 - `Invoke-Build UpgradeTest` (pre-release gate): applies eight representative types with jerrybalmer1/docker 0.3.0 from the public registry, switches to the working-tree build and requires an empty plan and a clean destroy. Result of the first run: six types pass; `docker_compose` and `docker_service` have an empty plan and a clean destroy, but the engine-pulled `alpine:3.20` image stays on the daemon (see VERIFICATION.md).
 - `TestAccNpipeDetect`: on Windows, with no host, `DOCKER_HOST` or context, `docker_version` reports the Docker Desktop pipe and the detection rule that chose it. Creates nothing on the daemon.
@@ -20,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Registry plain-HTTP fallback (registry data sources, `docker_registry_image` manifest delete, `docker_registry_token`, `docker_compose_publish`) now follows only the daemon's `GET /info` (`insecure-registries` by name, or `InsecureRegistryCIDRs`) on every engine version. `localhost` and loopback addresses are no longer trusted on their own. Docker Engine 29.10 stopped listing loopback registries as insecure once `insecure-registries` is configured explicitly, so a plain-HTTP registry on `127.0.0.1` that stops being read needs the registry or `127.0.0.0/8` added to the daemon's `insecure-registries`. If `/info` cannot be read, the provider uses HTTPS only.
 - Upstream pins moved to the newest releases: Docker Engine API 1.56.1 to 1.57.1 (moby api/v1.57.1, docs.docker.com 1.57), compose-spec main (3a4a6995 to 6b3a2a93), compose-go v2.16.2 to v2.18.0 (go.mod), docker compose v5.7.1 to v5.8.1, docker CLI v29.9.3 to v29.10.2, buildx v0.38.2 to v0.39.1; the test harness runs docker:29.10.2-dind (Engine 29.10.2, API 1.57) and the v5.8.1 compose CLI. No new operations, writable fields or surface changes. compose-go 2.18 fills the restart policy from `deploy.restart_policy`, so `compose2stack` local mode now emits `maximum_retry_count` for such services.
 - Unit tests are hermetic: a `TestMain` points HOME, USERPROFILE, XDG_RUNTIME_DIR and DOCKER_CONFIG at an empty temp directory and unsets DOCKER_HOST, DOCKER_CONTEXT and the TLS variables, so no test reads the developer's `~/.ssh/config`. Acceptance tests keep the harness environment.
 

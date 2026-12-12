@@ -559,7 +559,7 @@ func composeSwarmServiceSpec(p *ctypes.Project, plan *composeSwarmPlan, svc ctyp
 	out.Hash = composeHash(spec)
 	out.Spec.Labels[composeLabelConfigHash] = out.Hash
 	// Pass 5.3 D6: entries with no value are sent as a bare "KEY", like
-	// docker stack deploy (docker/cli v29.9.3 cli/compose/convert/service.go
+	// docker stack deploy (docker/cli v29.10.2 cli/compose/convert/service.go
 	// :614-626 convertEnvironment); the daemon then unsets KEY. The hash
 	// keeps the frozen KEY=VALUE list (TestComposeHashCompat), and
 	// composeSwarmServiceDrift compares the environment itself.

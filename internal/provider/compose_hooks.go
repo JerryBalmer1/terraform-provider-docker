@@ -3,19 +3,19 @@ package provider
 // docker_compose, mode = "local": service lifecycle hooks.
 //
 //   - post_start: commands exec'd in the service container once it has
-//     started (docker compose v5.7.1 pkg/compose/executor_ops.go:296-316
-//     execRunPostStart, hook.go:43-140 runHook: ExecCreate with the hook's
+//     started (docker compose v5.8.1 pkg/compose/executor_ops.go:297-317
+//     execRunPostStart, hook.go:68-172 runHook: ExecCreate with the hook's
 //     user, privileged, environment, working_dir and command, then wait for exit 0).
 //   - pre_stop: the same, exec'd before a container of the service is
-//     stopped and removed (down.go:457-471 stopContainer), errors
+//     stopped and removed (compose v5.7.1 down.go:457-471 stopContainer), errors
 //     "not found" / "conflict" ignored as compose does.
 //   - pre_start: init containers that run to completion before the service
 //     container starts (compose-spec 05-services.md "pre_start", Compose
-//     v5.3.0; compose v5.7.1 pkg/compose/pre_start.go:115-147 runPreStart
+//     v5.3.0; compose v5.8.1 pkg/compose/pre_start.go:115-147 runPreStart
 //     runs them too, but rejects per_replica: true and keeps a failed step
-//     container for inspection; so do we). compose-go v2.16.2 resolves each
+//     container for inspection; so do we). compose-go v2.18.0 resolves each
 //     step's inheritance from the service at load time
-//     (loader/normalize.go:156-197 resolvePreStartHooks), except volumes,
+//     (loader/normalize.go:287-328 resolvePreStartHooks), except volumes,
 //     which "inherit at runtime through volumes_from": each step container
 //     is created from its own container specification, with VolumesFrom set
 //     to the service container it runs for, after that container is
@@ -61,7 +61,7 @@ func composeLocalPreStart(p *ctypes.Project, plan *composeLocalPlan, svc ctypes.
 	var out []composeLocalHook
 	for i, h := range svc.PreStart {
 		if h.PerReplica {
-			// compose v5.7.1 pkg/compose/pre_start.go runPreStart (its message starts service "<name>"; the caller adds the service).
+			// compose v5.8.1 pkg/compose/pre_start.go runPreStart (its message starts service "<name>"; the caller adds the service).
 			return nil, fmt.Errorf("pre_start[%d]: per_replica is not yet supported; remove per_replica or set it to false", i)
 		}
 		hs := ctypes.ServiceConfig{Name: svc.Name, ContainerSpec: h.ContainerSpec}

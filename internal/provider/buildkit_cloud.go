@@ -4,7 +4,7 @@ package provider
 // (`docker buildx create --driver cloud <org>/<builder>`), through the
 // existing BuildKit seam and without the buildx library.
 //
-// Read from docker/buildx v0.38.2 (3c4cbd35, reference/SOURCES.md),
+// Read from docker/buildx v0.39.1 (334b63fe, reference/SOURCES.md),
 // driver/cloud:
 //   - factory.go:20-31: endpoint prefix "cloud://", auth host
 //     https://auth.docker.io, BuildKit proxy tcp://build-cloud.docker.com:443,
@@ -27,7 +27,7 @@ package provider
 //     (factory.go:199-207, 213-233), and use the gzip compressor.
 //   - driver.go:126-132: Stop and Rm do nothing (the builder is Docker's).
 //
-// What the provider does not do (see lane-C.md): buildx v0.38 resolves a
+// What the provider does not do (see lane-C.md): buildx v0.39 resolves a
 // builder group into per-platform instances through the Hub Cloud Builds
 // API (create.go:79-210, called from builder/builder.go:353-367;
 // hub.docker.com/v2/cloud-builds/...), each with its

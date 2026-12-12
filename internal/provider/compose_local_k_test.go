@@ -505,7 +505,7 @@ func TestComposeFakeHookFailuresK(t *testing.T) {
 	}
 }
 
-// TestComposeAPISocketCredentialsK: like compose v5.7.1 (apiSocket.go:45-132) use_api_socket always
+// TestComposeAPISocketCredentialsK: like compose v5.8.1 (apiSocket.go:45-132) use_api_socket always
 // mounts the socket, and adds DOCKER_CONFIG and the config.json (mode 0600) only when the host has
 // registry credentials and the service does not set DOCKER_CONFIG; the credential check is not even
 // made for a service that sets it.
@@ -569,7 +569,7 @@ services:
 	}
 }
 
-// TestComposePreStartPerReplicaRejectedK: compose v5.7.1 rejects per_replica: true.
+// TestComposePreStartPerReplicaRejectedK: compose v5.8.1 rejects per_replica: true.
 func TestComposePreStartPerReplicaRejectedK(t *testing.T) {
 	const head = "name: pr\nservices:\n  a:\n    image: busybox:1.36\n    pre_start:\n"
 	d := composeMustLoad(t, composeInputs{Content: head + "      - command: [\"true\"]\n      - command: [\"true\"]\n        per_replica: true\n"})

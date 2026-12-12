@@ -1,0 +1,30 @@
+{
+  "_comment": "Citations of upstream source files that name an OLD tag on purpose (read by reference/_gen/pins.py, PinCheck). Each was verified against the old tag; at the pinned tag upstream changed what the cited code does, so the claim cannot be re-pointed until it is restated. file + match (text on the citing line) + reason; an entry that matches nothing fails PinCheck.",
+  "accepted": [
+    {
+      "file": "internal/provider/compose_hooks.go",
+      "match": "compose v5.7.1 down.go:457-471 stopContainer",
+      "reason": "compose v5.8.1 moved the pre_stop loop into hook.go runPreStopHooks (down.go:498): NotFound still skips the stop, but Conflict (stopped or paused container) now skips only the hooks and the container is still stopped or restarted; v5.7.1 returned nil before stopping in both cases. The provider comment still describes the v5.7.1 behaviour."
+    },
+    {
+      "file": "internal/provider/compose_local_apply.go",
+      "match": "compose v5.7.1 writes them in Go map order",
+      "reason": "compose v5.8.1 encodeDependsOnLabel (pkg/compose/depends_on_label.go:38) sorts the entries (slices.Sort), so the label is no longer in random map order; v5.7.1 ranged over the map unsorted. The provider also sorts, so the result agrees, but the claim about compose is stale."
+    },
+    {
+      "file": "internal/provider/compose_parity_acc_c_test.go",
+      "match": "compose v5.7.1 writes it in Go",
+      "reason": "same as compose_local_apply.go: compose v5.8.1 sorts the com.docker.compose.depends_on entries."
+    },
+    {
+      "file": "internal/provider/compose_parity_acc_c_test.go",
+      "match": "docker compose v5.7.1 builds it by ranging",
+      "reason": "same as compose_local_apply.go: compose v5.8.1 sorts the com.docker.compose.depends_on entries (encodeDependsOnLabel, depends_on_label.go:31-40)."
+    },
+    {
+      "file": "internal/provider/compose_project_value.go",
+      "match": "compose-go v2.16.2 SSHKey.MarshalJSON",
+      "reason": "compose-go v2.18.0 SSHKey.MarshalJSON (types/ssh.go:59-61) returns json.Marshal of \"id=path\" (or the bare id for the default agent), a valid JSON string; v2.16.2 wrote `\"id\": path`, which is not a JSON value. The workaround in composeProjectValueErr may no longer be needed."
+    }
+  ]
+}

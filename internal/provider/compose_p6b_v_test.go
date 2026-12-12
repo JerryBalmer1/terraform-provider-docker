@@ -1,6 +1,6 @@
 package provider
 
-// Pass 6b Lane V: docker_compose_push ignore_missing (compose v5.7.0
+// Pass 6b Lane V: docker_compose_push ignore_missing (compose v5.8.1
 // `push --ignore-missing`) and docker_compose_run start_dependencies /
 // no_recreate (`run` without `--no-deps`, `run --no-recreate`).
 
@@ -26,7 +26,7 @@ import (
 func TestComposePushIgnoreMissingP6bV(t *testing.T) {
 	f, pd := composeCFake(t)
 	dir := t.TempDir()
-	// Both are built: compose pushes only built services (push.go:50-60, v5.7.0).
+	// Both are built: compose pushes only built services (push.go:50-60, v5.8.1).
 	yaml := "name: app\nservices:\n  web: {image: \"nginx:1.27\", build: {context: .}}\n  db: {image: \"postgres:16\", build: {context: .}}\n"
 	f.json("GET /images/nginx:1.27/json", map[string]any{"Id": "sha256:img1"})
 	// postgres:16 has no route: the fake answers 404 (not in the local store).

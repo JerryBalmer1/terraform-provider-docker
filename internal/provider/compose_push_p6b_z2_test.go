@@ -8,7 +8,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
-// Pass 6b Lane Z: docker_compose_push matches compose v5.7.0
+// Pass 6b Lane Z: docker_compose_push matches compose v5.8.1
 // pkg/compose/push.go:50-64: a service without `build` (or without
 // `image`) is skipped, and a built service's `build.tags` are pushed too.
 func TestComposePushBuildTagsP6bZ2(t *testing.T) {

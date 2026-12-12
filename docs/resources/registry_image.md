@@ -10,6 +10,8 @@ description: |-
 
 Pushes an image that exists on the provider's daemon (typically a `docker_image`) to its registry, using the provider's `registry_auth` credentials. Read refreshes `digest` and the distribution outputs from the registry (`GET /distribution/<name>/json`). A push only happens on create: tie `triggers` to the source image (e.g. `docker_image.app.id`) so a rebuilt image is pushed again.
 
+~> **Engine 29.10 and loopback registries.** The provider talks to a registry over plain HTTP (the manifest delete on destroy) only when the daemon reports it as insecure (`GET /info`: `insecure-registries` by name, or an address inside `InsecureRegistryCIDRs`), on every engine version. Docker Engine 29.10 no longer treats loopback registries (`localhost`, `127.0.0.1`) as implicitly insecure once `insecure-registries` is configured explicitly. If you upgrade and a local plain-HTTP registry stops being read, add that registry (for example `localhost:5000`) or `127.0.0.0/8` to the daemon's `insecure-registries`; the provider follows the daemon and never uses plain HTTP where the daemon would refuse it.
+
 ## Example Usage
 
 ```terraform
@@ -114,14 +116,3 @@ Read-Only:
 - `os_features` (List of String) Upstream `os.features`.
 - `os_version` (String) Upstream `os.version`.
 - `variant` (String) Upstream `variant`.
-
-## Import
-
-Import is supported using the following syntax:
-
-The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
-
-```shell
-# Import by the full image reference in the registry.
-terraform import docker_registry_image.app registry.example.com/team/app:1.0
-```

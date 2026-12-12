@@ -192,8 +192,8 @@ var composeParityKnownDiffs = []composeParityKnownDiff{{
 	Cases: []string{"unit_expand"},
 	Reason: `volumes_from "<service>:ro" / "container:<c>:ro": docker compose drops the access mode and sends the bare container ` +
 		`(the volumes are mounted read-write); docker_compose keeps ":ro" / ":rw" as the compose spec documents it`,
-	Source: "docker/compose v5.7.1 pkg/compose/service_containers.go:79-97 resolveVolumeFrom (service.VolumesFrom[i] = spec[1] / " +
-		"dependencies.sorted()[0].ID), called from executor_ops.go:93, sent as-is by pkg/compose/create.go:455",
+	Source: "docker/compose v5.8.1 pkg/compose/service_containers.go:96-114 resolveVolumeFrom (service.VolumesFrom[i] = spec[1] / " +
+		"the first container of the service sorted by name, from resolveServiceReferences :73-81), called from executor_ops.go:94, sent as-is by pkg/compose/create.go:484",
 	Match: composeParityModeSuffixOnly,
 }}
 

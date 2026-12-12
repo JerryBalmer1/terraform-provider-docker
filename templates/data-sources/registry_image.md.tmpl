@@ -10,6 +10,8 @@ description: |-
 
 {{ .Description | trimspace }}
 
+~> **Engine 29.10 and loopback registries.** The provider reads a registry over plain HTTP only when the daemon reports it as insecure (`GET /info`: `insecure-registries` by name, or an address inside `InsecureRegistryCIDRs`), on every engine version. Docker Engine 29.10 no longer treats loopback registries (`localhost`, `127.0.0.1`) as implicitly insecure once `insecure-registries` is configured explicitly. If you upgrade and a local plain-HTTP registry stops being read, add that registry (for example `localhost:5000`) or `127.0.0.0/8` to the daemon's `insecure-registries`; the provider follows the daemon and never uses plain HTTP where the daemon would refuse it.
+
 {{ if .HasExamples -}}
 ## Example Usage
 

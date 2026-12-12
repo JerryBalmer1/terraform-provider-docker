@@ -2,27 +2,27 @@ package provider
 
 // docker_compose, mode = "local" (Pass 5.3 Lane K): the service keys the
 // conversion used to warn about and ignore, mapped onto the Engine API the
-// way docker compose v5.7.1 does (pkg/compose/create.go, apiSocket.go,
+// way docker compose v5.8.1 does (pkg/compose/create.go, apiSocket.go,
 // service_containers.go, pull.go):
 //
-//   - blkio_config -> HostConfig.Blkio* (create.go:925-939 setBlkio);
+//   - blkio_config -> HostConfig.Blkio* (create.go:959-973 setBlkio);
 //   - links / external_links -> HostConfig.Links and EndpointSettings.Links
-//     (service_containers.go:309-362 getLinks);
-//   - mac_address -> the primary endpoint's MacAddress (create.go:496-516
-//     prepareContainerMACAddress, :698-703);
+//     (service_containers.go:326-379 getLinks);
+//   - mac_address -> the primary endpoint's MacAddress (create.go:525-545
+//     prepareContainerMACAddress, :727-732);
 //   - use_api_socket -> a bind mount of /var/run/docker.sock and, only when
 //     the host has registry credentials and the service does not set
 //     DOCKER_CONFIG, DOCKER_CONFIG and a config.json (mode 0600) with them
 //     (apiSocket.go:45-132);
 //   - volumes[].volume.labels -> Mount.VolumeOptions.Labels
-//     (create.go:1410-1437 buildMountOptions);
+//     (create.go:1450-1477 buildMountOptions);
 //   - pull_policy refresh / daily / weekly / every_<d> -> pull when the
-//     image's LastTagTime is older than the period (pull.go:536-563
-//     mustPull, internal/images/images.go:191 / :256 Metadata.LastTagTime);
-//   - umask -> HostConfig.Umask (Engine API 1.56; compose v5.7.1 sends it
-//     too, refusing an Engine below 1.56, create.go:739-751 umaskOption);
+//     image's LastTagTime is older than the period (pull.go:512-539
+//     mustPull, internal/images/images.go:193 / :258 Metadata.LastTagTime);
+//   - umask -> HostConfig.Umask (Engine API 1.56; compose v5.8.1 sends it
+//     too, refusing an Engine below 1.56, create.go:768-780 umaskOption);
 //   - credential_spec -> HostConfig.SecurityOpt "credentialspec=..." (the
-//     Windows daemon form `docker run --security-opt` takes; compose v5.7.1
+//     Windows daemon form `docker run --security-opt` takes; compose v5.8.1
 //     does not send it in local mode and reports it as unsupported,
 //     internal/projectloader/unsupported_attributes.go:59; docker stack
 //     deploy does send it in swarm mode).
@@ -201,7 +201,7 @@ func composeAPISocketAuth(pd *providerData) []byte {
 // policy: daily, weekly and every_<duration> (compose-go
 // ServiceConfig.GetPullPolicy), or refresh with pull_refresh_after (the
 // compose-spec "Time after which to refresh the image. Used with
-// pull_policy=refresh."; compose-go v2.16.2 types.go:103). 0 = not a
+// pull_policy=refresh."; compose-go v2.18.0 types.go:104). 0 = not a
 // refresh policy. refresh without pull_refresh_after pulls every time.
 func composePullRefresh(svc ctypes.ServiceConfig) (time.Duration, bool, error) {
 	policy, d, err := svc.GetPullPolicy()

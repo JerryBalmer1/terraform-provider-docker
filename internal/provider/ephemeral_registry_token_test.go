@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -14,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
+	"github.com/moby/moby/client"
 )
 
 // p3eFakeRegistry is a v2 registry on 127.0.0.1 (plain http, which the
@@ -80,7 +82,26 @@ func (r *p3eFakeRegistry) handle(pattern string, h http.HandlerFunc) {
 }
 
 func p3eRegistryPD(host string) *providerData {
-	return &providerData{RegistryAuth: []registryCredential{{Address: host, Username: "bob", Password: "pw"}}}
+	return &providerData{Client: p3eLoopbackInsecureClient(), RegistryAuth: []registryCredential{{Address: host, Username: "bob", Password: "pw"}}}
+}
+
+var (
+	p3eLoopbackOnce   sync.Once
+	p3eLoopbackClient *client.Client
+)
+
+// p3eLoopbackInsecureClient is a client to a fake daemon whose GET /info lists
+// 127.0.0.0/8 in InsecureRegistryCIDRs (an engine before 29.10), so the
+// loopback fake registries of these tests may be read over plain HTTP. The
+// provider trusts nothing but the daemon's answer.
+func p3eLoopbackInsecureClient() *client.Client {
+	p3eLoopbackOnce.Do(func() {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			p3eWriteJSON(w, http.StatusOK, map[string]any{"RegistryConfig": map[string]any{"InsecureRegistryCIDRs": []string{"127.0.0.0/8"}}})
+		}))
+		p3eLoopbackClient, _ = client.NewClientWithOpts(client.WithHost("tcp://"+srv.Listener.Addr().String()), client.WithVersion("1.47"))
+	})
+	return p3eLoopbackClient
 }
 
 func TestRegistryTokenEphemeralBearer(t *testing.T) {
@@ -111,7 +132,7 @@ func TestRegistryTokenEphemeralBearer(t *testing.T) {
 func TestRegistryTokenEphemeralAnonymous(t *testing.T) {
 	reg := newP3eFakeRegistry(t, "bearer")
 	reg.handle("/v2/", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) })
-	_, diags := p3eOpenEphemeral(t, NewRegistryTokenEphemeralResource(), &providerData{}, map[string]tftypes.Value{"registry": p3eStr(reg.host())})
+	_, diags := p3eOpenEphemeral(t, NewRegistryTokenEphemeralResource(), &providerData{Client: p3eLoopbackInsecureClient()}, map[string]tftypes.Value{"registry": p3eStr(reg.host())})
 	if diags.HasError() {
 		t.Fatal(diags)
 	}

@@ -1,7 +1,7 @@
 package provider
 
 // docker_compose, mode = "swarm" (Pass 5.3 Lane K): credential_spec, as
-// docker stack deploy converts it (docker/cli v29.9.3
+// docker stack deploy converts it (docker/cli v29.10.2
 // cli/compose/convert/service.go:104-110, :288-345 convertServiceConfigObjs,
 // :680-715 convertCredentialSpec).
 

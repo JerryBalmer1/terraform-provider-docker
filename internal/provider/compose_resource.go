@@ -119,7 +119,7 @@ func (r *composeResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			"A project that defines `jobs` plans with a warning: jobs are not run yet (use the `docker_compose_run` action). " +
 			"The whole normalized project is exposed as `compose_yaml` (what `docker compose config` prints) and the structured `project`. " +
 			"Upgrade note: a local-mode service with `use_api_socket: true` gets a different `com.docker.compose.config-hash` than before " +
-			"(DOCKER_CONFIG and the credentials file are now part of the hash, as in compose v5.7.1), so its containers are recreated once by " +
+			"(DOCKER_CONFIG and the credentials file are now part of the hash, as in compose v5.8.1), so its containers are recreated once by " +
 			"the first apply after upgrading the provider; no configuration change is needed.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{Computed: true, MarkdownDescription: "The project name.",

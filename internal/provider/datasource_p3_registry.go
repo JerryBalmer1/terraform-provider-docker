@@ -4,7 +4,8 @@ package provider
 // docker_registry_image_manifests and docker_registry_image_tags. It answers
 // Basic and Bearer (WWW-Authenticate) challenges with the provider's
 // registry_auth credentials, and falls back to plain http for local
-// registries (and for registries the daemon lists as insecure) the way the daemon does.
+// registries the daemon lists as insecure (GET /info, nothing else: loopback is
+// not trusted on its own) the way the daemon does.
 
 import (
 	"context"
@@ -61,8 +62,17 @@ func (r *p3Registry) declaredInsecure(ctx context.Context) bool {
 }
 
 // regDaemonDeclaresInsecure reads the daemon's registry configuration and
-// reports whether host (host[:port]) has an index entry with Secure = false,
-// or is an IP inside one of the InsecureRegistryCIDRs.
+// reports whether host (host[:port]) is insecure the way the daemon decides
+// (moby registry): it has an index entry with Secure = false (insecure-registries
+// by name), or its address (a literal IP, or every address the name resolves
+// to, as the daemon looks it up) lies inside one of the InsecureRegistryCIDRs.
+//
+// The daemon's own answer is the only source: localhost and loopback
+// addresses are NOT trusted on their own. Engines before 29.10 list
+// 127.0.0.0/8 in InsecureRegistryCIDRs by default; 29.10 and later omit it
+// once insecure-registries is configured explicitly, so following GET /info
+// is correct on every version. When /info cannot be read the answer is false
+// (fail closed: no plain HTTP).
 func regDaemonDeclaresInsecure(ctx context.Context, pd *providerData, host string) bool {
 	if pd == nil || pd.Client == nil {
 		return false
@@ -75,11 +85,21 @@ func regDaemonDeclaresInsecure(ctx context.Context, pd *providerData, host strin
 	if ix, ok := rc.IndexConfigs[host]; ok && ix != nil && !ix.Secure {
 		return true
 	}
+	if len(rc.InsecureRegistryCIDRs) == 0 {
+		return false
+	}
 	h, _, err := net.SplitHostPort(host)
 	if err != nil {
-		h = host
+		h = strings.Trim(host, "[]")
 	}
+	var addrs []netip.Addr
 	if ip, err := netip.ParseAddr(h); err == nil {
+		addrs = []netip.Addr{ip}
+	} else if as, err := regLookupHost(ctx, h); err == nil {
+		addrs = as
+	}
+	for _, ip := range addrs {
+		ip = ip.Unmap()
 		for _, c := range rc.InsecureRegistryCIDRs {
 			if c.Contains(ip) {
 				return true
@@ -87,6 +107,11 @@ func regDaemonDeclaresInsecure(ctx context.Context, pd *providerData, host strin
 		}
 	}
 	return false
+}
+
+// regLookupHost resolves a registry host name (a seam for tests).
+var regLookupHost = func(ctx context.Context, h string) ([]netip.Addr, error) {
+	return net.DefaultResolver.LookupNetIP(ctx, "ip", h)
 }
 
 // regNoteAPIVersion records the Docker-Distribution-API-Version header.
@@ -138,7 +163,7 @@ func (r *p3Registry) send(ctx context.Context, p string, accept []string) (*http
 		return resp, nil
 	}
 	var netErr net.Error
-	if !regIsTLSVerifyError(err) && (errors.As(err, &netErr) || strings.Contains(err.Error(), "HTTP response to HTTPS client")) && (registryImageIsLocal(r.host) || r.declaredInsecure(ctx)) {
+	if !regIsTLSVerifyError(err) && (errors.As(err, &netErr) || strings.Contains(err.Error(), "HTTP response to HTTPS client")) && r.declaredInsecure(ctx) {
 		if resp, err2 := do("http://" + r.host); err2 == nil {
 			r.base = "http://" + r.host
 			r.regNoteAPIVersion(resp)

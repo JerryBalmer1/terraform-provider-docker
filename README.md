@@ -106,7 +106,7 @@ Before a release the maintainer runs `Invoke-Build PreRelease`, which runs these
 It builds on these upstream libraries (versions from [go.mod](go.mod)): terraform-plugin-framework v1.19.0,
 terraform-plugin-go v0.31.0, terraform-plugin-mux v0.23.1, terraform-plugin-testing v1.16.0,
 moby/moby/client v0.6.2 and moby/moby/api v1.56.1 (the Docker Engine API client), docker/cli v29.9.3, moby/buildkit
-v0.34.2 and compose-spec/compose-go v2.16.2.
+v0.34.2 and compose-spec/compose-go v2.18.0.
 
 Releases are tagged `v*` and built by GoReleaser. The SHA256SUMS file is GPG-signed (detached `.sig`, the signature
 the Terraform Registry checks), then signed keyless with cosign (GitHub OIDC, the bundle kept as a workflow

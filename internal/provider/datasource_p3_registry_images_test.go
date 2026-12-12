@@ -90,7 +90,7 @@ func TestP3RegistryImageManifestsSingle(t *testing.T) {
 
 func TestP3RegistryImageManifestsNotFound(t *testing.T) {
 	reg := newP3eFakeRegistry(t, "none")
-	_, diags := p3eReadDS(t, NewRegistryImageManifestsDataSource(), &providerData{}, map[string]tftypes.Value{
+	_, diags := p3eReadDS(t, NewRegistryImageManifestsDataSource(), &providerData{Client: p3eLoopbackInsecureClient()}, map[string]tftypes.Value{
 		"name": p3eStr(reg.host() + "/nope:1"),
 	})
 	if !diags.HasError() || !strings.Contains(diags[0].Detail(), "not found") {

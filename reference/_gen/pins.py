@@ -4,6 +4,9 @@ merge.py imports sources_pins() for the inventory "pins" block, so no generator 
 Run directly (Invoke-Build PinCheck, part of InventoryCheck) it checks every pinned version string in the
 generators, the build scripts, tools/apiwatch/pinned.json, go.mod and the dind harness against SOURCES.md, and the
 generated copies (reference/inventory.json, internal/provider/contract_gen.go) against what merge.py would write.
+It also checks the upstream source citations of the repo's own sources (internal/provider/*.go, reference/_gen/fieldmap.d/*.json,
+tools/**): "compose v5.7.1 pkg/compose/create.go:612", "compose-go v2.16.2 ...", "docker/cli v29.9.3 ...", "moby docker-v29.9.3 ...",
+"buildx v0.38.2 ..." must name the tag SOURCES.md pins (see check_citations).
 Stdlib only. Exit 0 clean, 1 on any mismatch (one MISMATCH line each), 2 when SOURCES.md cannot be read."""
 import glob, json, os, re, sys
 
@@ -163,6 +166,91 @@ def scan_files(root):
     return seen
 
 
+# ---- citations of upstream source files in the repo's own sources
+
+# Where the repo cites upstream code ("compose v5.8.1 pkg/compose/create.go:641-655"): comments and reasons.
+CITE_GLOBS = ["internal/provider/*.go", "reference/_gen/fieldmap.d/*.json"]
+CITE_TREES = [("tools", (".go", ".json"))]
+CITE_SKIP_DIRS = {"spec", "node_modules", ".git"}
+CITE_MAX_BYTES = 2 * 1024 * 1024
+# The accepted exceptions: a citation whose claim was verified against the OLD tag and no longer holds at the pinned one
+# (upstream changed meaning), kept as written until the claim is rewritten. Every entry needs file, match (a text on the
+# citing line) and reason; an entry that matches nothing fails (it is stale itself).
+STALE_CITATIONS = os.path.join("reference", "_gen", "stale-citations.json")
+
+# The name, then the tag, on one line or across a comment line break. Names are case-sensitive and the tag must follow the
+# name directly, so "Compose v5.3.0" (a feature introduced in), "since v5.7", "moby client v0.6.2" (go.mod versions of
+# libraries) and go.mod-derived "buildkit v0.34.2" never match. buildkit's pin is the Dockerfile frontend tag, so only
+# "buildkit dockerfile/X.Y.Z" is a citation of it.
+_SEP = r"(?:[ \t]+|[ \t]*\r?\n[ \t]*(?://[ \t]*)?)"
+CITATION_RULES = [
+    ("compose_cli", re.compile(r"(?<![\w.-])compose" + _SEP + r"(v\d+\.\d+(?:\.\d+)?)(?![\w.])")),
+    ("compose_go", re.compile(r"(?<![\w.-])compose-go" + _SEP + r"(v\d+\.\d+(?:\.\d+)?)(?![\w.])")),
+    ("docker_cli", re.compile(r"(?<![\w.-])docker/cli" + _SEP + r"(v\d+\.\d+(?:\.\d+)?)(?![\w.])")),
+    ("docker_cli", re.compile(r"(?<![\w.-])moby" + _SEP + r"docker-(v\d+\.\d+(?:\.\d+)?)(?![\w.])")),  # the Engine release tag tracks the CLI
+    ("buildx", re.compile(r"(?<![\w.-])buildx" + _SEP + r"(v\d+\.\d+(?:\.\d+)?)(?![\w.])")),
+    ("dockerfile", re.compile(r"(?<![\w.-])buildkit" + _SEP + r"dockerfile/(\d+\.\d+\.\d+)(?![\w.])")),
+    ("engine_api", re.compile(r"(?<![\w.-])moby" + _SEP + r"api/(v\d+\.\d+\.\d+)(?![\w.])")),
+]
+
+
+def _cite_matches_pin(token, want):
+    """token as written (v5.8, v5.8.1, 1.29.0) against the pinned version: equal, or a leading part of it (v5.8 of v5.8.1)."""
+    t, w = token.lstrip("v"), want.lstrip("v")
+    return t == w or w.startswith(t + ".")
+
+
+def citation_files(root):
+    out = []
+    for pattern in CITE_GLOBS:
+        out += sorted(glob.glob(os.path.join(root, pattern)))
+    for tree, exts in CITE_TREES:
+        for d, dirs, files in os.walk(os.path.join(root, tree)):
+            dirs[:] = sorted(x for x in dirs if x not in CITE_SKIP_DIRS)
+            out += [os.path.join(d, f) for f in sorted(files) if f.endswith(exts)]
+    return [p for p in out if os.path.isfile(p) and os.path.getsize(p) <= CITE_MAX_BYTES]
+
+
+def check_citations(root, pins, allow_path=None):
+    """Every citation naming a tag other than the pinned one, as 'path:line: text'. allow_path: the JSON list of accepted
+    exceptions (default reference/_gen/stale-citations.json under root); an exception that matches no citation is reported too."""
+    allow_path = allow_path or os.path.join(root, STALE_CITATIONS)
+    allow = []
+    if os.path.exists(allow_path):
+        with open(allow_path, encoding="utf-8") as f:
+            allow = json.load(f).get("accepted", [])
+        for a in allow:
+            if not (a.get("file") and a.get("match") and a.get("reason")):
+                return ["%s: every entry needs file, match and reason: %r" % (STALE_CITATIONS, a)]
+    used = set()
+    problems = []
+    for path in citation_files(root):
+        rel = os.path.relpath(path, root).replace(os.sep, "/")
+        with open(path, encoding="utf-8", errors="replace", newline="") as f:
+            text = f.read()
+        lines = text.split("\n")
+        for key, rx in CITATION_RULES:
+            ref = pins[key][0]
+            want = version(pins, key)
+            for m in rx.finditer(text):
+                tok = m.group(1)
+                if ("api/" + tok == ref) if key == "engine_api" else _cite_matches_pin(tok, want):
+                    continue
+                n = text.count("\n", 0, m.start()) + 1
+                line = lines[n - 1]
+                hit = next((i for i, a in enumerate(allow) if a["file"] == rel and a["match"] in line), None)
+                if hit is not None:
+                    used.add(hit)
+                    continue
+                problems.append("%s:%d: citation %r names %s, SOURCES.md pins %s (fix the citation; if upstream changed meaning and the "
+                                "claim cannot be restated yet, list it with a reason in %s)"
+                                % (rel, n, " ".join(m.group(0).split()).replace("// ", ""), tok, ref, STALE_CITATIONS))
+    for i, a in enumerate(allow):
+        if i not in used:
+            problems.append("%s: accepted exception %s %r matches no stale citation (drop it)" % (STALE_CITATIONS, a["file"], a["match"]))
+    return problems
+
+
 def check(root=ROOT, sources=None):
     """Every mismatch as 'path:line: text'. An empty list means every pin agrees with SOURCES.md."""
     sources = sources or os.path.join(root, "reference", "SOURCES.md")
@@ -184,6 +272,7 @@ def check(root=ROOT, sources=None):
                     want = version(pins, key)
                     if m.group(1) != want:
                         problems.append("%s:%d: %s %s, SOURCES.md pins %s (%s)" % (rel, n, key, m.group(1), want, m.group(0)))
+    problems += check_citations(root, pins)
     # Terraform versions of TerraformMatrix: the SOURCES.md rows (releases.hashicorp.com/terraform/<v>/) == the array in build/tfmatrix.tasks.ps1.
     tf_src = re.findall(r"releases\.hashicorp\.com/terraform/(\d+\.\d+\.\d+)/", src_text)
     tf_file = os.path.join(root, "build", "tfmatrix.tasks.ps1")
@@ -266,8 +355,8 @@ def main(argv):
     if problems:
         print("PinCheck: %d pin(s) differ from reference/SOURCES.md" % len(problems))
         return 1
-    print("PinCheck: %d pins, %d files scanned, every pinned version and hash agrees with reference/SOURCES.md"
-          % (len(pins), len(scan_files(root))))
+    print("PinCheck: %d pins, %d files scanned, %d files checked for upstream citations, every pinned version, hash and citation agrees with reference/SOURCES.md"
+          % (len(pins), len(scan_files(root)), len(citation_files(root))))
     return 0
 
 

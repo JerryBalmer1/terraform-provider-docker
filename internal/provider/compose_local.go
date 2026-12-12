@@ -60,7 +60,7 @@ func composeHashMatches(labels map[string]string, want string) bool {
 
 // composeEndpoint is one network a container joins.
 // composeEndpointIfname is the endpoint driver option interface_name sets
-// (compose v5.7.1 pkg/compose/create.go:612-626 endpointDriverOpts).
+// (compose v5.8.1 pkg/compose/create.go:641-655 endpointDriverOpts).
 const composeEndpointIfname = "com.docker.network.endpoint.ifname"
 
 type composeEndpoint struct {
@@ -75,8 +75,8 @@ type composeEndpoint struct {
 	MacAddress string `json:"mac_address,omitempty"`
 	// DriverOpts, GwPriority and LinkLocalIPs are the endpoint's driver_opts
 	// (interface_name joins them as com.docker.network.endpoint.ifname),
-	// gw_priority and link_local_ips, as compose v5.7.1 sends them
-	// (pkg/compose/create.go:531-626 createEndpointSettings,
+	// gw_priority and link_local_ips, as compose v5.8.1 sends them
+	// (pkg/compose/create.go:560-655 createEndpointSettings,
 	// parseEndpointIPAM, endpointDriverOpts). Empty values
 	// are left out of the spec hash, so existing containers keep theirs.
 	DriverOpts   map[string]string `json:"driver_opts,omitempty"`

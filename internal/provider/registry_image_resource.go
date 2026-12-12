@@ -403,8 +403,9 @@ func registryImageAPIHost(domain string) string {
 	return domain
 }
 
-// registryImageIsLocal reports hosts the docker daemon treats as insecure by
-// default, where plain http is tried after https fails.
+// registryImageIsLocal reports localhost and loopback hosts. It is a name
+// test only and decides nothing about plain HTTP in the registry client: that
+// follows the daemon's /info (regDaemonDeclaresInsecure).
 func registryImageIsLocal(host string) bool {
 	h, _, err := net.SplitHostPort(host)
 	if err != nil {
@@ -419,9 +420,10 @@ func registryImageIsLocal(host string) bool {
 
 // registryImageDeleteRemote deletes manifest digest of name's repository. HTTPS
 // is tried first; plain HTTP only when that fails at the network level and the
-// registry is a loopback host or one the daemon lists as insecure (GET /info:
-// insecure-registries, the same rule as the registry data sources). A registry
-// the daemon does not list is never retried over HTTP.
+// registry is one the daemon reports as insecure (GET /info: insecure-registries
+// by name or InsecureRegistryCIDRs, the same rule as the registry data sources;
+// loopback is not trusted on its own). A registry the daemon does not list, or
+// when /info fails, is never retried over HTTP.
 func registryImageDeleteRemote(ctx context.Context, pd *providerData, name, digest, user, pass string, insecure bool) error {
 	hc := &http.Client{Timeout: 60 * time.Second}
 	if insecure {
@@ -444,7 +446,7 @@ func registryImageDeleteWith(ctx context.Context, pd *providerData, hc *http.Cli
 	var opErr *net.OpError
 	if err != nil && !regIsTLSVerifyError(err) &&
 		(errors.As(err, &netErr) || errors.As(err, &opErr) || strings.Contains(err.Error(), "HTTP response to HTTPS client")) &&
-		(registryImageIsLocal(host) || regDaemonDeclaresInsecure(ctx, pd, host)) {
+		regDaemonDeclaresInsecure(ctx, pd, host) {
 		err = registryImageDeleteManifest(ctx, hc, "http://"+host, repo, digest, user, pass)
 	}
 	return err
