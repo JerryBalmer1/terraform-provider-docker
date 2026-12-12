@@ -2818,7 +2818,7 @@
       "item": "engine:image-commit",
       "attr": "(provider-set)",
       "how": "auto-code",
-      "code": "container.Config.Env @ img_action_commit.go"
+      "code": "container.Config.Env @ engine_defaults.go, img_action_commit.go"
     },
     "engine:ContainerConfig/ExposedPorts": {
       "item": "engine:image-commit",
@@ -2860,7 +2860,7 @@
       "item": "engine:image-commit",
       "attr": "(provider-set)",
       "how": "auto-code",
-      "code": "container.Config.Hostname @ img_action_commit.go"
+      "code": "container.Config.Hostname @ engine_defaults.go, engine_defaults.go, img_action_commit.go"
     },
     "engine:ContainerConfig/Image": {
       "item": "engine:image-commit",
@@ -2908,7 +2908,7 @@
       "item": "engine:image-commit",
       "attr": "config.stop_signal",
       "how": "auto-code",
-      "code": "container.Config.StopSignal @ img_action_commit.go"
+      "code": "container.Config.StopSignal @ engine_defaults.go, img_action_commit.go"
     },
     "engine:ContainerConfig/StopTimeout": {
       "item": "engine:image-commit",
@@ -2938,7 +2938,7 @@
       "item": "engine:image-commit",
       "attr": "config.working_dir",
       "how": "auto-code",
-      "code": "container.Config.WorkingDir @ img_action_commit.go"
+      "code": "container.Config.WorkingDir @ engine_defaults.go, img_action_commit.go"
     },
     "engine:ContainerCreate/ArgsEscaped": {
       "item": "engine:container",
@@ -3028,7 +3028,7 @@
       "item": "engine:container",
       "attr": "annotations",
       "how": "auto-code",
-      "code": "container.HostConfig.Annotations @ ctr_p53.go"
+      "code": "container.HostConfig.Annotations @ ctr_p53.go, engine_defaults.go, engine_defaults.go"
     },
     "engine:ContainerCreate/HostConfig/AutoRemove": {
       "item": "engine:container",
@@ -3423,13 +3423,13 @@
       "item": "engine:container",
       "attr": "mounts.target",
       "how": "auto-code",
-      "code": "mount.Mount.Target @ container_expand.go, container_expand.go"
+      "code": "mount.Mount.Target @ container_expand.go, container_expand.go, engine_defaults.go"
     },
     "engine:ContainerCreate/HostConfig/Mounts/[]/TmpfsOptions/Mode": {
       "item": "engine:container",
       "attr": "mounts.tmpfs_options.mode",
       "how": "auto-code",
-      "code": "mount.TmpfsOptions.Mode @ container_expand.go, container_expand.go"
+      "code": "mount.TmpfsOptions.Mode @ container_expand.go, container_expand.go, engine_defaults.go"
     },
     "engine:ContainerCreate/HostConfig/Mounts/[]/TmpfsOptions/Options": {
       "item": "engine:container",
@@ -3447,7 +3447,7 @@
       "item": "engine:container",
       "attr": "mounts.type",
       "how": "auto-code",
-      "code": "mount.Mount.Type @ container_expand.go, container_expand.go"
+      "code": "mount.Mount.Type @ container_expand.go, container_expand.go, engine_defaults.go"
     },
     "engine:ContainerCreate/HostConfig/Mounts/[]/VolumeOptions/DriverConfig/Name": {
       "item": "engine:container",
@@ -3507,7 +3507,7 @@
       "item": "engine:container",
       "attr": "pid_mode",
       "how": "auto-code",
-      "code": "container.HostConfig.PidMode @ ctr_gap.go"
+      "code": "container.HostConfig.PidMode @ ctr_gap.go, engine_defaults.go"
     },
     "engine:ContainerCreate/HostConfig/PidsLimit": {
       "item": "engine:container",
@@ -3519,7 +3519,7 @@
       "item": "engine:container",
       "attr": "(provider-set)",
       "how": "auto-code",
-      "code": "container.HostConfig.PortBindings @ container_resource.go"
+      "code": "container.HostConfig.PortBindings @ container_resource.go, engine_defaults.go"
     },
     "engine:ContainerCreate/HostConfig/Privileged": {
       "item": "engine:container",
@@ -3591,13 +3591,13 @@
       "item": "engine:container",
       "attr": "tmpfs",
       "how": "auto-code",
-      "code": "container.HostConfig.Tmpfs @ ctr_gap.go"
+      "code": "container.HostConfig.Tmpfs @ ctr_gap.go, engine_defaults.go"
     },
     "engine:ContainerCreate/HostConfig/UTSMode": {
       "item": "engine:container",
       "attr": "uts_mode",
       "how": "auto-code",
-      "code": "container.HostConfig.UTSMode @ ctr_p53.go"
+      "code": "container.HostConfig.UTSMode @ ctr_p53.go, engine_defaults.go"
     },
     "engine:ContainerCreate/HostConfig/Ulimits/[]/Hard": {
       "item": "engine:container",
@@ -3642,7 +3642,7 @@
       "item": "engine:container",
       "attr": "hostname",
       "how": "auto-code",
-      "code": "container.Config.Hostname @ container_resource.go"
+      "code": "container.Config.Hostname @ container_resource.go, engine_defaults.go, engine_defaults.go"
     },
     "engine:ContainerCreate/Image": {
       "item": "engine:container",
@@ -3792,7 +3792,7 @@
       "item": "engine:container",
       "attr": "stop_signal",
       "how": "auto-code",
-      "code": "container.Config.StopSignal @ container_resource.go, container_resource.go"
+      "code": "container.Config.StopSignal @ container_resource.go, container_resource.go, engine_defaults.go"
     },
     "engine:ContainerCreate/StopTimeout": {
       "item": "engine:container",
@@ -5312,13 +5312,13 @@
       "item": "swarm:service",
       "attr": "mounts.target",
       "how": "auto-code",
-      "code": "mount.Mount.Target @ container_expand.go, container_expand.go, service_expand_p5.go"
+      "code": "mount.Mount.Target @ container_expand.go, container_expand.go, engine_defaults.go"
     },
     "engine:ServiceCreate/TaskTemplate/ContainerSpec/Mounts/[]/TmpfsOptions/Mode": {
       "item": "swarm:service",
       "attr": "mounts.tmpfs_options.mode",
       "how": "auto-code",
-      "code": "mount.TmpfsOptions.Mode @ container_expand.go, container_expand.go, service_expand_p5.go"
+      "code": "mount.TmpfsOptions.Mode @ container_expand.go, container_expand.go, engine_defaults.go"
     },
     "engine:ServiceCreate/TaskTemplate/ContainerSpec/Mounts/[]/TmpfsOptions/Options": {
       "item": "swarm:service",
@@ -5336,7 +5336,7 @@
       "item": "swarm:service",
       "attr": "mounts.type",
       "how": "auto-code",
-      "code": "mount.Mount.Type @ container_expand.go, container_expand.go, service_expand_p5.go"
+      "code": "mount.Mount.Type @ container_expand.go, container_expand.go, engine_defaults.go"
     },
     "engine:ServiceCreate/TaskTemplate/ContainerSpec/Mounts/[]/VolumeOptions/DriverConfig/Name": {
       "item": "swarm:service",
@@ -6133,13 +6133,13 @@
       "item": "swarm:service",
       "attr": "mounts.target",
       "how": "auto-code",
-      "code": "mount.Mount.Target @ container_expand.go, container_expand.go, service_expand_p5.go"
+      "code": "mount.Mount.Target @ container_expand.go, container_expand.go, engine_defaults.go"
     },
     "engine:ServiceUpdate/TaskTemplate/ContainerSpec/Mounts/[]/TmpfsOptions/Mode": {
       "item": "swarm:service",
       "attr": "mounts.tmpfs_options.mode",
       "how": "auto-code",
-      "code": "mount.TmpfsOptions.Mode @ container_expand.go, container_expand.go, service_expand_p5.go"
+      "code": "mount.TmpfsOptions.Mode @ container_expand.go, container_expand.go, engine_defaults.go"
     },
     "engine:ServiceUpdate/TaskTemplate/ContainerSpec/Mounts/[]/TmpfsOptions/Options": {
       "item": "swarm:service",
@@ -6157,7 +6157,7 @@
       "item": "swarm:service",
       "attr": "mounts.type",
       "how": "auto-code",
-      "code": "mount.Mount.Type @ container_expand.go, container_expand.go, service_expand_p5.go"
+      "code": "mount.Mount.Type @ container_expand.go, container_expand.go, engine_defaults.go"
     },
     "engine:ServiceUpdate/TaskTemplate/ContainerSpec/Mounts/[]/VolumeOptions/DriverConfig/Name": {
       "item": "swarm:service",

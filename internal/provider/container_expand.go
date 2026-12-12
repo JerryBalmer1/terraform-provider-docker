@@ -752,18 +752,7 @@ func ctrMergeTmpfs(in []mount.Mount, tmpfs map[string]string, prior []containerM
 		if p.Type.ValueString() != string(mount.TypeTmpfs) || !ok || have[t] {
 			continue
 		}
-		to := &mount.TmpfsOptions{}
-		for _, o := range strings.Split(opts, ",") {
-			k, v, _ := strings.Cut(strings.TrimSpace(o), "=")
-			switch k {
-			case "size":
-				to.SizeBytes = ctrParseSize(v)
-			case "mode":
-				if mode, err := ctrParseMode(v); err == nil {
-					to.Mode = ctrFileMode(mode)
-				}
-			}
-		}
+		to := ctrTmpfsFromOptions(opts)
 		out = append(out[:len(out):len(out)], mount.Mount{Type: mount.TypeTmpfs, Target: t, TmpfsOptions: to})
 		have[t] = true
 	}
@@ -958,4 +947,22 @@ func containerRestartPolicy(name string, maxRetry int64) container.RestartPolicy
 		rp.MaximumRetryCount = int(maxRetry)
 	}
 	return rp
+}
+
+// ctrTmpfsFromOptions reads the size= and mode= options of a HostConfig.Tmpfs
+// entry ("rw,noexec,size=1048576,mode=1777").
+func ctrTmpfsFromOptions(opts string) *mount.TmpfsOptions {
+	to := &mount.TmpfsOptions{}
+	for _, o := range strings.Split(opts, ",") {
+		k, v, _ := strings.Cut(strings.TrimSpace(o), "=")
+		switch k {
+		case "size":
+			to.SizeBytes = ctrParseSize(v)
+		case "mode":
+			if mode, err := ctrParseMode(v); err == nil {
+				to.Mode = ctrFileMode(mode)
+			}
+		}
+	}
+	return to
 }

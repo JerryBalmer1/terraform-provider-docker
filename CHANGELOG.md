@@ -9,12 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `Invoke-Build SchemaCompat` (default task): compares the provider schema with the newest saved release schema (`reference/schema/v0.3.0.json`, dumped from the v0.3.0 tag's code by `tools/schemadump`) and fails on a removed type or attribute, a changed type, optional made required, a new required attribute, or computed / write-only / sensitive removed. An intended break needs a reasoned entry in `reference/schema/accepted-breaks.json`.
+- `Invoke-Build UpgradeTest` (pre-release gate): applies eight representative types with jerrybalmer1/docker 0.3.0 from the public registry, switches to the working-tree build and requires an empty plan and a clean destroy. Result of the first run: six types pass; `docker_compose` and `docker_service` have an empty plan and a clean destroy, but the engine-pulled `alpine:3.20` image stays on the daemon (see VERIFICATION.md).
+- `TestAccNpipeDetect`: on Windows, with no host, `DOCKER_HOST` or context, `docker_version` reports the Docker Desktop pipe and the detection rule that chose it. Creates nothing on the daemon.
 - Docker socket detection. With no `host`, `ssh` block host, `context`, `DOCKER_HOST` or Docker CLI context, the provider tries, most restricted first, `$XDG_RUNTIME_DIR/docker.sock` (rootless Docker), `$XDG_RUNTIME_DIR/podman/podman.sock` (rootless Podman), `/var/run/docker.sock` and `/run/podman/podman.sock` (Windows: the Docker Desktop pipe, then `podman-machine-default`), and uses the first that exists and answers a ping. `docker_version` has new computed attributes `engine_host` and `engine_host_source`; one warning names the choice when more than one socket answered. Detection is skipped when `disable_docker_daemon_check` is true.
 - `ssh://` hosts honour `~/.ssh/config`: Host aliases and patterns, `HostName`, `User`, `Port`, `IdentityFile`, `ProxyJump` and `Include`. Explicit provider settings win over the file. New dependency github.com/kevinburke/ssh_config. `Match` blocks are not evaluated.
 - `Invoke-Build LinuxClientMatrix`: the smoke set run from a Linux container on the harness network.
 
+### Changed
+
+- Unit tests are hermetic: a `TestMain` points HOME, USERPROFILE, XDG_RUNTIME_DIR and DOCKER_CONFIG at an empty temp directory and unsets DOCKER_HOST, DOCKER_CONTEXT and the TLS variables, so no test reads the developer's `~/.ssh/config`. Acceptance tests keep the harness environment.
+
 ### Fixed
 
+- `docker_container` import on Podman: values Podman fills in itself (annotations, env HOME / HOSTNAME / container, hostname, `pid_mode`, `uts_mode`, `stop_signal`, `working_dir`, allocated `ports` host_ip and host_port) are no longer reported, and a tmpfs mount is read from where Podman reports it. One table of engine defaults keyed by engine kind (from the version endpoint); Docker's import is unchanged.
 - SSH host key verification: when `known_hosts` holds a key for the host, its algorithm is now offered first, as OpenSSH does. Before, the Go client offered ecdsa and rsa ahead of ed25519, so a server that has several host keys but is known by its ed25519 key presented a key `known_hosts` did not hold and was rejected as a mismatch.
 
 ## [0.3.0] (2026-12-11)

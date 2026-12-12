@@ -840,7 +840,11 @@ func (r *containerResource) refresh(ctx context.Context, prior containerResource
 			Shell: ic.Shell, Volumes: ic.Volumes,
 		}
 	}
-	out := containerFromInspect(insp, imgCfg, prior)
+	kind := engineDocker
+	if prior.Image.IsNull() {
+		kind = engineKindProbe(ctx, r.pd.Client) // import: which engine's defaults to leave out
+	}
+	out := containerFromInspectOn(kind, insp, imgCfg, prior)
 	diags.Append(ctrFillContract(ctx, r.pd, &out, inspRes.Raw, insp)...)
 	if insp.Config != nil && !ctrNilPrivate(priv) {
 		diags.Append(ownerRecord(ctx, priv, insp.Config.Labels)...)
@@ -853,8 +857,17 @@ func (r *containerResource) refresh(ctx context.Context, prior containerResource
 // keys already in prior are reported). An import is detected by a null
 // prior image.
 func containerFromInspect(insp container.InspectResponse, imgCfg *container.Config, prior containerResourceModel) containerResourceModel {
+	return containerFromInspectOn(engineDocker, insp, imgCfg, prior)
+}
+
+// containerFromInspectOn is containerFromInspect for a known engine: an import
+// first drops the values the engine fills in itself (engine_defaults.go).
+func containerFromInspectOn(kind engineKind, insp container.InspectResponse, imgCfg *container.Config, prior containerResourceModel) containerResourceModel {
 	out := prior
 	importing := prior.Image.IsNull()
+	if importing {
+		insp = engineStripInspect(kind, insp)
+	}
 	cfg := insp.Config
 	if cfg == nil {
 		cfg = &container.Config{}

@@ -22,8 +22,8 @@ task DriftCheck {
 # ---------------------------------------------------------------------------- pre-release gate
 
 # Every pre-release gate, in order. One list so a later pass can add a gate: insert its task name here.
-# '.' is the default task (Build, Vet, Test and the generated-content checks). TestAcc, ExampleTests and PairwiseTest
-# run the dind harness (each brings it up and down through test/harness/Invoke-E2E.ps1); Release builds the release
+# '.' is the default task (Build, Vet, Test, the generated-content checks and SchemaCompat). TestAcc, ExampleTests,
+# PairwiseTest and UpgradeTest (cap 45 minutes) run the dind harness (each brings it up and down through test/harness/Invoke-E2E.ps1); Release builds the release
 # artifacts and never tags, pushes or publishes. No gate may be a manual (underscore) task: ManualTaskCheck, in the
 # default task, fails if one is.
 $PreReleaseTasks = @(
@@ -40,6 +40,7 @@ $PreReleaseTasks = @(
     'TestAcc'
     'ExampleTests'
     'PairwiseTest'
+    'UpgradeTest'
     'Release'
 )
 

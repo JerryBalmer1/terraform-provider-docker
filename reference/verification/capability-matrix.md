@@ -13,7 +13,7 @@ A `yes` is a claim from docs until the verified column is filled.
 | types/ephemeral-resources | 4 | 4 | 0 | 0 | 0 |
 | types/list-resources | 8 | 8 | 0 | 0 | 0 |
 | types/functions | 4 | 4 | 0 | 0 | 0 |
-| connect | 18 | 2 | 0 | 7 | 0 |
+| connect | 20 | 3 | 0 | 7 | 0 |
 | auth | 6 | 2 | 0 | 1 | 0 |
 | container | 11 | 2 | 0 | 3 | 0 |
 | image | 5 | 1 | 0 | 4 | 0 |
@@ -213,7 +213,7 @@ A `yes` is a claim from docs until the verified column is filled.
 </details>
 
 <details>
-<summary><b>connect</b> (18 rows)</summary>
+<summary><b>connect</b> (20 rows)</summary>
 
 | does it do this? | JerryBalmer1/docker | kreuzwerker/docker | evidence | how to verify | verified (date + how) |
 |---|---|---|---|---|---|
@@ -230,6 +230,8 @@ A `yes` is a claim from docs until the verified column is filled.
 | Rootless Docker | unverified | unverified | neither repo documents or tests it | docker:dind-rootless image in the harness |   |
 | Podman socket (Docker-compatible API) | unverified | no | mine: docs never mention podman. kz: open PR #495 'Support podman' since 2022-12, 6 of 11 tasks | podman system service in WSL, point host at it |   |
 | Finds the Docker or Podman socket when no host is set | yes | no | mine: rootless Docker, rootless Podman, /var/run/docker.sock, /run/podman/podman.sock (Windows: Docker Desktop pipe, Podman machine pipe); the answering socket is reported on docker_version. kz: fixed default only | Linux container with only $XDG_RUNTIME_DIR/docker.sock present and no host configured |   |
+| Windows detection picks the Docker Desktop pipe (real pipe) | yes | no | mine: no host, DOCKER_HOST or context on Windows; docker_version reports the docker_engine pipe and the rule that chose it | TF_ACC_NPIPE=1 TestAccNpipeDetect |   |
+| Upgrade from the last release (0.3.0) with an empty plan | yes | unverified | mine: apply with the released provider from the public registry, switch to the working-tree build, plan must be empty, destroy clean | Invoke-Build UpgradeTest |   |
 | SSH server that has only an ed25519 host key | yes | unverified | mine: known_hosts decides which host key algorithm is offered first, as OpenSSH does | SELinux VM whose sshd offers only ed25519 |   |
 | Linux client end to end (provider and Terraform on Linux) | yes | unverified | mine: LinuxClientMatrix runs the smoke set from a Linux container on the harness network | Invoke-Build LinuxClientMatrix |   |
 | SELinux-enforcing host (bind mounts with :z/:Z) | unverified | unverified | both document relabel options, neither tests on an enforcing host | Fedora or Rocky VM |   |

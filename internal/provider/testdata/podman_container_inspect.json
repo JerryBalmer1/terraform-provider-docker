@@ -1,0 +1,39 @@
+{
+  "Id": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "Name": "/podman-app",
+  "Image": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "State": {"Running": true},
+  "Config": {
+    "Image": "docker.io/library/busybox:1.36",
+    "Hostname": "0123456789ab",
+    "WorkingDir": "/",
+    "StopSignal": "15",
+    "Cmd": ["sleep", "3600"],
+    "Env": [
+      "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "FOO=bar",
+      "container=podman",
+      "HOME=/root",
+      "HOSTNAME=0123456789ab"
+    ],
+    "Labels": {"app": "demo"}
+  },
+  "HostConfig": {
+    "NetworkMode": "bridge",
+    "PidMode": "private",
+    "UTSMode": "private",
+    "Annotations": {
+      "io.podman.annotations.autoremove": "FALSE",
+      "io.podman.annotations.init": "FALSE",
+      "io.podman.annotations.privileged": "FALSE",
+      "io.podman.annotations.publish-all": "FALSE",
+      "org.opencontainers.image.stopSignal": "15"
+    },
+    "PortBindings": {
+      "80/tcp": [{"HostIp": "0.0.0.0", "HostPort": "43210"}],
+      "8080/tcp": [{"HostIp": "127.0.0.1", "HostPort": "8081"}]
+    },
+    "Tmpfs": {"/scratch": "rw,noexec,nosuid,nodev,size=1048576,mode=1777"}
+  },
+  "NetworkSettings": {"Networks": {"podman": {}}}
+}
