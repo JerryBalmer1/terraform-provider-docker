@@ -145,16 +145,16 @@ $RefVerifyCache = Join-Path $TpdWork 'reference-verify'
 # Skip: locally generated content with no upstream.
 # Each Sha must also appear in reference/SOURCES.md, so the two cannot drift apart.
 $ReferenceSources = @(
-    @{ Name = 'moby'; Url = 'https://github.com/moby/moby'; Sha = '14ebc602124e280ef4ae3e1a8e688dac1255baa6'; Local = 'engine-api'; Exclude = @('docs.docker.com-v1.56.yaml') }
-    @{ Name = 'compose-spec'; Url = 'https://github.com/compose-spec/compose-spec'; Sha = '3a4a6995e4a971f6173dff9130cb3e38e6738651'; Local = 'compose-spec'; Exclude = @('compose-go-embedded.json') }
-    @{ Name = 'compose-go'; Url = 'https://github.com/compose-spec/compose-go'; Sha = 'ddbe099a5404149d75fe774b30de7bd0befd3bd3'; Files = @{ 'compose-spec/compose-go-embedded.json' = 'schema/compose-spec.json' } }
-    @{ Name = 'compose'; Url = 'https://github.com/docker/compose'; Sha = 'fb1fd129f86828359335477f82821525201d4a8c'; Local = 'compose-cli' }
-    @{ Name = 'docker-cli'; Url = 'https://github.com/docker/cli'; Sha = '5457199aa57c45e990c59c89cab5f02b817238d7'; Local = 'docker-cli' }
+    @{ Name = 'moby'; Url = 'https://github.com/moby/moby'; Sha = '715acecd6f7e80c326035557d7047f2e27cb5db4'; Local = 'engine-api'; Exclude = @('docs.docker.com-v1.57.yaml') }
+    @{ Name = 'compose-spec'; Url = 'https://github.com/compose-spec/compose-spec'; Sha = '6b3a2a93e77c30ded1aa8264307e74d1208a6eae'; Local = 'compose-spec'; Exclude = @('compose-go-embedded.json') }
+    @{ Name = 'compose-go'; Url = 'https://github.com/compose-spec/compose-go'; Sha = '99e28cfd01de2aeee6c1a1d0b93618f3a4d6afe0'; Files = @{ 'compose-spec/compose-go-embedded.json' = 'schema/compose-spec.json' } }
+    @{ Name = 'compose'; Url = 'https://github.com/docker/compose'; Sha = '60046ef6022f64924562cb01806aaee0353ea5a1'; Local = 'compose-cli' }
+    @{ Name = 'docker-cli'; Url = 'https://github.com/docker/cli'; Sha = '57d3ebd50e85d419aea23dcbab0d012e0863e930'; Local = 'docker-cli' }
     @{ Name = 'buildkit'; Url = 'https://github.com/moby/buildkit'; Sha = 'f55949dea4f03bb9d85b73e9afc9a609291289db'; Local = 'dockerfile' }
-    @{ Name = 'buildx'; Url = 'https://github.com/docker/buildx'; Sha = '3c4cbd35852fc1a476923627a780a7836c28b654'; Local = 'buildx' }
+    @{ Name = 'buildx'; Url = 'https://github.com/docker/buildx'; Sha = '334b63fe2bb0f0e89a8fd067704a0d113f57ec25'; Local = 'buildx' }
 )
 $ReferenceSha256 = @{
-    'engine-api/docs.docker.com-v1.56.yaml' = '00ccd7d2e6e0b7a943ac0067007d181d723b2513ef1f6af3b6b54145314a6fa7'
+    'engine-api/docs.docker.com-v1.57.yaml' = 'f66511e393c9f21f037ab09dae2c0e5a10bdd5c9fc3a26d22e06035df68e9ac1'
     'hub/docs.docker.com-hub-latest.yaml'   = '7c280db399f81e7eaaf40c86b7cdfd9317c819b7589353e3a26e78d6a5a8d373'
 }
 $ReferenceSkip = @('.gitattributes', 'help/')

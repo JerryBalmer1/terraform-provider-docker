@@ -2,7 +2,7 @@
   "lane": "Z2",
   "notes": [
     "All CLI items are client-side (cli_only=true): `docker compose` composes Engine API calls selected by com.docker.compose.* labels; summaries name the calls.",
-    "The provider pins compose-go v2.16.2. Its embedded schema (upstream/compose-spec/compose-go-embedded.json) differs from compose-spec main only in: container_spec mem_limit, memswap_limit, shm_size typed number|string (spec: integer|string), and no jobs.*.extends (Compose NEXT). It already has jobs, models, include, schedule.",
+    "The provider pins compose-go v2.18.0. Its embedded schema (upstream/compose-spec/compose-go-embedded.json) is, as parsed JSON, identical to compose-spec main (the number|string typing of container_spec mem_limit, memswap_limit, shm_size and the missing jobs.*.extends of v2.18.0 are gone). It has jobs, models, include, schedule.",
     "Spec items handled by docker_compose use name docker_compose (kind resource) rather than inventing per-element types; splitting is a naming question.",
     "docker_compose silently ignores top-level jobs (no warning) and warns on models; worth a TODO even without new types.",
     "docker_stack is HCL-native (service blocks), not compose-file driven; docker_compose mode=swarm is the compose-file path to a stack. tools/compose2stack is a one-shot converter, not a Terraform type.",
@@ -1241,7 +1241,7 @@
       ],
       "min_api": null,
       "cli_only": true,
-      "skip_reason": "client version only; provider embeds compose-go v2.16.2"
+      "skip_reason": "client version only; provider embeds compose-go v2.18.0"
     },
     {
       "id": "compose:cli-ps",

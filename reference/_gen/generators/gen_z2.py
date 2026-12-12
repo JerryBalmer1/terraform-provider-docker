@@ -81,7 +81,7 @@ add(id="compose:jobs", kind="resource", name="docker_compose",
     summary="jobs: run-to-completion containers with manual or scheduled triggers (Compose NEXT).",
     sources=sch("#/properties/jobs") + sch("#/$defs/job") + sch("#/$defs/schedule") + [doc("jobs.md", "#jobs-top-level-element"), doc("jobs.md", "#triggers")],
     status="missing", existing=[DC],
-    status_note="compose-go v2.16.2 parses jobs (Project.Jobs) but docker_compose never reads them: silently ignored, not even warned. Scheduled triggers need a scheduler outside Terraform; manual runs map to the proposed docker_compose_run action. The embedded compose-go schema lacks jobs.*.extends.")
+    status_note="compose-go v2.18.0 parses jobs (Project.Jobs) but docker_compose never reads them: silently ignored, not even warned. Scheduled triggers need a scheduler outside Terraform; manual runs map to the proposed docker_compose_run action. The embedded compose-go schema lacks jobs.*.extends.")
 add(id="compose:include", kind="resource", name="docker_compose",
     summary="include: pull other compose files (with own project_directory/env_file) into the model.",
     sources=sch("#/properties/include") + sch("#/$defs/include") + [doc("14-include.md", "#include")],
@@ -187,7 +187,7 @@ c("watch", "skip", None, "Watch build context and sync/rebuild/restart on change
 c("attach", "skip", None, "Attach stdio to a service container.", "n/a", skip="interactive attach stream")
 c("events", "skip", None, "Stream real-time container events.", "n/a", skip="streaming")
 c("stats", "skip", None, "Live stream of container resource usage.", "n/a", skip="streaming (a --no-stream snapshot could be a data source later)")
-c("version", "skip", None, "Show compose version.", "n/a", skip="client version only; provider embeds compose-go v2.16.2")
+c("version", "skip", None, "Show compose version.", "n/a", skip="client version only; provider embeds compose-go v2.18.0")
 c("ps", "data_source", "docker_compose_containers", "List containers of a project. Engine: GET /containers/json with com.docker.compose.project label filter.", "partial",
   [DC, "data.docker_containers (data source)", "list.docker_container (list resource)"],
   note="docker_compose.services gives container IDs for managed projects; docker_containers can filter by label for others.",
@@ -223,7 +223,7 @@ c("bridge_transformations_list", "skip", None, "List transformation images.", "n
 
 notes = [
     "All CLI items are client-side (cli_only=true): `docker compose` composes Engine API calls selected by com.docker.compose.* labels; summaries name the calls.",
-    "The provider pins compose-go v2.16.2. Its embedded schema (upstream/compose-spec/compose-go-embedded.json) differs from compose-spec main only in: container_spec mem_limit, memswap_limit, shm_size typed number|string (spec: integer|string), and no jobs.*.extends (Compose NEXT). It already has jobs, models, include, schedule.",
+    "The provider pins compose-go v2.18.0. Its embedded schema (upstream/compose-spec/compose-go-embedded.json) is, as parsed JSON, identical to compose-spec main (the number|string typing of container_spec mem_limit, memswap_limit, shm_size and the missing jobs.*.extends of v2.18.0 are gone). It has jobs, models, include, schedule.",
     "Spec items handled by docker_compose use name docker_compose (kind resource) rather than inventing per-element types; splitting is a naming question.",
     "docker_compose silently ignores top-level jobs (no warning) and warns on models; worth a TODO even without new types.",
     "docker_stack is HCL-native (service blocks), not compose-file driven; docker_compose mode=swarm is the compose-file path to a stack. tools/compose2stack is a one-shot converter, not a Terraform type.",

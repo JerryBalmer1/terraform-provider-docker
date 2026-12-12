@@ -157,7 +157,8 @@ func pinsFrom(text string, srcs []source) (map[string]pin, error) {
 	pins := map[string]pin{}
 	for _, r := range rows {
 		// harness rows pin tooling (Terraform, Podman, govulncheck), checked by PinCheck; they have no upstream surface to diff.
-		matched := r.URL == localRow || r.Kind == "harness"
+		// go-dep rows pin a Go module through go.mod / go.sum (VulnCheck and go.sum cover it).
+		matched := r.URL == localRow || r.Kind == "harness" || r.Kind == "go-dep"
 		for _, s := range srcs {
 			if !strings.Contains(r.URL, s.RowKey) {
 				continue

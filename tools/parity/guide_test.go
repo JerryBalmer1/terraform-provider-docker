@@ -53,6 +53,26 @@ func TestGuideTemplate(t *testing.T) {
 	}
 }
 
+func TestGuideDeliberateDifferences(t *testing.T) {
+	out := GuideTemplate(RenamesDoc{})
+	i := strings.Index(out, "## Deliberate differences from kreuzwerker/docker")
+	j := strings.Index(out, "## Attribute mapping")
+	if i < 0 || j < i {
+		t.Fatalf("section missing or after Attribute mapping (%d, %d)", i, j)
+	}
+	sec := out[i:j]
+	for _, s := range []string{"`data_raw`", "base64encode", "`data_wo`", "`destroy_grace_seconds`", "`stop_timeout`",
+		"`timeouts` block", "`wait_timeout`", "buildx as the default builder", "`build.builder`", "Azure ACR", "`registry_auth`",
+		"Empty environment variable keys"} {
+		if !strings.Contains(sec, s) {
+			t.Errorf("deliberate differences lacks %q", s)
+		}
+	}
+	if n := strings.Count(sec, "\n**"); n != 6 {
+		t.Errorf("want 6 differences, got %d", n)
+	}
+}
+
 func TestRunGuide(t *testing.T) {
 	dir := t.TempDir()
 	ren := allMappedRenames(t, dir)

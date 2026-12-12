@@ -13,23 +13,23 @@ import (
 
 // contractPins are the inventory pins (reference/SOURCES.md), verbatim.
 var contractPins = map[string]string{
-	"buildx":       "v0.38.2 @ 3c4cbd35852fc1a476923627a780a7836c28b654",
-	"compose_cli":  "v5.7.1 @ fb1fd129f86828359335477f82821525201d4a8c",
-	"compose_go":   "v2.16.2 @ ddbe099a5404149d75fe774b30de7bd0befd3bd3",
-	"compose_spec": "main @ 3a4a6995e4a971f6173dff9130cb3e38e6738651",
-	"docker_cli":   "v29.9.3 @ 5457199aa57c45e990c59c89cab5f02b817238d7",
+	"buildx":       "v0.39.1 @ 334b63fe2bb0f0e89a8fd067704a0d113f57ec25",
+	"compose_cli":  "v5.8.1 @ 60046ef6022f64924562cb01806aaee0353ea5a1",
+	"compose_go":   "v2.18.0 @ 99e28cfd01de2aeee6c1a1d0b93618f3a4d6afe0",
+	"compose_spec": "main @ 6b3a2a93e77c30ded1aa8264307e74d1208a6eae",
+	"docker_cli":   "v29.10.2 @ 57d3ebd50e85d419aea23dcbab0d012e0863e930",
 	"dockerfile":   "dockerfile/1.29.0 @ f55949dea4f03bb9d85b73e9afc9a609291289db",
-	"engine_api":   "1.56 (moby api/v1.56.1 @ 14ebc602124e280ef4ae3e1a8e688dac1255baa6)",
+	"engine_api":   "1.57 (moby api/v1.57.1 @ 715acecd6f7e80c326035557d7047f2e27cb5db4)",
 }
 
 // Version values derived from the pins (see PinVersion in tools/contractgen).
 const (
 	// contractComposeSpecVersion is compose_spec_version.
-	contractComposeSpecVersion = "main@3a4a699"
+	contractComposeSpecVersion = "main@6b3a2a9"
 	// contractComposeGoVersion is compose_go_version.
-	contractComposeGoVersion = "v2.16.2"
+	contractComposeGoVersion = "v2.18.0"
 	// contractBuildxVersion is buildx_version.
-	contractBuildxVersion = "v0.38.2"
+	contractBuildxVersion = "v0.39.1"
 	// contractDockerfileDefaultSyntax is dockerfile_syntax when a Dockerfile has no # syntax= line.
 	contractDockerfileDefaultSyntax = "docker/dockerfile:1.29.0"
 )
@@ -9155,6 +9155,235 @@ var contractItems = map[string]*contractItem{
 					}},
 					{Name: "last_execution", Upstream: "LastExecution", TFType: "string"},
 				}},
+				{Name: "previous_spec", Upstream: "PreviousSpec", TFType: "object({...})", Fields: []contractField{
+					{Name: "endpoint_spec", Upstream: "EndpointSpec", TFType: "object({...})", Fields: []contractField{
+						{Name: "mode", Upstream: "Mode", TFType: "string"},
+						{Name: "ports", Upstream: "Ports", TFType: "list(object({...}))", Fields: []contractField{
+							{Name: "name", Upstream: "Name", TFType: "string"},
+							{Name: "protocol", Upstream: "Protocol", TFType: "string"},
+							{Name: "publish_mode", Upstream: "PublishMode", TFType: "string"},
+							{Name: "published_port", Upstream: "PublishedPort", TFType: "number"},
+							{Name: "target_port", Upstream: "TargetPort", TFType: "number"},
+						}},
+					}},
+					{Name: "labels", Upstream: "Labels", TFType: "map(string)"},
+					{Name: "mode", Upstream: "Mode", TFType: "object({...})", Fields: []contractField{
+						{Name: "global", Upstream: "Global", TFType: "dynamic"},
+						{Name: "global_job", Upstream: "GlobalJob", TFType: "dynamic"},
+						{Name: "replicated", Upstream: "Replicated", TFType: "object({...})", Fields: []contractField{
+							{Name: "replicas", Upstream: "Replicas", TFType: "number"},
+						}},
+						{Name: "replicated_job", Upstream: "ReplicatedJob", TFType: "object({...})", Fields: []contractField{
+							{Name: "max_concurrent", Upstream: "MaxConcurrent", TFType: "number"},
+							{Name: "total_completions", Upstream: "TotalCompletions", TFType: "number"},
+						}},
+					}},
+					{Name: "name", Upstream: "Name", TFType: "string"},
+					{Name: "networks", Upstream: "Networks", TFType: "list(object({...}))", Fields: []contractField{
+						{Name: "aliases", Upstream: "Aliases", TFType: "list(string)"},
+						{Name: "driver_opts", Upstream: "DriverOpts", TFType: "map(string)"},
+						{Name: "target", Upstream: "Target", TFType: "string"},
+					}},
+					{Name: "rollback_config", Upstream: "RollbackConfig", TFType: "object({...})", Fields: []contractField{
+						{Name: "delay", Upstream: "Delay", TFType: "number"},
+						{Name: "failure_action", Upstream: "FailureAction", TFType: "string"},
+						{Name: "max_failure_ratio", Upstream: "MaxFailureRatio", TFType: "number"},
+						{Name: "monitor", Upstream: "Monitor", TFType: "number"},
+						{Name: "order", Upstream: "Order", TFType: "string"},
+						{Name: "parallelism", Upstream: "Parallelism", TFType: "number"},
+					}},
+					{Name: "task_template", Upstream: "TaskTemplate", TFType: "object({...})", Fields: []contractField{
+						{Name: "container_spec", Upstream: "ContainerSpec", TFType: "object({...})", Fields: []contractField{
+							{Name: "args", Upstream: "Args", TFType: "list(string)"},
+							{Name: "capability_add", Upstream: "CapabilityAdd", TFType: "list(string)"},
+							{Name: "capability_drop", Upstream: "CapabilityDrop", TFType: "list(string)"},
+							{Name: "command", Upstream: "Command", TFType: "list(string)"},
+							{Name: "configs", Upstream: "Configs", TFType: "list(object({...}))", Fields: []contractField{
+								{Name: "config_id", Upstream: "ConfigID", TFType: "string"},
+								{Name: "config_name", Upstream: "ConfigName", TFType: "string"},
+								{Name: "file", Upstream: "File", TFType: "object({...})", Fields: []contractField{
+									{Name: "gid", Upstream: "GID", TFType: "string"},
+									{Name: "mode", Upstream: "Mode", TFType: "number"},
+									{Name: "name", Upstream: "Name", TFType: "string"},
+									{Name: "uid", Upstream: "UID", TFType: "string"},
+								}},
+								{Name: "runtime", Upstream: "Runtime", TFType: "dynamic"},
+							}},
+							{Name: "dns_config", Upstream: "DNSConfig", TFType: "object({...})", Fields: []contractField{
+								{Name: "nameservers", Upstream: "Nameservers", TFType: "list(string)"},
+								{Name: "options", Upstream: "Options", TFType: "list(string)"},
+								{Name: "search", Upstream: "Search", TFType: "list(string)"},
+							}},
+							{Name: "dir", Upstream: "Dir", TFType: "string"},
+							{Name: "env", Upstream: "Env", TFType: "list(string)", Sensitive: true},
+							{Name: "groups", Upstream: "Groups", TFType: "list(string)"},
+							{Name: "healthcheck", Upstream: "Healthcheck", TFType: "object({...})", Fields: []contractField{
+								{Name: "interval", Upstream: "Interval", TFType: "number"},
+								{Name: "retries", Upstream: "Retries", TFType: "number"},
+								{Name: "start_interval", Upstream: "StartInterval", TFType: "number"},
+								{Name: "start_period", Upstream: "StartPeriod", TFType: "number"},
+								{Name: "test", Upstream: "Test", TFType: "list(string)"},
+								{Name: "timeout", Upstream: "Timeout", TFType: "number"},
+							}},
+							{Name: "hostname", Upstream: "Hostname", TFType: "string"},
+							{Name: "hosts", Upstream: "Hosts", TFType: "list(string)"},
+							{Name: "image", Upstream: "Image", TFType: "string"},
+							{Name: "init", Upstream: "Init", TFType: "bool"},
+							{Name: "isolation", Upstream: "Isolation", TFType: "string"},
+							{Name: "labels", Upstream: "Labels", TFType: "map(string)"},
+							{Name: "mounts", Upstream: "Mounts", TFType: "list(object({...}))", Fields: []contractField{
+								{Name: "bind_options", Upstream: "BindOptions", TFType: "object({...})", Fields: []contractField{
+									{Name: "create_mountpoint", Upstream: "CreateMountpoint", TFType: "bool"},
+									{Name: "non_recursive", Upstream: "NonRecursive", TFType: "bool"},
+									{Name: "propagation", Upstream: "Propagation", TFType: "string"},
+									{Name: "read_only_force_recursive", Upstream: "ReadOnlyForceRecursive", TFType: "bool"},
+									{Name: "read_only_non_recursive", Upstream: "ReadOnlyNonRecursive", TFType: "bool"},
+								}},
+								{Name: "consistency", Upstream: "Consistency", TFType: "string"},
+								{Name: "image_options", Upstream: "ImageOptions", TFType: "object({...})", Fields: []contractField{
+									{Name: "subpath", Upstream: "Subpath", TFType: "string"},
+								}},
+								{Name: "read_only", Upstream: "ReadOnly", TFType: "bool"},
+								{Name: "source", Upstream: "Source", TFType: "string"},
+								{Name: "target", Upstream: "Target", TFType: "string"},
+								{Name: "tmpfs_options", Upstream: "TmpfsOptions", TFType: "object({...})", Fields: []contractField{
+									{Name: "mode", Upstream: "Mode", TFType: "number"},
+									{Name: "options", Upstream: "Options", TFType: "list(list(string))"},
+									{Name: "size_bytes", Upstream: "SizeBytes", TFType: "number"},
+								}},
+								{Name: "type", Upstream: "Type", TFType: "string"},
+								{Name: "volume_options", Upstream: "VolumeOptions", TFType: "object({...})", Fields: []contractField{
+									{Name: "driver_config", Upstream: "DriverConfig", TFType: "object({...})", Fields: []contractField{
+										{Name: "name", Upstream: "Name", TFType: "string"},
+										{Name: "options", Upstream: "Options", TFType: "map(string)"},
+									}},
+									{Name: "labels", Upstream: "Labels", TFType: "map(string)"},
+									{Name: "no_copy", Upstream: "NoCopy", TFType: "bool"},
+									{Name: "subpath", Upstream: "Subpath", TFType: "string"},
+								}},
+							}},
+							{Name: "oom_score_adj", Upstream: "OomScoreAdj", TFType: "number"},
+							{Name: "open_stdin", Upstream: "OpenStdin", TFType: "bool"},
+							{Name: "privileges", Upstream: "Privileges", TFType: "object({...})", Fields: []contractField{
+								{Name: "app_armor", Upstream: "AppArmor", TFType: "object({...})", Fields: []contractField{
+									{Name: "mode", Upstream: "Mode", TFType: "string"},
+								}},
+								{Name: "credential_spec", Upstream: "CredentialSpec", TFType: "object({...})", Fields: []contractField{
+									{Name: "config", Upstream: "Config", TFType: "string"},
+									{Name: "file", Upstream: "File", TFType: "string"},
+									{Name: "registry", Upstream: "Registry", TFType: "string"},
+								}},
+								{Name: "no_new_privileges", Upstream: "NoNewPrivileges", TFType: "bool"},
+								{Name: "selinux_context", Upstream: "SELinuxContext", TFType: "object({...})", Fields: []contractField{
+									{Name: "disable", Upstream: "Disable", TFType: "bool"},
+									{Name: "level", Upstream: "Level", TFType: "string"},
+									{Name: "role", Upstream: "Role", TFType: "string"},
+									{Name: "type", Upstream: "Type", TFType: "string"},
+									{Name: "user", Upstream: "User", TFType: "string"},
+								}},
+								{Name: "seccomp", Upstream: "Seccomp", TFType: "object({...})", Fields: []contractField{
+									{Name: "mode", Upstream: "Mode", TFType: "string"},
+									{Name: "profile", Upstream: "Profile", TFType: "string"},
+								}},
+							}},
+							{Name: "read_only", Upstream: "ReadOnly", TFType: "bool"},
+							{Name: "secrets", Upstream: "Secrets", TFType: "list(object({...}))", Fields: []contractField{
+								{Name: "file", Upstream: "File", TFType: "object({...})", Fields: []contractField{
+									{Name: "gid", Upstream: "GID", TFType: "string"},
+									{Name: "mode", Upstream: "Mode", TFType: "number"},
+									{Name: "name", Upstream: "Name", TFType: "string"},
+									{Name: "uid", Upstream: "UID", TFType: "string"},
+								}},
+								{Name: "secret_id", Upstream: "SecretID", TFType: "string"},
+								{Name: "secret_name", Upstream: "SecretName", TFType: "string"},
+							}},
+							{Name: "stop_grace_period", Upstream: "StopGracePeriod", TFType: "number"},
+							{Name: "stop_signal", Upstream: "StopSignal", TFType: "string"},
+							{Name: "sysctls", Upstream: "Sysctls", TFType: "map(string)"},
+							{Name: "tty", Upstream: "TTY", TFType: "bool"},
+							{Name: "ulimits", Upstream: "Ulimits", TFType: "list(object({...}))", Fields: []contractField{
+								{Name: "hard", Upstream: "Hard", TFType: "number"},
+								{Name: "name", Upstream: "Name", TFType: "string"},
+								{Name: "soft", Upstream: "Soft", TFType: "number"},
+							}},
+							{Name: "user", Upstream: "User", TFType: "string"},
+						}},
+						{Name: "force_update", Upstream: "ForceUpdate", TFType: "number"},
+						{Name: "log_driver", Upstream: "LogDriver", TFType: "object({...})", Fields: []contractField{
+							{Name: "name", Upstream: "Name", TFType: "string"},
+							{Name: "options", Upstream: "Options", TFType: "map(string)"},
+						}},
+						{Name: "network_attachment_spec", Upstream: "NetworkAttachmentSpec", TFType: "object({...})", Fields: []contractField{
+							{Name: "container_id", Upstream: "ContainerID", TFType: "string"},
+						}},
+						{Name: "networks", Upstream: "Networks", TFType: "list(object({...}))", Fields: []contractField{
+							{Name: "aliases", Upstream: "Aliases", TFType: "list(string)"},
+							{Name: "driver_opts", Upstream: "DriverOpts", TFType: "map(string)"},
+							{Name: "target", Upstream: "Target", TFType: "string"},
+						}},
+						{Name: "placement", Upstream: "Placement", TFType: "object({...})", Fields: []contractField{
+							{Name: "constraints", Upstream: "Constraints", TFType: "list(string)"},
+							{Name: "max_replicas", Upstream: "MaxReplicas", TFType: "number"},
+							{Name: "platforms", Upstream: "Platforms", TFType: "list(object({...}))", Fields: []contractField{
+								{Name: "architecture", Upstream: "Architecture", TFType: "string"},
+								{Name: "os", Upstream: "OS", TFType: "string"},
+							}},
+							{Name: "preferences", Upstream: "Preferences", TFType: "list(object({...}))", Fields: []contractField{
+								{Name: "spread", Upstream: "Spread", TFType: "object({...})", Fields: []contractField{
+									{Name: "spread_descriptor", Upstream: "SpreadDescriptor", TFType: "string"},
+								}},
+							}},
+						}},
+						{Name: "plugin_spec", Upstream: "PluginSpec", TFType: "object({...})", Fields: []contractField{
+							{Name: "disabled", Upstream: "Disabled", TFType: "bool"},
+							{Name: "name", Upstream: "Name", TFType: "string"},
+							{Name: "plugin_privilege", Upstream: "PluginPrivilege", TFType: "list(object({...}))", Fields: []contractField{
+								{Name: "description", Upstream: "Description", TFType: "string"},
+								{Name: "name", Upstream: "Name", TFType: "string"},
+								{Name: "value", Upstream: "Value", TFType: "list(string)"},
+							}},
+							{Name: "remote", Upstream: "Remote", TFType: "string"},
+						}},
+						{Name: "resources", Upstream: "Resources", TFType: "object({...})", Fields: []contractField{
+							{Name: "limits", Upstream: "Limits", TFType: "object({...})", Fields: []contractField{
+								{Name: "memory_bytes", Upstream: "MemoryBytes", TFType: "number"},
+								{Name: "nano_cpus", Upstream: "NanoCPUs", TFType: "number"},
+								{Name: "pids", Upstream: "Pids", TFType: "number"},
+							}},
+							{Name: "memory_swappiness", Upstream: "MemorySwappiness", TFType: "number"},
+							{Name: "reservations", Upstream: "Reservations", TFType: "object({...})", Fields: []contractField{
+								{Name: "generic_resources", Upstream: "GenericResources", TFType: "list(object({...}))", Fields: []contractField{
+									{Name: "discrete_resource_spec", Upstream: "DiscreteResourceSpec", TFType: "object({...})", Fields: []contractField{
+										{Name: "kind", Upstream: "Kind", TFType: "string"},
+										{Name: "value", Upstream: "Value", TFType: "number"},
+									}},
+									{Name: "named_resource_spec", Upstream: "NamedResourceSpec", TFType: "object({...})", Fields: []contractField{
+										{Name: "kind", Upstream: "Kind", TFType: "string"},
+										{Name: "value", Upstream: "Value", TFType: "string"},
+									}},
+								}},
+								{Name: "memory_bytes", Upstream: "MemoryBytes", TFType: "number"},
+								{Name: "nano_cpus", Upstream: "NanoCPUs", TFType: "number"},
+							}},
+							{Name: "swap_bytes", Upstream: "SwapBytes", TFType: "number"},
+						}},
+						{Name: "restart_policy", Upstream: "RestartPolicy", TFType: "object({...})", Fields: []contractField{
+							{Name: "condition", Upstream: "Condition", TFType: "string"},
+							{Name: "delay", Upstream: "Delay", TFType: "number"},
+							{Name: "max_attempts", Upstream: "MaxAttempts", TFType: "number"},
+							{Name: "window", Upstream: "Window", TFType: "number"},
+						}},
+						{Name: "runtime", Upstream: "Runtime", TFType: "string"},
+					}},
+					{Name: "update_config", Upstream: "UpdateConfig", TFType: "object({...})", Fields: []contractField{
+						{Name: "delay", Upstream: "Delay", TFType: "number"},
+						{Name: "failure_action", Upstream: "FailureAction", TFType: "string"},
+						{Name: "max_failure_ratio", Upstream: "MaxFailureRatio", TFType: "number"},
+						{Name: "monitor", Upstream: "Monitor", TFType: "number"},
+						{Name: "order", Upstream: "Order", TFType: "string"},
+						{Name: "parallelism", Upstream: "Parallelism", TFType: "number"},
+					}},
+				}},
 			}},
 			{Name: "content_sha256", Category: "hash", TFType: "string", Sensitive: false, KnownAfterApply: true, Description: "SHA-256 (hex) of inspect_json, the raw Engine response: it changes whenever runtime state changes (State, health log, timestamps, PIDs, daemon-assigned addresses), not only the configuration. Watch config_sha256 to react to configuration changes.", HashOf: "inspect_json"},
 			{Name: "config_sha256", Category: "hash", TFType: "string", Sensitive: false, KnownAfterApply: true, Description: "SHA-256 (hex) of the configuration part of inspect_json only (Spec; never State, timestamps, PIDs, health logs or daemon-assigned addresses), as canonical JSON. Stable across reads of an unchanged object; the hash a downstream consumer should watch.", HashOf: "inspect_json"},
@@ -9454,6 +9683,235 @@ var contractItems = map[string]*contractItem{
 						{Name: "index", Upstream: "Index", TFType: "number"},
 					}},
 					{Name: "last_execution", Upstream: "LastExecution", TFType: "string"},
+				}},
+				{Name: "previous_spec", Upstream: "PreviousSpec", TFType: "object({...})", Fields: []contractField{
+					{Name: "endpoint_spec", Upstream: "EndpointSpec", TFType: "object({...})", Fields: []contractField{
+						{Name: "mode", Upstream: "Mode", TFType: "string"},
+						{Name: "ports", Upstream: "Ports", TFType: "list(object({...}))", Fields: []contractField{
+							{Name: "name", Upstream: "Name", TFType: "string"},
+							{Name: "protocol", Upstream: "Protocol", TFType: "string"},
+							{Name: "publish_mode", Upstream: "PublishMode", TFType: "string"},
+							{Name: "published_port", Upstream: "PublishedPort", TFType: "number"},
+							{Name: "target_port", Upstream: "TargetPort", TFType: "number"},
+						}},
+					}},
+					{Name: "labels", Upstream: "Labels", TFType: "map(string)"},
+					{Name: "mode", Upstream: "Mode", TFType: "object({...})", Fields: []contractField{
+						{Name: "global", Upstream: "Global", TFType: "dynamic"},
+						{Name: "global_job", Upstream: "GlobalJob", TFType: "dynamic"},
+						{Name: "replicated", Upstream: "Replicated", TFType: "object({...})", Fields: []contractField{
+							{Name: "replicas", Upstream: "Replicas", TFType: "number"},
+						}},
+						{Name: "replicated_job", Upstream: "ReplicatedJob", TFType: "object({...})", Fields: []contractField{
+							{Name: "max_concurrent", Upstream: "MaxConcurrent", TFType: "number"},
+							{Name: "total_completions", Upstream: "TotalCompletions", TFType: "number"},
+						}},
+					}},
+					{Name: "name", Upstream: "Name", TFType: "string"},
+					{Name: "networks", Upstream: "Networks", TFType: "list(object({...}))", Fields: []contractField{
+						{Name: "aliases", Upstream: "Aliases", TFType: "list(string)"},
+						{Name: "driver_opts", Upstream: "DriverOpts", TFType: "map(string)"},
+						{Name: "target", Upstream: "Target", TFType: "string"},
+					}},
+					{Name: "rollback_config", Upstream: "RollbackConfig", TFType: "object({...})", Fields: []contractField{
+						{Name: "delay", Upstream: "Delay", TFType: "number"},
+						{Name: "failure_action", Upstream: "FailureAction", TFType: "string"},
+						{Name: "max_failure_ratio", Upstream: "MaxFailureRatio", TFType: "number"},
+						{Name: "monitor", Upstream: "Monitor", TFType: "number"},
+						{Name: "order", Upstream: "Order", TFType: "string"},
+						{Name: "parallelism", Upstream: "Parallelism", TFType: "number"},
+					}},
+					{Name: "task_template", Upstream: "TaskTemplate", TFType: "object({...})", Fields: []contractField{
+						{Name: "container_spec", Upstream: "ContainerSpec", TFType: "object({...})", Fields: []contractField{
+							{Name: "args", Upstream: "Args", TFType: "list(string)"},
+							{Name: "capability_add", Upstream: "CapabilityAdd", TFType: "list(string)"},
+							{Name: "capability_drop", Upstream: "CapabilityDrop", TFType: "list(string)"},
+							{Name: "command", Upstream: "Command", TFType: "list(string)"},
+							{Name: "configs", Upstream: "Configs", TFType: "list(object({...}))", Fields: []contractField{
+								{Name: "config_id", Upstream: "ConfigID", TFType: "string"},
+								{Name: "config_name", Upstream: "ConfigName", TFType: "string"},
+								{Name: "file", Upstream: "File", TFType: "object({...})", Fields: []contractField{
+									{Name: "gid", Upstream: "GID", TFType: "string"},
+									{Name: "mode", Upstream: "Mode", TFType: "number"},
+									{Name: "name", Upstream: "Name", TFType: "string"},
+									{Name: "uid", Upstream: "UID", TFType: "string"},
+								}},
+								{Name: "runtime", Upstream: "Runtime", TFType: "dynamic"},
+							}},
+							{Name: "dns_config", Upstream: "DNSConfig", TFType: "object({...})", Fields: []contractField{
+								{Name: "nameservers", Upstream: "Nameservers", TFType: "list(string)"},
+								{Name: "options", Upstream: "Options", TFType: "list(string)"},
+								{Name: "search", Upstream: "Search", TFType: "list(string)"},
+							}},
+							{Name: "dir", Upstream: "Dir", TFType: "string"},
+							{Name: "env", Upstream: "Env", TFType: "list(string)", Sensitive: true},
+							{Name: "groups", Upstream: "Groups", TFType: "list(string)"},
+							{Name: "healthcheck", Upstream: "Healthcheck", TFType: "object({...})", Fields: []contractField{
+								{Name: "interval", Upstream: "Interval", TFType: "number"},
+								{Name: "retries", Upstream: "Retries", TFType: "number"},
+								{Name: "start_interval", Upstream: "StartInterval", TFType: "number"},
+								{Name: "start_period", Upstream: "StartPeriod", TFType: "number"},
+								{Name: "test", Upstream: "Test", TFType: "list(string)"},
+								{Name: "timeout", Upstream: "Timeout", TFType: "number"},
+							}},
+							{Name: "hostname", Upstream: "Hostname", TFType: "string"},
+							{Name: "hosts", Upstream: "Hosts", TFType: "list(string)"},
+							{Name: "image", Upstream: "Image", TFType: "string"},
+							{Name: "init", Upstream: "Init", TFType: "bool"},
+							{Name: "isolation", Upstream: "Isolation", TFType: "string"},
+							{Name: "labels", Upstream: "Labels", TFType: "map(string)"},
+							{Name: "mounts", Upstream: "Mounts", TFType: "list(object({...}))", Fields: []contractField{
+								{Name: "bind_options", Upstream: "BindOptions", TFType: "object({...})", Fields: []contractField{
+									{Name: "create_mountpoint", Upstream: "CreateMountpoint", TFType: "bool"},
+									{Name: "non_recursive", Upstream: "NonRecursive", TFType: "bool"},
+									{Name: "propagation", Upstream: "Propagation", TFType: "string"},
+									{Name: "read_only_force_recursive", Upstream: "ReadOnlyForceRecursive", TFType: "bool"},
+									{Name: "read_only_non_recursive", Upstream: "ReadOnlyNonRecursive", TFType: "bool"},
+								}},
+								{Name: "consistency", Upstream: "Consistency", TFType: "string"},
+								{Name: "image_options", Upstream: "ImageOptions", TFType: "object({...})", Fields: []contractField{
+									{Name: "subpath", Upstream: "Subpath", TFType: "string"},
+								}},
+								{Name: "read_only", Upstream: "ReadOnly", TFType: "bool"},
+								{Name: "source", Upstream: "Source", TFType: "string"},
+								{Name: "target", Upstream: "Target", TFType: "string"},
+								{Name: "tmpfs_options", Upstream: "TmpfsOptions", TFType: "object({...})", Fields: []contractField{
+									{Name: "mode", Upstream: "Mode", TFType: "number"},
+									{Name: "options", Upstream: "Options", TFType: "list(list(string))"},
+									{Name: "size_bytes", Upstream: "SizeBytes", TFType: "number"},
+								}},
+								{Name: "type", Upstream: "Type", TFType: "string"},
+								{Name: "volume_options", Upstream: "VolumeOptions", TFType: "object({...})", Fields: []contractField{
+									{Name: "driver_config", Upstream: "DriverConfig", TFType: "object({...})", Fields: []contractField{
+										{Name: "name", Upstream: "Name", TFType: "string"},
+										{Name: "options", Upstream: "Options", TFType: "map(string)"},
+									}},
+									{Name: "labels", Upstream: "Labels", TFType: "map(string)"},
+									{Name: "no_copy", Upstream: "NoCopy", TFType: "bool"},
+									{Name: "subpath", Upstream: "Subpath", TFType: "string"},
+								}},
+							}},
+							{Name: "oom_score_adj", Upstream: "OomScoreAdj", TFType: "number"},
+							{Name: "open_stdin", Upstream: "OpenStdin", TFType: "bool"},
+							{Name: "privileges", Upstream: "Privileges", TFType: "object({...})", Fields: []contractField{
+								{Name: "app_armor", Upstream: "AppArmor", TFType: "object({...})", Fields: []contractField{
+									{Name: "mode", Upstream: "Mode", TFType: "string"},
+								}},
+								{Name: "credential_spec", Upstream: "CredentialSpec", TFType: "object({...})", Fields: []contractField{
+									{Name: "config", Upstream: "Config", TFType: "string"},
+									{Name: "file", Upstream: "File", TFType: "string"},
+									{Name: "registry", Upstream: "Registry", TFType: "string"},
+								}},
+								{Name: "no_new_privileges", Upstream: "NoNewPrivileges", TFType: "bool"},
+								{Name: "selinux_context", Upstream: "SELinuxContext", TFType: "object({...})", Fields: []contractField{
+									{Name: "disable", Upstream: "Disable", TFType: "bool"},
+									{Name: "level", Upstream: "Level", TFType: "string"},
+									{Name: "role", Upstream: "Role", TFType: "string"},
+									{Name: "type", Upstream: "Type", TFType: "string"},
+									{Name: "user", Upstream: "User", TFType: "string"},
+								}},
+								{Name: "seccomp", Upstream: "Seccomp", TFType: "object({...})", Fields: []contractField{
+									{Name: "mode", Upstream: "Mode", TFType: "string"},
+									{Name: "profile", Upstream: "Profile", TFType: "string"},
+								}},
+							}},
+							{Name: "read_only", Upstream: "ReadOnly", TFType: "bool"},
+							{Name: "secrets", Upstream: "Secrets", TFType: "list(object({...}))", Fields: []contractField{
+								{Name: "file", Upstream: "File", TFType: "object({...})", Fields: []contractField{
+									{Name: "gid", Upstream: "GID", TFType: "string"},
+									{Name: "mode", Upstream: "Mode", TFType: "number"},
+									{Name: "name", Upstream: "Name", TFType: "string"},
+									{Name: "uid", Upstream: "UID", TFType: "string"},
+								}},
+								{Name: "secret_id", Upstream: "SecretID", TFType: "string"},
+								{Name: "secret_name", Upstream: "SecretName", TFType: "string"},
+							}},
+							{Name: "stop_grace_period", Upstream: "StopGracePeriod", TFType: "number"},
+							{Name: "stop_signal", Upstream: "StopSignal", TFType: "string"},
+							{Name: "sysctls", Upstream: "Sysctls", TFType: "map(string)"},
+							{Name: "tty", Upstream: "TTY", TFType: "bool"},
+							{Name: "ulimits", Upstream: "Ulimits", TFType: "list(object({...}))", Fields: []contractField{
+								{Name: "hard", Upstream: "Hard", TFType: "number"},
+								{Name: "name", Upstream: "Name", TFType: "string"},
+								{Name: "soft", Upstream: "Soft", TFType: "number"},
+							}},
+							{Name: "user", Upstream: "User", TFType: "string"},
+						}},
+						{Name: "force_update", Upstream: "ForceUpdate", TFType: "number"},
+						{Name: "log_driver", Upstream: "LogDriver", TFType: "object({...})", Fields: []contractField{
+							{Name: "name", Upstream: "Name", TFType: "string"},
+							{Name: "options", Upstream: "Options", TFType: "map(string)"},
+						}},
+						{Name: "network_attachment_spec", Upstream: "NetworkAttachmentSpec", TFType: "object({...})", Fields: []contractField{
+							{Name: "container_id", Upstream: "ContainerID", TFType: "string"},
+						}},
+						{Name: "networks", Upstream: "Networks", TFType: "list(object({...}))", Fields: []contractField{
+							{Name: "aliases", Upstream: "Aliases", TFType: "list(string)"},
+							{Name: "driver_opts", Upstream: "DriverOpts", TFType: "map(string)"},
+							{Name: "target", Upstream: "Target", TFType: "string"},
+						}},
+						{Name: "placement", Upstream: "Placement", TFType: "object({...})", Fields: []contractField{
+							{Name: "constraints", Upstream: "Constraints", TFType: "list(string)"},
+							{Name: "max_replicas", Upstream: "MaxReplicas", TFType: "number"},
+							{Name: "platforms", Upstream: "Platforms", TFType: "list(object({...}))", Fields: []contractField{
+								{Name: "architecture", Upstream: "Architecture", TFType: "string"},
+								{Name: "os", Upstream: "OS", TFType: "string"},
+							}},
+							{Name: "preferences", Upstream: "Preferences", TFType: "list(object({...}))", Fields: []contractField{
+								{Name: "spread", Upstream: "Spread", TFType: "object({...})", Fields: []contractField{
+									{Name: "spread_descriptor", Upstream: "SpreadDescriptor", TFType: "string"},
+								}},
+							}},
+						}},
+						{Name: "plugin_spec", Upstream: "PluginSpec", TFType: "object({...})", Fields: []contractField{
+							{Name: "disabled", Upstream: "Disabled", TFType: "bool"},
+							{Name: "name", Upstream: "Name", TFType: "string"},
+							{Name: "plugin_privilege", Upstream: "PluginPrivilege", TFType: "list(object({...}))", Fields: []contractField{
+								{Name: "description", Upstream: "Description", TFType: "string"},
+								{Name: "name", Upstream: "Name", TFType: "string"},
+								{Name: "value", Upstream: "Value", TFType: "list(string)"},
+							}},
+							{Name: "remote", Upstream: "Remote", TFType: "string"},
+						}},
+						{Name: "resources", Upstream: "Resources", TFType: "object({...})", Fields: []contractField{
+							{Name: "limits", Upstream: "Limits", TFType: "object({...})", Fields: []contractField{
+								{Name: "memory_bytes", Upstream: "MemoryBytes", TFType: "number"},
+								{Name: "nano_cpus", Upstream: "NanoCPUs", TFType: "number"},
+								{Name: "pids", Upstream: "Pids", TFType: "number"},
+							}},
+							{Name: "memory_swappiness", Upstream: "MemorySwappiness", TFType: "number"},
+							{Name: "reservations", Upstream: "Reservations", TFType: "object({...})", Fields: []contractField{
+								{Name: "generic_resources", Upstream: "GenericResources", TFType: "list(object({...}))", Fields: []contractField{
+									{Name: "discrete_resource_spec", Upstream: "DiscreteResourceSpec", TFType: "object({...})", Fields: []contractField{
+										{Name: "kind", Upstream: "Kind", TFType: "string"},
+										{Name: "value", Upstream: "Value", TFType: "number"},
+									}},
+									{Name: "named_resource_spec", Upstream: "NamedResourceSpec", TFType: "object({...})", Fields: []contractField{
+										{Name: "kind", Upstream: "Kind", TFType: "string"},
+										{Name: "value", Upstream: "Value", TFType: "string"},
+									}},
+								}},
+								{Name: "memory_bytes", Upstream: "MemoryBytes", TFType: "number"},
+								{Name: "nano_cpus", Upstream: "NanoCPUs", TFType: "number"},
+							}},
+							{Name: "swap_bytes", Upstream: "SwapBytes", TFType: "number"},
+						}},
+						{Name: "restart_policy", Upstream: "RestartPolicy", TFType: "object({...})", Fields: []contractField{
+							{Name: "condition", Upstream: "Condition", TFType: "string"},
+							{Name: "delay", Upstream: "Delay", TFType: "number"},
+							{Name: "max_attempts", Upstream: "MaxAttempts", TFType: "number"},
+							{Name: "window", Upstream: "Window", TFType: "number"},
+						}},
+						{Name: "runtime", Upstream: "Runtime", TFType: "string"},
+					}},
+					{Name: "update_config", Upstream: "UpdateConfig", TFType: "object({...})", Fields: []contractField{
+						{Name: "delay", Upstream: "Delay", TFType: "number"},
+						{Name: "failure_action", Upstream: "FailureAction", TFType: "string"},
+						{Name: "max_failure_ratio", Upstream: "MaxFailureRatio", TFType: "number"},
+						{Name: "monitor", Upstream: "Monitor", TFType: "number"},
+						{Name: "order", Upstream: "Order", TFType: "string"},
+						{Name: "parallelism", Upstream: "Parallelism", TFType: "number"},
+					}},
 				}},
 			}},
 			{Name: "content_sha256", Category: "hash", TFType: "string", Sensitive: false, KnownAfterApply: false, Description: "SHA-256 of inspect_json; changes whenever the object changes.", HashOf: "inspect_json"},
@@ -9866,6 +10324,235 @@ var contractItems = map[string]*contractItem{
 						{Name: "index", Upstream: "Index", TFType: "number"},
 					}},
 					{Name: "last_execution", Upstream: "LastExecution", TFType: "string"},
+				}},
+				{Name: "previous_spec", Upstream: "PreviousSpec", TFType: "object({...})", Fields: []contractField{
+					{Name: "endpoint_spec", Upstream: "EndpointSpec", TFType: "object({...})", Fields: []contractField{
+						{Name: "mode", Upstream: "Mode", TFType: "string"},
+						{Name: "ports", Upstream: "Ports", TFType: "list(object({...}))", Fields: []contractField{
+							{Name: "name", Upstream: "Name", TFType: "string"},
+							{Name: "protocol", Upstream: "Protocol", TFType: "string"},
+							{Name: "publish_mode", Upstream: "PublishMode", TFType: "string"},
+							{Name: "published_port", Upstream: "PublishedPort", TFType: "number"},
+							{Name: "target_port", Upstream: "TargetPort", TFType: "number"},
+						}},
+					}},
+					{Name: "labels", Upstream: "Labels", TFType: "map(string)"},
+					{Name: "mode", Upstream: "Mode", TFType: "object({...})", Fields: []contractField{
+						{Name: "global", Upstream: "Global", TFType: "dynamic"},
+						{Name: "global_job", Upstream: "GlobalJob", TFType: "dynamic"},
+						{Name: "replicated", Upstream: "Replicated", TFType: "object({...})", Fields: []contractField{
+							{Name: "replicas", Upstream: "Replicas", TFType: "number"},
+						}},
+						{Name: "replicated_job", Upstream: "ReplicatedJob", TFType: "object({...})", Fields: []contractField{
+							{Name: "max_concurrent", Upstream: "MaxConcurrent", TFType: "number"},
+							{Name: "total_completions", Upstream: "TotalCompletions", TFType: "number"},
+						}},
+					}},
+					{Name: "name", Upstream: "Name", TFType: "string"},
+					{Name: "networks", Upstream: "Networks", TFType: "list(object({...}))", Fields: []contractField{
+						{Name: "aliases", Upstream: "Aliases", TFType: "list(string)"},
+						{Name: "driver_opts", Upstream: "DriverOpts", TFType: "map(string)"},
+						{Name: "target", Upstream: "Target", TFType: "string"},
+					}},
+					{Name: "rollback_config", Upstream: "RollbackConfig", TFType: "object({...})", Fields: []contractField{
+						{Name: "delay", Upstream: "Delay", TFType: "number"},
+						{Name: "failure_action", Upstream: "FailureAction", TFType: "string"},
+						{Name: "max_failure_ratio", Upstream: "MaxFailureRatio", TFType: "number"},
+						{Name: "monitor", Upstream: "Monitor", TFType: "number"},
+						{Name: "order", Upstream: "Order", TFType: "string"},
+						{Name: "parallelism", Upstream: "Parallelism", TFType: "number"},
+					}},
+					{Name: "task_template", Upstream: "TaskTemplate", TFType: "object({...})", Fields: []contractField{
+						{Name: "container_spec", Upstream: "ContainerSpec", TFType: "object({...})", Fields: []contractField{
+							{Name: "args", Upstream: "Args", TFType: "list(string)"},
+							{Name: "capability_add", Upstream: "CapabilityAdd", TFType: "list(string)"},
+							{Name: "capability_drop", Upstream: "CapabilityDrop", TFType: "list(string)"},
+							{Name: "command", Upstream: "Command", TFType: "list(string)"},
+							{Name: "configs", Upstream: "Configs", TFType: "list(object({...}))", Fields: []contractField{
+								{Name: "config_id", Upstream: "ConfigID", TFType: "string"},
+								{Name: "config_name", Upstream: "ConfigName", TFType: "string"},
+								{Name: "file", Upstream: "File", TFType: "object({...})", Fields: []contractField{
+									{Name: "gid", Upstream: "GID", TFType: "string"},
+									{Name: "mode", Upstream: "Mode", TFType: "number"},
+									{Name: "name", Upstream: "Name", TFType: "string"},
+									{Name: "uid", Upstream: "UID", TFType: "string"},
+								}},
+								{Name: "runtime", Upstream: "Runtime", TFType: "dynamic"},
+							}},
+							{Name: "dns_config", Upstream: "DNSConfig", TFType: "object({...})", Fields: []contractField{
+								{Name: "nameservers", Upstream: "Nameservers", TFType: "list(string)"},
+								{Name: "options", Upstream: "Options", TFType: "list(string)"},
+								{Name: "search", Upstream: "Search", TFType: "list(string)"},
+							}},
+							{Name: "dir", Upstream: "Dir", TFType: "string"},
+							{Name: "env", Upstream: "Env", TFType: "list(string)", Sensitive: true},
+							{Name: "groups", Upstream: "Groups", TFType: "list(string)"},
+							{Name: "healthcheck", Upstream: "Healthcheck", TFType: "object({...})", Fields: []contractField{
+								{Name: "interval", Upstream: "Interval", TFType: "number"},
+								{Name: "retries", Upstream: "Retries", TFType: "number"},
+								{Name: "start_interval", Upstream: "StartInterval", TFType: "number"},
+								{Name: "start_period", Upstream: "StartPeriod", TFType: "number"},
+								{Name: "test", Upstream: "Test", TFType: "list(string)"},
+								{Name: "timeout", Upstream: "Timeout", TFType: "number"},
+							}},
+							{Name: "hostname", Upstream: "Hostname", TFType: "string"},
+							{Name: "hosts", Upstream: "Hosts", TFType: "list(string)"},
+							{Name: "image", Upstream: "Image", TFType: "string"},
+							{Name: "init", Upstream: "Init", TFType: "bool"},
+							{Name: "isolation", Upstream: "Isolation", TFType: "string"},
+							{Name: "labels", Upstream: "Labels", TFType: "map(string)"},
+							{Name: "mounts", Upstream: "Mounts", TFType: "list(object({...}))", Fields: []contractField{
+								{Name: "bind_options", Upstream: "BindOptions", TFType: "object({...})", Fields: []contractField{
+									{Name: "create_mountpoint", Upstream: "CreateMountpoint", TFType: "bool"},
+									{Name: "non_recursive", Upstream: "NonRecursive", TFType: "bool"},
+									{Name: "propagation", Upstream: "Propagation", TFType: "string"},
+									{Name: "read_only_force_recursive", Upstream: "ReadOnlyForceRecursive", TFType: "bool"},
+									{Name: "read_only_non_recursive", Upstream: "ReadOnlyNonRecursive", TFType: "bool"},
+								}},
+								{Name: "consistency", Upstream: "Consistency", TFType: "string"},
+								{Name: "image_options", Upstream: "ImageOptions", TFType: "object({...})", Fields: []contractField{
+									{Name: "subpath", Upstream: "Subpath", TFType: "string"},
+								}},
+								{Name: "read_only", Upstream: "ReadOnly", TFType: "bool"},
+								{Name: "source", Upstream: "Source", TFType: "string"},
+								{Name: "target", Upstream: "Target", TFType: "string"},
+								{Name: "tmpfs_options", Upstream: "TmpfsOptions", TFType: "object({...})", Fields: []contractField{
+									{Name: "mode", Upstream: "Mode", TFType: "number"},
+									{Name: "options", Upstream: "Options", TFType: "list(list(string))"},
+									{Name: "size_bytes", Upstream: "SizeBytes", TFType: "number"},
+								}},
+								{Name: "type", Upstream: "Type", TFType: "string"},
+								{Name: "volume_options", Upstream: "VolumeOptions", TFType: "object({...})", Fields: []contractField{
+									{Name: "driver_config", Upstream: "DriverConfig", TFType: "object({...})", Fields: []contractField{
+										{Name: "name", Upstream: "Name", TFType: "string"},
+										{Name: "options", Upstream: "Options", TFType: "map(string)"},
+									}},
+									{Name: "labels", Upstream: "Labels", TFType: "map(string)"},
+									{Name: "no_copy", Upstream: "NoCopy", TFType: "bool"},
+									{Name: "subpath", Upstream: "Subpath", TFType: "string"},
+								}},
+							}},
+							{Name: "oom_score_adj", Upstream: "OomScoreAdj", TFType: "number"},
+							{Name: "open_stdin", Upstream: "OpenStdin", TFType: "bool"},
+							{Name: "privileges", Upstream: "Privileges", TFType: "object({...})", Fields: []contractField{
+								{Name: "app_armor", Upstream: "AppArmor", TFType: "object({...})", Fields: []contractField{
+									{Name: "mode", Upstream: "Mode", TFType: "string"},
+								}},
+								{Name: "credential_spec", Upstream: "CredentialSpec", TFType: "object({...})", Fields: []contractField{
+									{Name: "config", Upstream: "Config", TFType: "string"},
+									{Name: "file", Upstream: "File", TFType: "string"},
+									{Name: "registry", Upstream: "Registry", TFType: "string"},
+								}},
+								{Name: "no_new_privileges", Upstream: "NoNewPrivileges", TFType: "bool"},
+								{Name: "selinux_context", Upstream: "SELinuxContext", TFType: "object({...})", Fields: []contractField{
+									{Name: "disable", Upstream: "Disable", TFType: "bool"},
+									{Name: "level", Upstream: "Level", TFType: "string"},
+									{Name: "role", Upstream: "Role", TFType: "string"},
+									{Name: "type", Upstream: "Type", TFType: "string"},
+									{Name: "user", Upstream: "User", TFType: "string"},
+								}},
+								{Name: "seccomp", Upstream: "Seccomp", TFType: "object({...})", Fields: []contractField{
+									{Name: "mode", Upstream: "Mode", TFType: "string"},
+									{Name: "profile", Upstream: "Profile", TFType: "string"},
+								}},
+							}},
+							{Name: "read_only", Upstream: "ReadOnly", TFType: "bool"},
+							{Name: "secrets", Upstream: "Secrets", TFType: "list(object({...}))", Fields: []contractField{
+								{Name: "file", Upstream: "File", TFType: "object({...})", Fields: []contractField{
+									{Name: "gid", Upstream: "GID", TFType: "string"},
+									{Name: "mode", Upstream: "Mode", TFType: "number"},
+									{Name: "name", Upstream: "Name", TFType: "string"},
+									{Name: "uid", Upstream: "UID", TFType: "string"},
+								}},
+								{Name: "secret_id", Upstream: "SecretID", TFType: "string"},
+								{Name: "secret_name", Upstream: "SecretName", TFType: "string"},
+							}},
+							{Name: "stop_grace_period", Upstream: "StopGracePeriod", TFType: "number"},
+							{Name: "stop_signal", Upstream: "StopSignal", TFType: "string"},
+							{Name: "sysctls", Upstream: "Sysctls", TFType: "map(string)"},
+							{Name: "tty", Upstream: "TTY", TFType: "bool"},
+							{Name: "ulimits", Upstream: "Ulimits", TFType: "list(object({...}))", Fields: []contractField{
+								{Name: "hard", Upstream: "Hard", TFType: "number"},
+								{Name: "name", Upstream: "Name", TFType: "string"},
+								{Name: "soft", Upstream: "Soft", TFType: "number"},
+							}},
+							{Name: "user", Upstream: "User", TFType: "string"},
+						}},
+						{Name: "force_update", Upstream: "ForceUpdate", TFType: "number"},
+						{Name: "log_driver", Upstream: "LogDriver", TFType: "object({...})", Fields: []contractField{
+							{Name: "name", Upstream: "Name", TFType: "string"},
+							{Name: "options", Upstream: "Options", TFType: "map(string)"},
+						}},
+						{Name: "network_attachment_spec", Upstream: "NetworkAttachmentSpec", TFType: "object({...})", Fields: []contractField{
+							{Name: "container_id", Upstream: "ContainerID", TFType: "string"},
+						}},
+						{Name: "networks", Upstream: "Networks", TFType: "list(object({...}))", Fields: []contractField{
+							{Name: "aliases", Upstream: "Aliases", TFType: "list(string)"},
+							{Name: "driver_opts", Upstream: "DriverOpts", TFType: "map(string)"},
+							{Name: "target", Upstream: "Target", TFType: "string"},
+						}},
+						{Name: "placement", Upstream: "Placement", TFType: "object({...})", Fields: []contractField{
+							{Name: "constraints", Upstream: "Constraints", TFType: "list(string)"},
+							{Name: "max_replicas", Upstream: "MaxReplicas", TFType: "number"},
+							{Name: "platforms", Upstream: "Platforms", TFType: "list(object({...}))", Fields: []contractField{
+								{Name: "architecture", Upstream: "Architecture", TFType: "string"},
+								{Name: "os", Upstream: "OS", TFType: "string"},
+							}},
+							{Name: "preferences", Upstream: "Preferences", TFType: "list(object({...}))", Fields: []contractField{
+								{Name: "spread", Upstream: "Spread", TFType: "object({...})", Fields: []contractField{
+									{Name: "spread_descriptor", Upstream: "SpreadDescriptor", TFType: "string"},
+								}},
+							}},
+						}},
+						{Name: "plugin_spec", Upstream: "PluginSpec", TFType: "object({...})", Fields: []contractField{
+							{Name: "disabled", Upstream: "Disabled", TFType: "bool"},
+							{Name: "name", Upstream: "Name", TFType: "string"},
+							{Name: "plugin_privilege", Upstream: "PluginPrivilege", TFType: "list(object({...}))", Fields: []contractField{
+								{Name: "description", Upstream: "Description", TFType: "string"},
+								{Name: "name", Upstream: "Name", TFType: "string"},
+								{Name: "value", Upstream: "Value", TFType: "list(string)"},
+							}},
+							{Name: "remote", Upstream: "Remote", TFType: "string"},
+						}},
+						{Name: "resources", Upstream: "Resources", TFType: "object({...})", Fields: []contractField{
+							{Name: "limits", Upstream: "Limits", TFType: "object({...})", Fields: []contractField{
+								{Name: "memory_bytes", Upstream: "MemoryBytes", TFType: "number"},
+								{Name: "nano_cpus", Upstream: "NanoCPUs", TFType: "number"},
+								{Name: "pids", Upstream: "Pids", TFType: "number"},
+							}},
+							{Name: "memory_swappiness", Upstream: "MemorySwappiness", TFType: "number"},
+							{Name: "reservations", Upstream: "Reservations", TFType: "object({...})", Fields: []contractField{
+								{Name: "generic_resources", Upstream: "GenericResources", TFType: "list(object({...}))", Fields: []contractField{
+									{Name: "discrete_resource_spec", Upstream: "DiscreteResourceSpec", TFType: "object({...})", Fields: []contractField{
+										{Name: "kind", Upstream: "Kind", TFType: "string"},
+										{Name: "value", Upstream: "Value", TFType: "number"},
+									}},
+									{Name: "named_resource_spec", Upstream: "NamedResourceSpec", TFType: "object({...})", Fields: []contractField{
+										{Name: "kind", Upstream: "Kind", TFType: "string"},
+										{Name: "value", Upstream: "Value", TFType: "string"},
+									}},
+								}},
+								{Name: "memory_bytes", Upstream: "MemoryBytes", TFType: "number"},
+								{Name: "nano_cpus", Upstream: "NanoCPUs", TFType: "number"},
+							}},
+							{Name: "swap_bytes", Upstream: "SwapBytes", TFType: "number"},
+						}},
+						{Name: "restart_policy", Upstream: "RestartPolicy", TFType: "object({...})", Fields: []contractField{
+							{Name: "condition", Upstream: "Condition", TFType: "string"},
+							{Name: "delay", Upstream: "Delay", TFType: "number"},
+							{Name: "max_attempts", Upstream: "MaxAttempts", TFType: "number"},
+							{Name: "window", Upstream: "Window", TFType: "number"},
+						}},
+						{Name: "runtime", Upstream: "Runtime", TFType: "string"},
+					}},
+					{Name: "update_config", Upstream: "UpdateConfig", TFType: "object({...})", Fields: []contractField{
+						{Name: "delay", Upstream: "Delay", TFType: "number"},
+						{Name: "failure_action", Upstream: "FailureAction", TFType: "string"},
+						{Name: "max_failure_ratio", Upstream: "MaxFailureRatio", TFType: "number"},
+						{Name: "monitor", Upstream: "Monitor", TFType: "number"},
+						{Name: "order", Upstream: "Order", TFType: "string"},
+						{Name: "parallelism", Upstream: "Parallelism", TFType: "number"},
+					}},
 				}},
 			}},
 			{Name: "content_sha256", Category: "hash", TFType: "string", Sensitive: false, KnownAfterApply: false, Description: "SHA-256 of services_json; changes whenever the object changes.", HashOf: "services_json"},

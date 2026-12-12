@@ -2,13 +2,13 @@
   "generated": "2026-11-08",
   "about": "Every Docker object, operation and spec element in reference/upstream (see SOURCES.md) with its decided Terraform name (DECISIONS.md). status is computed from internal/provider/registry_gen.go and the STUB(pass5) / PARTIAL(pass5) markers in internal/provider. Paths in sources are relative to reference/.",
   "pins": {
-    "engine_api": "1.56 (moby api/v1.56.1 @ 14ebc602124e280ef4ae3e1a8e688dac1255baa6)",
-    "compose_spec": "main @ 3a4a6995e4a971f6173dff9130cb3e38e6738651",
-    "compose_go": "v2.16.2 @ ddbe099a5404149d75fe774b30de7bd0befd3bd3",
-    "compose_cli": "v5.7.1 @ fb1fd129f86828359335477f82821525201d4a8c",
-    "docker_cli": "v29.9.3 @ 5457199aa57c45e990c59c89cab5f02b817238d7",
+    "engine_api": "1.57 (moby api/v1.57.1 @ 715acecd6f7e80c326035557d7047f2e27cb5db4)",
+    "compose_spec": "main @ 6b3a2a93e77c30ded1aa8264307e74d1208a6eae",
+    "compose_go": "v2.18.0 @ 99e28cfd01de2aeee6c1a1d0b93618f3a4d6afe0",
+    "compose_cli": "v5.8.1 @ 60046ef6022f64924562cb01806aaee0353ea5a1",
+    "docker_cli": "v29.10.2 @ 57d3ebd50e85d419aea23dcbab0d012e0863e930",
     "dockerfile": "dockerfile/1.29.0 @ f55949dea4f03bb9d85b73e9afc9a609291289db",
-    "buildx": "v0.38.2 @ 3c4cbd35852fc1a476923627a780a7836c28b654"
+    "buildx": "v0.39.1 @ 334b63fe2bb0f0e89a8fd067704a0d113f57ec25"
   },
   "spec_pins": {
     "hub_api": "2-beta @ sha256 7c280db399f81e7eaaf40c86b7cdfd9317c819b7589353e3a26e78d6a5a8d373 (downloaded 2026-11-11)"
@@ -610,7 +610,7 @@
   "lane_notes": {
     "Z1": [
       "Coverage self-check: 108 operations, 108 covered, 0 uncovered (each with exactly one `primary: true` swagger source); duplicates-as-primary: 0; unknown operationIds: 0.",
-      "Source: upstream/engine-api/api/swagger.yaml (Engine API 1.56), parsed with PyYAML; 108 operations across tags Container, Image, System, Exec, Volume, Network, Plugin, Node, Swarm, Service, Task, Secret, Config, Distribution, Session.",
+      "Source: upstream/engine-api/api/swagger.yaml (Engine API 1.57), parsed with PyYAML; 108 operations across tags Container, Image, System, Exec, Volume, Network, Plugin, Node, Swarm, Service, Task, Secret, Config, Distribution, Session.",
       "Schema extension: swagger source entries carry `primary: true` on the one item that is the operation's home; other items that also use the op list it without `primary` (e.g. ContainerInspect in docker_container resource vs data source, SwarmUpdate in rotate actions). Swagger sources also carry `min_api` where the CHANGELOG states the endpoint was added.",
       "min_api: the swagger descriptions carry no version text (only Session's deprecation). Values come from upstream/engine-api/api/docs/CHANGELOG.md endpoint-added lines: archive 1.20, volumes 1.21, container update 1.22, prune/plugins/secrets 1.25, plugin upgrade 1.26, distribution 1.30, session 1.31, VolumeUpdate 1.42, image attestations 1.55, _ping GET 1.11 / HEAD 1.40. Swarm/node/service/task/config/network/exec/image core endpoints predate CHANGELOG 'added' lines: null. Item-level min_api is the stated min of the item's create/primary op.",
       "Status was judged by grepping internal/provider/*.go (non-test) for moby client calls: unused in provider code are ContainerStop/Restart/Kill/Pause/Unpause/Wait/Top/Stats/Diff/Commit/StatPath/CopyFromContainer, ImageHistory/Search/Attestations, NetworkDisconnect, VolumeUpdate, PluginUpgrade/Push/Create/List, SwarmUnlock, SecretUpdate, ConfigUpdate, TaskInspect, Service/Task logs, Events, DiskUsage, RegistryLogin(/auth).",
@@ -621,7 +621,7 @@
     ],
     "Z2": [
       "All CLI items are client-side (cli_only=true): `docker compose` composes Engine API calls selected by com.docker.compose.* labels; summaries name the calls.",
-      "The provider pins compose-go v2.16.2. Its embedded schema (upstream/compose-spec/compose-go-embedded.json) differs from compose-spec main only in: container_spec mem_limit, memswap_limit, shm_size typed number|string (spec: integer|string), and no jobs.*.extends (Compose NEXT). It already has jobs, models, include, schedule.",
+      "The provider pins compose-go v2.18.0. Its embedded schema (upstream/compose-spec/compose-go-embedded.json) is, as parsed JSON, identical to compose-spec main (the number|string typing of container_spec mem_limit, memswap_limit, shm_size and the missing jobs.*.extends of v2.18.0 are gone). It has jobs, models, include, schedule.",
       "Spec items handled by docker_compose use name docker_compose (kind resource) rather than inventing per-element types; splitting is a naming question.",
       "docker_compose silently ignores top-level jobs (no warning) and warns on models; worth a TODO even without new types.",
       "docker_stack is HCL-native (service blocks), not compose-file driven; docker_compose mode=swarm is the compose-file path to a stack. tools/compose2stack is a one-shot converter, not a Terraform type.",
@@ -630,7 +630,7 @@
       "compose:cli-alpha-publish removed in Pass 6b: docker compose v5.7.0 dropped `docker compose alpha publish` (compose_alpha_publish.md and docker_compose_alpha_publish.yaml are gone from docs/reference); `docker compose publish` (docker_compose_publish) remains."
     ],
     "Z3": [
-      "Scope: docker CLI 29.5.3 docs (commandline/*.md + docker-trust plugin docs), buildx v0.38.2 docs, CLI plugins seen in the Docker Desktop 4.78 help capture. Compose plugin is another lane.",
+      "Scope: docker CLI 29.5.3 docs (commandline/*.md + docker-trust plugin docs), buildx v0.39.1 docs, CLI plugins seen in the Docker Desktop 4.78 help capture. Compose plugin is another lane.",
       "Items exist only for commands with no Engine API endpoint (or whose Engine endpoint covers only a minor part: login). Every other core command is handled_by \"engine\" in z3-cli-map.json for lane Z1.",
       "buildx create/rm are grouped into one resource item (schema rule: one resource per object); other buildx commands get one item each. Group pages (buildx, history, imagetools, policy, dap, debug, replay) are folded into their children's sources.",
       "Buildx commands newer than the installed v0.34.1 (docs present, help absent): buildx debug, debug build, policy json-schema, replay, replay build. `history trace` is in both.",
@@ -46021,7 +46021,7 @@
       ],
       "min_api": null,
       "cli_only": true,
-      "skip_reason": "client version only; provider embeds compose-go v2.16.2",
+      "skip_reason": "client version only; provider embeds compose-go v2.18.0",
       "lane": "Z2"
     },
     {
@@ -59597,7 +59597,7 @@
   "cli_map": {
     "lane": "Z3",
     "notes": [
-      "handled_by: engine = has a swagger.yaml (API 1.56) endpoint, item made by lane Z1; group = management-command doc page with no operation of its own; cli-only:*/buildx:*/plugin:* = item id in z3-cli.json.",
+      "handled_by: engine = has a swagger.yaml (API 1.57) endpoint, item made by lane Z1; group = management-command doc page with no operation of its own; cli-only:*/buildx:*/plugin:* = item id in z3-cli.json.",
       "Help capture is from Docker Desktop 4.78 (CLI 29.5.3) with the daemon NOT a swarm manager, so node/service/secret/config/stack and most swarm subcommands are hidden from --help: their absence is environmental, not a docs/CLI mismatch.",
       "checkpoint is experimental (hidden without experimental CLI); trust lives in the separate docker-trust plugin (cmd/docker-trust), not installed; system dial-stdio is hidden.",
       "`docker builder` help resolved to `docker buildx`, so `builder build` / `builder prune` children were not walked.",

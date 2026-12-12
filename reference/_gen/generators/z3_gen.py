@@ -28,7 +28,7 @@ def cmd_of(fname, prefix="docker"):
 
 
 # ---------------------------------------------------------------- engine map
-# CLI command (without "docker ") -> list of "METHOD /path" from swagger.yaml (API 1.56)
+# CLI command (without "docker ") -> list of "METHOD /path" from swagger.yaml (API 1.57)
 C = "/containers/{id}"
 E = {
     "attach": ["POST %s/attach" % C, "GET %s/attach/ws" % C],
@@ -294,7 +294,7 @@ summary = {
 mapdoc = {
     "lane": "Z3",
     "notes": [
-        "handled_by: engine = has a swagger.yaml (API 1.56) endpoint, item made by lane Z1; group = management-command doc page with no operation of its own; cli-only:*/buildx:*/plugin:* = item id in z3-cli.json.",
+        "handled_by: engine = has a swagger.yaml (API 1.57) endpoint, item made by lane Z1; group = management-command doc page with no operation of its own; cli-only:*/buildx:*/plugin:* = item id in z3-cli.json.",
         "Help capture is from Docker Desktop 4.78 (CLI 29.5.3) with the daemon NOT a swarm manager, so node/service/secret/config/stack and most swarm subcommands are hidden from --help: their absence is environmental, not a docs/CLI mismatch.",
         "checkpoint is experimental (hidden without experimental CLI); trust lives in the separate docker-trust plugin (cmd/docker-trust), not installed; system dial-stdio is hidden.",
         "`docker builder` help resolved to `docker buildx`, so `builder build` / `builder prune` children were not walked.",

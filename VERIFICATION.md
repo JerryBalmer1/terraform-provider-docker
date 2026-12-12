@@ -7,14 +7,14 @@ when a named check ran against a named environment at a named commit. Everything
 
 | area | rows | pass | fail | absent | blocked | not applicable | unverified | last checked |
 |---|---|---|---|---|---|---|---|---|
-| **all** | 232 | 209 | 1 | 8 | 7 | 0 | 7 | 2026-12-12T01:36:45-07:00 |
+| **all** | 232 | 210 | 0 | 8 | 7 | 0 | 7 | 2026-12-12T03:56:09-07:00 |
 | types/resources | 17 | 17 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:31-07:00 |
 | types/data-sources | 54 | 54 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:23-07:00 |
 | types/actions | 52 | 52 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T18:43:00-07:00 |
 | types/ephemeral-resources | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:24-07:00 |
 | types/list-resources | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:27-07:00 |
 | types/functions | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:25-07:00 |
-| connect | 20 | 17 | 1 | 1 | 1 | 0 | 0 | 2026-12-12T01:36:45-07:00 |
+| connect | 20 | 18 | 0 | 1 | 1 | 0 | 0 | 2026-12-12T03:56:09-07:00 |
 | auth | 6 | 5 | 0 | 0 | 1 | 0 | 0 | 2026-12-08T19:34:05-07:00 |
 | container | 11 | 7 | 0 | 1 | 3 | 0 | 0 | 2026-12-11T23:16:38-07:00 |
 | image | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 2026-12-08T18:30:36-07:00 |
@@ -30,7 +30,6 @@ when a named check ran against a named environment at a named commit. Everything
 
 | status | area | does it do this? | check | note |
 |---|---|---|---|---|
-| fail | connect | Upgrade from the last release (0.3.0) with an empty plan | Invoke-Build UpgradeTest (plain + -SwarmInit pass) | 6 of 8 pass (container, network, volume, image, secret, config): empty plan after the switch, clean destroy. docker_compose and docker_service: empty plan and destroy pass, but the leftover check fails: image sha256:bf8527eb54c3 (alpine:3.20, pulled by the engine for compose up / the service) remains on the daemon after destroy. Not yet shown whether 0.3.0 alone leaves it too (no upgrade needed). |
 | blocked | connect | Windows containers (process / hyperv isolation) |   | Needs Docker Desktop switched to Windows containers (or a Windows Server host); the harness and Docker Desktop here run Linux containers only. Switching would take down the harness daemon. |
 | blocked | auth | AWS ECR, Azure ACR, GHCR, Harbor token flows | none | needs real AWS ECR, Azure ACR and GHCR accounts and a Harbor instance, none in the harness; stand-in only: TestRegistryTokenEphemeralBearer (fake token server); TestAccRegistryTokenEphemeral proves only Docker Hub anonymous token flow |
 | blocked | container | GPUs / CDI devices | Invoke-Build GpuMatrix: TestAccGpu_runsNvidiaSmi, TestAccGpu_cdiRequest | GPUs half PASSED: gpus=all ran nvidia-smi to exit 0 and the log names the GPU (TestAccGpu_runsNvidiaSmi). CDI half still BLOCKED: the daemon rejected driver cdi device nvidia.com/gpu=all with 'Error response from daemon: CDI device injection failed: unresolvable CDI devices nvidia.com/gpu=all' (no CDI spec registered on Docker Desktop); needs a host with a generated NVIDIA CDI spec. |
@@ -235,7 +234,7 @@ when a named check ran against a named environment at a named commit. Everything
 </details>
 
 <details>
-<summary><b>connect</b>: 17 pass, 1 fail, 1 absent, 1 blocked, 0 unverified of 20</summary>
+<summary><b>connect</b>: 18 pass, 0 fail, 1 absent, 1 blocked, 0 unverified of 20</summary>
 
 | status | does it do this? | claimed | kreuzwerker | check | environment | commit | checked at | note |
 |---|---|---|---|---|---|---|---|---|
@@ -253,7 +252,7 @@ when a named check ran against a named environment at a named commit. Everything
 | pass | Podman socket (Docker-compatible API) | unverified | no | Invoke-Build PodmanMatrix (Invoke-E2E -Podman): smoke set + Swarm/BuildKit probes | harness podman node quay.io/podman/stable v6.2.1 (Podman 6.2.1, API 1.44, systemd PID 1), Windows 11 host, Terraform 1.14.9 | 5a8fd29+dirty | 2026-12-12T01:36:44-07:00 | 7 of 7 applicable smoke tests pass (minAPIVersionFloor, apiVersionPin, Container_basic incl. ImportStateVerify, Network_basic, Volume_basic, ImagePull, ComposeLocal). Import drops Podman's own defaults through the engine defaults table (engine_defaults.go) and reads the tmpfs mount. Swarm and BuildKit not supported by Podman. |
 | pass | Finds the Docker or Podman socket when no host is set | yes | no | Invoke-Build Test host_detect_test.go (every order, fake env and probe); Invoke-Build LinuxClientMatrix TestAccConnectLinuxClient_socketDetectionRootless | Windows 11 host, WSL2, dind harness (Engine 29.9.3), Terraform 1.14.9; client in a docker:29.9.3-dind Linux container (go1.27.5 linux/amd64 test binary); only $XDG_RUNTIME_DIR/docker.sock present (relay to the manager), no host, DOCKER_HOST or context | 232ffbf+dirty | 2026-12-12T00:46:07-07:00 | Order: rootless Docker, rootless Podman, /var/run/docker.sock, /run/podman/podman.sock; Windows: docker_engine pipe then podman-machine-default. Windows detection is unit-tested only (fake probe), not run against a real pipe. |
 | pass | Windows detection picks the Docker Desktop pipe (real pipe) | yes | no | TF_ACC=1 TF_ACC_NPIPE=1 go test -run TestAccNpipeDetect (via build/Invoke-Logged.ps1) | Windows 11 host, Docker Desktop Engine 29.5.3 over the docker_engine named pipe | 5a8fd29+dirty | 2026-12-12T01:36:45-07:00 | no host, DOCKER_HOST, context or TLS variables; docker_version reports engine_host npipe:////./pipe/docker_engine and the detection rule as engine_host_source; creates nothing on the daemon. |
-| fail | Upgrade from the last release (0.3.0) with an empty plan | yes | unverified | Invoke-Build UpgradeTest (plain + -SwarmInit pass) | dind harness manager, Engine 29.9.3 API 1.56, jerrybalmer1/docker 0.3.0 from the public registry, Windows 11 host, Terraform 1.14.9 | 5a8fd29+dirty | 2026-12-12T01:36:45-07:00 | 6 of 8 pass (container, network, volume, image, secret, config): empty plan after the switch, clean destroy. docker_compose and docker_service: empty plan and destroy pass, but the leftover check fails: image sha256:bf8527eb54c3 (alpine:3.20, pulled by the engine for compose up / the service) remains on the daemon after destroy. Not yet shown whether 0.3.0 alone leaves it too (no upgrade needed). |
+| pass | Upgrade from the last release (0.3.0) with an empty plan | yes | unverified | Invoke-Build UpgradeTest (plain + -SwarmInit pass); control: Invoke-Build UpgradeControl | dind harness manager, Engine 29.10.2 API 1.57, jerrybalmer1/docker 0.3.0 from the public registry, Windows 11 host, Terraform 1.14.9 | 886f607+dirty | 2026-12-12T03:56:09-07:00 | 8 of 8 pass (container, network, volume, image, compose, service, secret, config): empty plan after the switch, clean destroy, no leftovers. UpgradeTest pre-pulls the images the configs use before the baseline (alpine:3.20), so an implicit pull is never a leftover; UpgradeControl (0.3.0 alone, apply + destroy, same check) is 8 of 8 pass too. |
 | pass | SSH server that has only an ed25519 host key | yes | unverified | Invoke-Build Test ssh_hostkey_test.go (ed25519-only, multi-key servers); TPD_SELINUX_HOSTKEYS=ed25519 Invoke-Build SELinuxMatrix | Rocky Linux 9.9 VM under KVM in WSL2 (SELinux enforcing, Docker 29.10.2); sshd offered only ssh-ed25519, known_hosts listed only it; ssh:// over 127.0.0.1:12522 | 232ffbf+dirty | 2026-12-12T00:46:08-07:00 | Smoke set and TestAccSELinux_* all pass. Cause: x/crypto offers ecdsa/rsa before ed25519, so a multi-key server presented a key known_hosts did not hold; now the known key's algorithm goes first. |
 | pass | Linux client end to end (provider and Terraform on Linux) | yes | unverified | Invoke-Build LinuxClientMatrix (smoke set + 2 Linux-client tests) | Windows 11 host, WSL2, dind harness (Engine 29.9.3), Terraform 1.14.9; client in a docker:29.9.3-dind Linux container (go1.27.5 linux/amd64 test binary); kernel Linux 6.6.87.2-microsoft-standard-WSL2 | 232ffbf+dirty | 2026-12-12T00:46:08-07:00 | 9 of 9 pass. linux/amd64 only. |
 | pass | SELinux-enforcing host (bind mounts with :z/:Z) | unverified | unverified | Invoke-Build SELinuxMatrix: TestAccSELinux_bindWithoutRelabelDenied, TestAccSELinux_bindRelabelZ, TestAccSELinux_bindRelabelzShared | Rocky Linux 9.9 cloud image under qemu/KVM in WSL2 Ubuntu, SELinux Enforcing, Docker Engine 29.10.2, provider over ssh://rocky@127.0.0.1:12522 | fada9f7+dirty | 2026-12-11T23:16:38-07:00 | No relabel: denied. Z: read and write. z: shared by two containers. Smoke set also passed (TestAccSwarmInit_basic not-applicable: standalone engine). |

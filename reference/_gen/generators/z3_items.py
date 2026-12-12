@@ -158,7 +158,7 @@ add(id="cli-only:trust", layer="cli-only", kind="skip",
                                         "trust revoke", "trust sign", "trust signer", "trust signer add", "trust signer remove"]]),
     skip_reason="Notary v1 client against a Notary server, no Engine API; split out of docker/cli into the docker-trust plugin and DCT is being retired by Docker Hub. Signing belongs to cosign/notation-style providers.")
 
-# =========================================================== SCOPE B: buildx v0.38.2
+# =========================================================== SCOPE B: buildx v0.39.1
 BK = "BuildKit gRPC/session, not Engine API"
 add(id="buildx:build", layer="buildx", kind="resource", name="docker_image", update="replace",
     summary="docker buildx build: build with BuildKit (multi-platform, exporters, cache import/export, secrets, ssh, attestations).",
@@ -335,7 +335,7 @@ assert not dups, dups
 doc = {
     "lane": "Z3",
     "notes": [
-        "Scope: docker CLI 29.5.3 docs (commandline/*.md + docker-trust plugin docs), buildx v0.38.2 docs, CLI plugins seen in the Docker Desktop 4.78 help capture. Compose plugin is another lane.",
+        "Scope: docker CLI 29.5.3 docs (commandline/*.md + docker-trust plugin docs), buildx v0.39.1 docs, CLI plugins seen in the Docker Desktop 4.78 help capture. Compose plugin is another lane.",
         "Items exist only for commands with no Engine API endpoint (or whose Engine endpoint covers only a minor part: login). Every other core command is handled_by \"engine\" in z3-cli-map.json for lane Z1.",
         "buildx create/rm are grouped into one resource item (schema rule: one resource per object); other buildx commands get one item each. Group pages (buildx, history, imagetools, policy, dap, debug, replay) are folded into their children's sources.",
         "Buildx commands newer than the installed v0.34.1 (docs present, help absent): buildx debug, debug build, policy json-schema, replay, replay build. `history trace` is in both.",

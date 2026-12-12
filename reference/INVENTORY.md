@@ -181,7 +181,7 @@ Names follow [DECISIONS.md](DECISIONS.md) (Pass 5). Status is computed by `_gen/
 | skip | - |  | `docker compose`<br>`docker compose` |  | - · cli | skip: command group only; global flags (-f, -p, --profile, --env-file) are docker_compose attributes |
 | skip | - |  | `docker compose stats`<br>`docker compose stats` |  | - · cli | skip: streaming (a --no-stream snapshot could be a data source later) |
 | skip | - |  | `docker compose up`<br>`docker compose up` |  | - · cli | skip: Q11: no up action; creating or updating docker_compose is `up`. ⚠ docker_compose (resource) already means up; an action docker_compose_up beside it invites confusion. |
-| skip | - |  | `docker compose version`<br>`docker compose version` |  | - · cli | skip: client version only; provider embeds compose-go v2.16.2 |
+| skip | - |  | `docker compose version`<br>`docker compose version` |  | - · cli | skip: client version only; provider embeds compose-go v2.18.0 |
 | skip | - |  | `docker compose watch`<br>`docker compose watch` |  | - · cli | skip: interactive, long-running file watcher |
 | skip | - |  | 11-extension.md#extension |  | - | skip: file-format mechanic, handled by the compose loader |
 | skip | - |  | 10-fragments.md#fragments |  | - | skip: file-format mechanic, handled by the compose loader |

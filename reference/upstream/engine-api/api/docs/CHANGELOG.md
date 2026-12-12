@@ -13,6 +13,18 @@ keywords: "API, Docker, rcli, REST, documentation"
      will be rejected.
 -->
 
+## v1.57 API changes
+
+* `GET /events`: `die` events for containers now include a `restarting`
+  attribute, set to `"true"` when the container is going to be restarted,
+  either by its restart policy or by a manual restart in progress. The
+  attribute is omitted when the container is not going to be restarted,
+  including when the daemon is shutting down. It announces the restart but
+  does not guarantee it: the restart can still be cancelled (for example by
+  stopping the container) or fail to start the container again.
+* The API specification now uses OpenAPI 3.2.0 instead of Swagger 2.0.
+  A generated Swagger 2.0 version is still available for existing tooling.
+
 ## v1.56 API changes
 
 * `GET /containers/json` now supports an `annotation` filter to filter
@@ -860,6 +872,7 @@ are not part of the underlying image's Config, and deprecated:
 * `POST /services/create` and `POST /services/(id or name)/update` now accept a `rollback` value for `FailureAction`.
 * `POST /services/create` and `POST /services/(id or name)/update` now accept an optional `RollbackConfig` object which specifies rollback options.
 * `GET /services` now supports a `mode` filter to filter services based on the service mode (either `global` or `replicated`).
+* `GET /services` and `GET /services/{id}` now return three additional values for `UpdateStatus.State`: `rollback_started`, `rollback_paused`, and `rollback_completed`.
 * `POST /containers/(name)/update` now supports updating `NanoCpus` that represents CPU quota in units of 10<sup>-9</sup> CPUs.
 * `POST /plugins/{name}/disable` now accepts a `force` query-parameter to disable a plugin even if still in use.
 

@@ -223,6 +223,17 @@ func splitVersion(v string) (int, int, error) {
 	return major, minor, nil
 }
 
+// legacyURL is the URL of the same API version before docs.docker.com served
+// OpenAPI 3.2 as v<version>.yaml and the Swagger 2.0 form as
+// v<version>-swagger.yaml (Engine API 1.57). Older versions only have the
+// plain name, so a 404 on the -swagger URL falls back to it.
+func legacyURL(url string) (string, bool) {
+	if strings.HasSuffix(url, "-swagger.yaml") {
+		return strings.TrimSuffix(url, "-swagger.yaml") + ".yaml", true
+	}
+	return "", false
+}
+
 func exists(hc *http.Client, url string) (bool, error) {
 	resp, err := hc.Get(url)
 	if err != nil {
@@ -234,6 +245,9 @@ func exists(hc *http.Client, url string) (bool, error) {
 	case resp.StatusCode == http.StatusOK:
 		return true, nil
 	case resp.StatusCode == http.StatusNotFound:
+		if old, ok := legacyURL(url); ok {
+			return exists(hc, old)
+		}
 		return false, nil
 	}
 	return false, fmt.Errorf("GET %s: %s", url, resp.Status)
@@ -245,6 +259,11 @@ func fetch(hc *http.Client, url string) ([]byte, error) {
 		return nil, err
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode == http.StatusNotFound {
+		if old, ok := legacyURL(url); ok {
+			return fetch(hc, old)
+		}
+	}
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("GET %s: %s", url, resp.Status)
 	}

@@ -1987,3 +1987,24 @@ Gate ledger built and wired into Test, TestAcc, ExampleTests and PairwiseTest; t
 [P6g-svc] [TEST] service_settle_test.go: fake Engine reports updating on the two inspects after the update, then completed; state has version_index 4, inspect.update_status.state completed, empty next plan; svcWaitSettled times out with "did not settle within 700ms: update status updating (update in progress) at version 7"; paused, rollback_paused, rollback_completed errors; stale rollback status ignored. go vet ./internal/provider clean; go test -short ./internal/provider ok (TestServiceScaleActionTimeout first failed on the settle wait eating a 100ms timeout; fixed by the delay-bounded interval).
 [P6g-svc] [TEST] Harness, swarm pass, Invoke-Logged settle10 (cap 15m, test/harness/.logs/p6g/settle10.log): -count=10 of TestAccServiceP3_laneCAttributes: 8 PASS, 0 FAIL; run 9 killed at 57s by go test -timeout 12m (no error), run 10 not started. Each run now takes ~82s (was ~32s): the update step waits for the real rollout, whose old sleep task ignores SIGTERM and is held for the 20s stop_grace_period.
 [P6g-svc] [TODO] Ten consecutive runs do not fit the 15m cap (harness up ~3m + 10 x ~82s). Next: two runs of -count=5 through the same settle10.ps1 runner.
+
+## Pass 8
+
+[P8-A] [FIXED] UpgradeTest pre-pulls every image the configurations use before the baseline snapshot (scan of test/upgrade/*/main.tf, explicit $UpgradeExtraImages map for the rest), so an implicit pull is never a leftover; any other leftover still fails.
+[P8-A] [BUILD] -Control on the runner and task UpgradeControl: released version alone, apply + destroy, same leftover check; a leftover failure in UpgradeTest runs the control and the FAIL line ends "(also on <From>...)" or "(upgrade only...)".
+[P8-B] [BUILD] re-pin: moby api/v1.57.1 (715acecd), docs engine API 1.57 (v1.57.yaml is OpenAPI 3.2; apiwatch pins v1.57-swagger.yaml), compose-spec main 6b3a2a93, compose-go v2.18.0 (99e28cfd), compose v5.8.1 (60046ef6), docker-cli v29.10.2 (57d3ebd5), buildx v0.39.1 (334b63fe); harness image docker:29.10.2-dind
+[P8-B] [FIXED] tools/drift: SOURCES.md go-dep rows (kevinburke/ssh_config) are skipped like harness rows; DriftCheck failed with "not watched" before the re-pin
+[P8-B] [FIXED] tools/apiwatch: a 404 on a v<ver>-swagger.yaml URL falls back to v<ver>.yaml; pinned.json uses the -swagger template since docs.docker.com serves OpenAPI 3.2 as v1.57.yaml
+[P8-B] [VERIFIED] compose-go v2.18.0 embedded schema is identical to compose-spec main as parsed JSON; SOURCES.md and the z2 fragment notes updated
+[P8-B] [FIXED] compose2stack golden webapp/local.tf.golden: compose-go 2.18 fills service.Restart from deploy.restart_policy, so maximum_retry_count = 3 appears
+[P8-B] [FIXED] fieldmap.d A.json and S.json swagger.yaml and CHANGELOG.md line citations remapped to the 1.57.1 blobs
+[P8-B] [TODO] line citations of non-vendored sources (compose v5.7.x, compose-go v2.16.2, docker-cli and moby docker-v29.9.3 .go files) in internal/provider comments, fieldmap.d K.json and S.json were not remapped
+[P8-C] [FIXED] Section "Deliberate differences from kreuzwerker/docker" added to the guide generator (tools/parity/guide.go) and the template; the 8 "no" changelog rows end "documented in the migration guide"; README links the section.
+[P8-O] [FIXED] test/harness/docker-compose.yml: --insecure-registry=127.0.0.0/8 on every dind node. TestAcc -Full on Engine 29.10.2 failed 14 tests (plain pass) with "http: server gave HTTP response to HTTPS client" on 127.0.0.1:12380 / 12384: the 29.10 daemon no longer treats loopback registries as insecure by default.
+[P8-O] [TEST] TestAcc -Full (testacc2): ran 243, failed 0 (31m21s, after the fix; first run testacc: 14 failed, all loopback registry). ExampleTests -Full: ran 140, failed 0. PairwiseTest -Full: ran 74, failed 0. UpgradeTest: 8 of 8 pass. UpgradeControl: 8 of 8 pass.
+[P8-O] [VERIFIED] Harness daemon reports Engine 29.10.2 API 1.57; DriftCheck: 0 of 9 sources moved.
+[P8-O] [VERIFIED] No parity difference against compose v5.8.1: TestAccComposeParity passed in TestAcc -Full.
+
+### Summary
+
+Re-pinned seven upstream sources, made the UpgradeTest leftover check deterministic with a control mode, documented eight deliberate differences in the migration guide. Open: non-vendored line citations still name the old tags.

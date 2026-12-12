@@ -116,6 +116,8 @@ func GuideTemplate(doc RenamesDoc) string {
 	b.Truncate(b.Len() - 1)
 	w("```\n\n")
 
+	w("%s", guideDeliberate)
+
 	w("## Attribute mapping\n\n")
 	w("Generated from `reference/_gen/renames.json` by `go run ./tools/parity -guide`. Per type: renamed or reshaped attributes, attributes kept as they are, attributes dropped with the reason, and kreuzwerker attributes this provider does not support yet. Data sources and actions have no state to move: rewrite their configuration with the same tables.\n\n")
 	for _, t := range types {
@@ -172,6 +174,18 @@ func writeGuide(path string, doc RenamesDoc, check bool) error {
 	}
 	return nil
 }
+
+// guideDeliberate is the section for kreuzwerker behaviours this provider
+// deliberately does not have (the "no" rows of
+// reference/verification/kreuzwerker-changelog-cases.csv).
+const guideDeliberate = "## Deliberate differences from kreuzwerker/docker\n\n" +
+	"These kreuzwerker/docker features have no counterpart here on purpose. Each paragraph says what to use instead.\n\n" +
+	"**`data_raw` on `docker_config`.** There is no plain-text attribute. `data` takes base64: write `data = base64encode(file(\"app.conf\"))` (or `base64encode(\"server {}\")`). To keep the content out of the plan and state, use the write-only `data_wo` (base64, with `data_wo_version` to trigger a change). The move from kreuzwerker converts `data_raw` to base64 `data` for you.\n\n" +
+	"**`destroy_grace_seconds` on `docker_container`.** There is no stop-before-delete grace period: destroy force-removes the container. Use `stop_timeout` (seconds between the stop signal and the kill) for graceful stops.\n\n" +
+	"**The `timeouts` block on `docker_container`.** There are no per-operation (create, update, delete) timeouts. `wait_timeout` (a Go duration) covers the readiness wait: how long `wait` waits for a healthy container, or how long a `state = \"exited\"` run may take.\n\n" +
+	"**buildx as the default builder.** kreuzwerker v4 builds with buildx by default. Here the default is the classic builder (the legacy Engine build). Set `build.builder` on `docker_image` to `buildkit`, or to the name of a `docker_buildx_builder`, to build with BuildKit.\n\n" +
+	"**Azure ACR identity-token login.** The OAuth refresh-token grant against an Azure Container Registry is not implemented. Use a `registry_auth` block with a `username` and a `password` (or `password_wo`) holding a token or service principal secret.\n\n" +
+	"**Empty environment variable keys.** An `env` entry with an empty key is not dropped: it is passed to the engine as written (`=value`) and the daemon decides whether to accept it. Remove such entries from the configuration.\n\n"
 
 const guideIntro = `---
 page_title: "Migrating from kreuzwerker/docker"

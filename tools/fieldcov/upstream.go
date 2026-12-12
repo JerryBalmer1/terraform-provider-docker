@@ -4,7 +4,7 @@ package main
 // upstream sources the provider implements.
 //
 //   - engine: reference/upstream/engine-api/api/swagger.yaml (Engine API
-//     v1.56). For every write operation (not GET/HEAD/DELETE) that
+//     v1.57). For every write operation (not GET/HEAD/DELETE) that
 //     reference/inventory.json maps to a resource, action or ephemeral
 //     resource: the leaves of the body schema (readOnly properties skipped)
 //     and the query parameters. Header and path parameters are not fields.

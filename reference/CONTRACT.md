@@ -122,7 +122,7 @@ while a structured output loses a value; ExampleTests and PairwiseTest fail on t
 - **A downstream consumer that should react to configuration changes watches `config_sha256`**: it is stable
   across reads of an unchanged object (TestAccP6cSContainerRoundTrip reads a running container with a 2-second
   healthcheck twice, 15 seconds apart, and gets the same value).
-- Sources are pinned: swagger pointers into `upstream/engine-api/api/swagger.yaml` (API 1.56), compose-spec
+- Sources are pinned: swagger pointers into `upstream/engine-api/api/swagger.yaml` (API 1.57), compose-spec
   pointers (`#/$defs/...`) into `upstream/compose-spec/schema/compose-spec.json` (or `compose-go-embedded.json` where the
   two differ, e.g. `mem_limit` / `memswap_limit` / `shm_size` types, `jobs.*.extends`), Dockerfile reference anchors,
   and CLI `--format` fields.
@@ -134,9 +134,9 @@ while a structured output loses a value; ExampleTests and PairwiseTest fail on t
 | `engine_api_version` | The Engine API version negotiated with the daemon | `GET /version` → `#/definitions/SystemVersion` (`ApiVersion`) |
 | `docker_server_version` | The daemon's version | `GET /version` → `SystemVersion.Version` |
 | `compose_spec_version` | The compose-spec commit the provider follows | SOURCES.md pin `compose_spec` (main @ 3a4a699) |
-| `compose_go_version` | The compose-go library that parses and validates | SOURCES.md pin `compose_go` (v2.16.2) |
+| `compose_go_version` | The compose-go library that parses and validates | SOURCES.md pin `compose_go` (v2.18.0) |
 | `dockerfile_syntax` | The `# syntax=` value, or the default frontend when there is none | Dockerfile reference `#syntax`; pin `dockerfile` (1.28.0) |
-| `buildx_version` | The buildx release the bake/imagetools model follows | SOURCES.md pin `buildx` (v0.38.2) |
+| `buildx_version` | The buildx release the bake/imagetools model follows | SOURCES.md pin `buildx` (v0.39.1) |
 | `buildkit_version` | The BuildKit version a builder node runs | `docker buildx inspect` node `BuildkitVersion` |
 | `distribution_api_version` | The registry's API version, for items that talk to a registry directly | `Docker-Distribution-API-Version` response header |
 | `docker_cli_version` | The docker CLI binary an item runs; allowed only on items with `uses_cli: true` | `docker version` client `Version` |

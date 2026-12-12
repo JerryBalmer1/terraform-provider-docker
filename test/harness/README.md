@@ -1,7 +1,7 @@
 # End-to-end test harness
 
-A throwaway Docker-in-Docker (`docker:29.9.3-dind`: Docker Engine 29.9.3,
-Engine API 1.56, the version the provider targets) environment for the
+A throwaway Docker-in-Docker (`docker:29.10.2-dind`: Docker Engine 29.10.2,
+Engine API 1.57, the version the provider targets) environment for the
 provider's acceptance tests, on a user-defined bridge network `swarmnet`:
 
 | Service | Host endpoint | Purpose |
@@ -24,7 +24,7 @@ provider's acceptance tests, on a user-defined bridge network `swarmnet`:
 
 ### Engine version and image stores
 
-Every dind node runs `docker:29.9.3-dind` (Engine 29.9.3, API 1.56; before
+Every dind node runs `docker:29.10.2-dind` (Engine 29.10.2, API 1.57; before
 Pass 6a: `docker:28-dind`, Engine 28.5.2, API 1.51). Engine 29 puts a fresh
 `/var/lib/docker` on the containerd image store by default, so both stores
 are covered deliberately:
@@ -81,7 +81,7 @@ re-tagged upstream image (the squid tag name ends in `_edge`) cannot change a ru
 
 `HARNESS_DIND_TAG` (read by harness-up, ps1 and sh) starts every dind node on `docker:<tag>` instead of the pinned
 default (`HARNESS_DIND_IMAGE` for compose; unset, nothing changes and PinCheck still checks the default). Examples:
-`27.5.1-dind`, `29.9.3-dind-rootless`. harness-up adjusts what the older or rootless image needs: engines before 27 have no
+`27.5.1-dind`, `29.10.2-dind-rootless`. harness-up adjusts what the older or rootless image needs: engines before 27 have no
 `--feature` flag, so it is replaced by `--storage-driver=overlay2` (`HARNESS_DIND_FEATURE_OFF` / `_ON`; there is no
 containerd store to test there); a rootless image gets `/run` writable by uid 1000, and `--default-address-pool` on
 10.222.0.0/16, because a rootless daemon cannot see `swarmnet` and its first user-defined bridge network would otherwise
@@ -267,7 +267,7 @@ it per test.
   Docker Engine) with the `docker compose` v2 plugin.
 - Outbound internet from the dind daemons on the first run (seeding pulls
   the images in `seed-images.txt` through the mirror, whose cache volume is
-  kept) and from the host (`registry:2`, `docker:29.9.3-dind`, Terraform). The
+  kept) and from the host (`registry:2`, `docker:29.10.2-dind`, Terraform). The
   Docker Hub tests listed above need it on every run and skip without it.
 - Free host ports 12375-12387.
 - Go. For bash: `curl`, `unzip`, `openssl` (Git Bash ships all three).

@@ -66,7 +66,8 @@ resource "docker_container" "db" {
     "com.docker.compose.project"          = "webapp"
     "com.docker.compose.service"          = "db"
   }
-  restart = "on-failure"
+  restart             = "on-failure"
+  maximum_retry_count = 3
   # TODO: deploy.placement only applies to swarm (use -mode swarm)
   healthcheck {
     test         = ["CMD-SHELL", "pg_isready -U postgres"]

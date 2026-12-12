@@ -423,7 +423,7 @@ func TestContractFillRoundTrip(t *testing.T) {
 	if m.EngineAPIVersion.ValueString() != "1.47" || m.DockerServerVersion.ValueString() != "29.5.3" {
 		t.Errorf("versions: %s %s", m.EngineAPIVersion, m.DockerServerVersion)
 	}
-	if m.ComposeGoVersion.ValueString() != contractComposeGoVersion || contractComposeGoVersion != "v2.16.2" {
+	if m.ComposeGoVersion.ValueString() != contractComposeGoVersion || contractComposeGoVersion != "v2.18.0" {
 		t.Errorf("compose_go_version %s", m.ComposeGoVersion)
 	}
 	if m.DockerfileSyntax.ValueString() != contractDockerfileDefaultSyntax || !m.BuildkitVersion.IsNull() {

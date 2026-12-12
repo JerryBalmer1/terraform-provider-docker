@@ -193,7 +193,9 @@ Invoke-Build _Down
 
 [docs/guides/migrating-from-kreuzwerker.md](docs/guides/migrating-from-kreuzwerker.md) maps every kreuzwerker/docker
 v4.7.0 type and attribute to its counterpart here, or says why it was dropped. It is generated from
-`reference/_gen/renames.json`; `Invoke-Build ParityCheck, GuideCheck` fails on an unmapped attribute or a stale guide.
+`reference/_gen/renames.json`; `Invoke-Build ParityCheck, GuideCheck` fails on an unmapped attribute or a stale guide. What kreuzwerker has and this
+provider deliberately does not is in
+[Deliberate differences from kreuzwerker/docker](docs/guides/migrating-from-kreuzwerker.md#deliberate-differences-from-kreuzwerkerdocker).
 
 ## Docker Hub
 

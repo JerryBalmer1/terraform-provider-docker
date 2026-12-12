@@ -10,7 +10,7 @@ Recommendations follow this order of preference: match kreuzwerker/docker v4.6.0
 (migration path), then the upstream name, then consistency with [CONTRACT.md](CONTRACT.md).
 
 Evidence sources:
-- **Upstream**: `upstream/engine-api/api/swagger.yaml` (API 1.56) operationIds, `upstream/compose-spec`,
+- **Upstream**: `upstream/engine-api/api/swagger.yaml` (API 1.57) operationIds, `upstream/compose-spec`,
   `upstream/docker-cli/docs/reference/commandline`, `upstream/compose-cli/docs/reference`,
   `upstream/buildx/docs/reference`, `upstream/dockerfile/frontend/dockerfile/docs/reference.md`.
 - **kreuzwerker**: github.com/kreuzwerker/terraform-provider-docker `docs/` at tag v4.6.0 (commit 1e48613c), and
