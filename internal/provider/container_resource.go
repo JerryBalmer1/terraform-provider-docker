@@ -254,7 +254,7 @@ func (r *containerResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 			},
 			"wait": schema.BoolAttribute{
 				Optional: true, Computed: true, Default: booldefault.StaticBool(false),
-				MarkdownDescription: "Wait after start until the container's healthcheck reports `healthy` (or, without a healthcheck, until it is running). " +
+				MarkdownDescription: "Wait after start until the container's healthcheck reports `healthy` (or, without a healthcheck, until it is running, confirmed by a second check 500 ms later, so such a container takes 0.5 s longer to create). " +
 					"Fails if the container exits or `wait_timeout` elapses. Only with `state = \"running\"`.",
 			},
 			"wait_timeout": schema.StringAttribute{CustomType: durationType{}, PlanModifiers: durPlan(),

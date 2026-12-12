@@ -104,7 +104,7 @@ A single-host Docker container, created with `ContainerCreate`, attached to its 
 | `volume_driver` | `string` | optional | yes |  | Volume driver for the volumes this container creates through `HostConfig.Binds` (`HostConfig.VolumeDriver`); `mounts` entries take their driver from `volume_options.driver_config`. Forces replacement. |
 | `volumes` | `set(string)` | optional | yes |  | Container paths that get an anonymous volume (`Config.Volumes`, like `docker run -v /data`). A `mounts` entry with `type = "volume"` and no `source` is the structured alternative. The image's own `VOLUME` paths are not reported. Forces replacement. |
 | `volumes_from` | `list(string)` | optional | yes |  | Mount the volumes of other containers, `<name\|id>[:ro\|:rw]` (`HostConfig.VolumesFrom`). Forces replacement. |
-| `wait` | `bool` | optional, computed |  |  | Wait after start until the container's healthcheck reports `healthy` (or, without a healthcheck, until it is running). Fails if the container exits or `wait_timeout` elapses. Only with `state = "running"`. |
+| `wait` | `bool` | optional, computed |  |  | Wait after start until the container's healthcheck reports `healthy` (or, without a healthcheck, until it is running, confirmed by a second check 500 ms later, so such a container takes 0.5 s longer to create). Fails if the container exits or `wait_timeout` elapses. Only with `state = "running"`. |
 | `wait_timeout` | `string` | optional, computed |  |  | How long `wait` waits for a healthy container, or how long a `state = "exited"` run may take, as a Go duration. Default `60s`, or `5m` with `state = "exited"`. |
 | `working_dir` | `string` | optional | yes |  | Working directory. Unset uses the image's. Changing this forces a new resource. |
 

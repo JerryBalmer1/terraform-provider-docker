@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] (2026-12-11)
+
 ### Added
 
 - `docker_buildx_bake`: a plan-time warning ("Bake target policy is not evaluated") names each selected target that carries a `policy`. Policies were already parsed and never evaluated, so such a target builds as if it had none; now Terraform says so before the build instead of only in the apply's progress. Rego is still not evaluated. The warning appears when the definition can be read at plan time (inline `content` or files that exist, known inputs); otherwise only the apply reports it. The action's page documents this.
@@ -36,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `docker_container`: `network_mode = "host"` and `network_mode = "container:<name>"` no longer fail apply with "inconsistent result ... .hostname: was null". The hostname the daemon reports under those modes is not reported back when `hostname` is unset.
 - `docker_container`: a `security_opts` entry `systempaths=unconfined` is no longer sent to the daemon as written. Like the docker CLI it becomes empty `MaskedPaths` and `ReadonlyPaths` (kreuzwerker #796), and the plan stays empty.
 - `docker_service`: a converge failure now adds the last 20 log lines of each failed task, for at most 3 tasks, to the error (kreuzwerker #959). Reading the logs is best-effort and never hides the original error.
+- `docker_container`: with `wait = true` and no healthcheck, the container is inspected again 500 ms after it is first seen running, so a container that exits at once fails the apply with "container exited (code N) before becoming ready" where it used to succeed. Such containers take 0.5 s longer to create.
 
 ## [0.1.1] (2026-11-11)
 
