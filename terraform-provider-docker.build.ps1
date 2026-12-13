@@ -589,10 +589,12 @@ task Inventory {
     exec { & $PythonExe -I (Join-Path $RefDir '_gen/merge.py') } -ErrorMessage 'merge.py reported validation errors (ERR lines above).'
 }
 
-# Synopsis: Pin consistency: every pinned version string and hash in the generators, build scripts, tools/apiwatch/pinned.json, go.mod and the dind harness, and the generated pins (inventory.json, contract_gen.go), equal reference/SOURCES.md (reference/_gen/pins.py).
+# Synopsis: Pin consistency: every pinned version string and hash in the generators, build scripts, tools/apiwatch/pinned.json, go.mod and the dind harness, and the generated pins (inventory.json, contract_gen.go), equal reference/SOURCES.md (reference/_gen/pins.py); then the citation check's unit tests (reference/_gen/test_pins.py).
 task PinCheck {
     requires -Variable PythonExe
     exec { & $PythonExe -I (Join-Path $RefDir '_gen/pins.py') $BuildRoot } -ErrorMessage 'Pins differ from reference/SOURCES.md (MISMATCH lines above). SOURCES.md is the single source: fix the copy, or run Invoke-Build Inventory, ContractGen for the generated ones.'
+    # The citation check's own tests (reference/_gen/test_pins.py, stdlib unittest).
+    exec { & $PythonExe -B -I -m unittest discover -s (Join-Path $RefDir '_gen') -p 'test_pins.py' } -ErrorMessage 'reference/_gen/test_pins.py failed (the pin citation check has a bug).'
 }
 
 # Synopsis: Inventory and PinCheck, then fail if git diff of inventory.json / INVENTORY.md is not empty.

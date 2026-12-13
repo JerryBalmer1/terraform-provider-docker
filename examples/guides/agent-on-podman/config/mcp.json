@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "tools": {
+      "type": "http",
+      "url": "http://router:8080/mcp"
+    }
+  }
+}

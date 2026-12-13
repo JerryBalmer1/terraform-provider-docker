@@ -7,21 +7,22 @@ when a named check ran against a named environment at a named commit. Everything
 
 | area | rows | pass | fail | absent | blocked | not applicable | unverified | last checked |
 |---|---|---|---|---|---|---|---|---|
-| **all** | 232 | 210 | 0 | 8 | 7 | 0 | 7 | 2026-12-12T03:56:09-07:00 |
+| **all** | 242 | 220 | 0 | 8 | 7 | 0 | 7 | 2026-12-12T15:59:39-07:00 |
 | types/resources | 17 | 17 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:31-07:00 |
 | types/data-sources | 54 | 54 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:23-07:00 |
 | types/actions | 52 | 52 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T18:43:00-07:00 |
 | types/ephemeral-resources | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:24-07:00 |
 | types/list-resources | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:27-07:00 |
 | types/functions | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T16:45:25-07:00 |
-| connect | 20 | 18 | 0 | 1 | 1 | 0 | 0 | 2026-12-12T03:56:09-07:00 |
+| connect | 21 | 19 | 0 | 1 | 1 | 0 | 0 | 2026-12-12T15:59:39-07:00 |
 | auth | 6 | 5 | 0 | 0 | 1 | 0 | 0 | 2026-12-08T19:34:05-07:00 |
 | container | 11 | 7 | 0 | 1 | 3 | 0 | 0 | 2026-12-11T23:16:38-07:00 |
 | image | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 2026-12-08T18:30:36-07:00 |
 | swarm | 9 | 9 | 0 | 0 | 0 | 0 | 0 | 2026-12-07T15:03:00-07:00 |
-| build | 9 | 5 | 0 | 3 | 1 | 0 | 0 | 2026-12-08T18:46:28-07:00 |
+| build | 10 | 6 | 0 | 3 | 1 | 0 | 0 | 2026-12-12T15:59:38-07:00 |
 | compose | 11 | 8 | 0 | 3 | 0 | 0 | 0 | 2026-12-07T19:37:30-07:00 |
 | terraform | 10 | 9 | 0 | 0 | 1 | 0 | 0 | 2026-12-11T19:46:07-07:00 |
+| agent-on-podman | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 2026-12-12T15:59:38-07:00 |
 | not-covered | 5 | 0 | 0 | 0 | 0 | 0 | 5 |   |
 | parity-4.7 | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 2026-12-11T23:16:38-07:00 |
 | project | 2 | 0 | 0 | 0 | 0 | 0 | 2 |   |
@@ -234,7 +235,7 @@ when a named check ran against a named environment at a named commit. Everything
 </details>
 
 <details>
-<summary><b>connect</b>: 18 pass, 0 fail, 1 absent, 1 blocked, 0 unverified of 20</summary>
+<summary><b>connect</b>: 19 pass, 0 fail, 1 absent, 1 blocked, 0 unverified of 21</summary>
 
 | status | does it do this? | claimed | kreuzwerker | check | environment | commit | checked at | note |
 |---|---|---|---|---|---|---|---|---|
@@ -258,6 +259,7 @@ when a named check ran against a named environment at a named commit. Everything
 | pass | SELinux-enforcing host (bind mounts with :z/:Z) | unverified | unverified | Invoke-Build SELinuxMatrix: TestAccSELinux_bindWithoutRelabelDenied, TestAccSELinux_bindRelabelZ, TestAccSELinux_bindRelabelzShared | Rocky Linux 9.9 cloud image under qemu/KVM in WSL2 Ubuntu, SELinux Enforcing, Docker Engine 29.10.2, provider over ssh://rocky@127.0.0.1:12522 | fada9f7+dirty | 2026-12-11T23:16:38-07:00 | No relabel: denied. Z: read and write. z: shared by two containers. Smoke set also passed (TestAccSwarmInit_basic not-applicable: standalone engine). |
 | blocked | Windows containers (process / hyperv isolation) | unverified | unverified |   |   |   | 2026-12-07T14:01:00-07:00 | Needs Docker Desktop switched to Windows containers (or a Windows Server host); the harness and Docker Desktop here run Linux containers only. Switching would take down the harness daemon. |
 | absent | Several daemons from one provider config (per-resource daemon) | no | no | Invoke-Build Test (unit gate) + new TestConnectVerify_noPerResourceDaemon | Windows 11 host, go test in-process (no daemon), unit gate; provider schema walk | fad7d10 | 2026-12-07T14:01:00-07:00 | No general per-resource daemon: no resource or data source takes host/context/endpoint except docker_swarm_node.host (the joining node, with its own tls/ssh blocks) and docker_buildx_builder.endpoint (a BuildKit address). Several daemons need provider aliases. Test passes by asserting exactly that set. |
+| pass | Rootless Podman (Docker-compatible API) | yes | no | Invoke-Build PodmanMatrix (second pass, Invoke-E2E -PodmanRootless): smoke set + TestAccImageBuildRun; Invoke-Build PodmanAgentTestRootless | harness podman node quay.io/podman/stable v6.2.1, rootless service (user podman uid 1000, user@1000.service for aardvark-dns, store on volume podman-rootless-data) tcp://127.0.0.1:12389; Windows 11 host, Terraform 1.14.9 | 9c1c776+dirty | 2026-12-12T15:59:39-07:00 | 8 of 8 applicable tests pass (minAPIVersionFloor, apiVersionPin, Container_basic, Network_basic, Volume_basic, ImagePull, ComposeLocal, ImageBuildRun) plus the agent stack checks a to h. Swarm and BuildKit not supported by Podman. The harness node is rootful by default (privileged container); the rootless service runs inside it as uid 1000, so it is rootless Podman inside a privileged container, not a rootless host. Rootless user networks needed user@1000.service (session bus for aardvark-dns). |
 
 </details>
 
@@ -325,7 +327,7 @@ when a named check ran against a named environment at a named commit. Everything
 </details>
 
 <details>
-<summary><b>build</b>: 5 pass, 0 fail, 3 absent, 1 blocked, 0 unverified of 9</summary>
+<summary><b>build</b>: 6 pass, 0 fail, 3 absent, 1 blocked, 0 unverified of 10</summary>
 
 | status | does it do this? | claimed | kreuzwerker | check | environment | commit | checked at | note |
 |---|---|---|---|---|---|---|---|---|
@@ -338,6 +340,7 @@ when a named check ran against a named environment at a named commit. Everything
 | pass | SBOM and provenance attestations | yes | yes | Invoke-E2E.ps1 -Run TestAccBuildVerify_sbomProvenanceAttestations (new) | harness cdnode (containerd image store) Engine 29.9.3 API 1.56, Windows 11 host | 561174f+dirty | 2026-12-07T15:41:56-07:00 | docker_image build with sbom=true, provenance=max; daemon returns spdx.dev/Document and slsa.dev/provenance/v1 attestations. |
 | pass | Dockerfile parsed into structured data / generated from blocks | yes | no | Invoke-E2E.ps1 -Run TestAccDockerfileDataSource_basic (existing) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | 561174f+dirty | 2026-12-07T15:41:55-07:00 | docker_dockerfile data source renders content, builder-block and image modes. |
 | absent | Dockerfile labs-only flags (ENV --unset, FROM --reset, LABEL --unset, VOLUME --unset) | no | n/a | Invoke-E2E.ps1 -Run TestAccBuildVerify_dockerfileLabsFlagsRejected (new) | harness manager (dind) Engine 29.9.3 API 1.56, Windows 11 host | 561174f+dirty | 2026-12-07T15:41:56-07:00 | data.docker_dockerfile rejects ENV --unset with 'ENV must have two arguments'; only ENV --unset probed, docker_image builds unaffected per known deferral. |
+| pass | Build an image from a Dockerfile on Podman (classic builder) and run it | yes | unverified | Invoke-Build PodmanMatrix: TestAccImageBuildRun (rootful and rootless pass); test/harness/.logs/podmanmatrix/results.txt | harness podman node quay.io/podman/stable v6.2.1 (Podman 6.2.1, API 1.44, systemd PID 1), rootful service tcp://127.0.0.1:12388 and rootless service (user podman, uid 1000) tcp://127.0.0.1:12389;; Windows 11 host, Terraform 1.14.9 | 9c1c776+dirty | 2026-12-12T15:59:38-07:00 | docker_image with a build block (classic POST /build, no BuildKit), docker_container from the built image id with state = exited, output read back through docker_container_logs ('built-hi-v1'). Fault found and fixed in the provider: Podman reports the image name, not the id, in Config.Image, so a container created from docker_image.x.id failed 'inconsistent result after apply' (container_resource.go, containerImageIsIDOf). Podman has no BuildKit daemon API: builder = buildkit is not supported there (TestAccImageBuildKit recorded not-supported). |
 
 </details>
 
@@ -375,6 +378,22 @@ when a named check ran against a named environment at a named commit. Everything
 | blocked | OpenTofu | no | yes | none run | no tofu binary on harness or PATH | 473b246+dirty | 2026-12-07T16:10:38-07:00 | needs a real OpenTofu binary (TF_ACC_TERRAFORM_PATH); provider is decided Terraform-only |
 | pass | terraform import for every resource | unverified | unverified | Invoke-Build Test: TestVerifyTerraform_importEveryResource; Invoke-E2E TestAccTag_basic (import step) | dind harness manager node, Engine 29.9.3 (API 1.56), Windows 11 | c306193+dirty | 2026-12-07T18:59:04-07:00 | docker_tag now imports by SOURCE_IMAGE,TARGET_IMAGE (or identity); every resource supports import |
 | pass | Ownership labels on everything it creates | yes | no | Invoke-E2E -Run TestAccOwnerLabel_singleHost\|OwnerLabel_swarmInit; -SwarmInit TestAccOwnerLabelSwarm_workload | harness dind Engine 29.9.3 API 1.56, Terraform 1.14.9, Windows 11 | 473b246+dirty | 2026-12-07T16:10:38-07:00 | network, volume, container, image build, compose local, swarm init and swarm workload objects carry the owner label |
+
+</details>
+
+<details>
+<summary><b>agent-on-podman</b>: 8 pass, 0 fail, 0 absent, 0 blocked, 0 unverified of 8</summary>
+
+| status | does it do this? | claimed | kreuzwerker | check | environment | commit | checked at | note |
+|---|---|---|---|---|---|---|---|---|
+| pass | All three images build and all three containers reach running | yes | unverified | Invoke-Build PodmanAgentTest + PodmanAgentTestRootless, check a (examples/guides/agent-on-podman/agent-on-podman.podman-test.ps1); logs test/harness/.logs/podman-agent/agent-stack.<rootful\|rootless>.results.txt | harness podman node quay.io/podman/stable v6.2.1 (Podman 6.2.1, API 1.44, systemd PID 1), rootful service tcp://127.0.0.1:12388 and rootless service (user podman, uid 1000) tcp://127.0.0.1:12389; Windows 11 host, Terraform 1.14.9, Claude Code CLI 2.1.346 installed by the native installer | 9c1c776+dirty | 2026-12-12T15:59:37-07:00 | Three images (agent, router, mcp-server) built through the classic builder (the Claude Code installer runs inside the build) and three containers running (wait = true). Both services. |
+| pass | The Claude Code CLI's version command exits 0 inside the agent container | yes | unverified | Invoke-Build PodmanAgentTest + PodmanAgentTestRootless, check b (examples/guides/agent-on-podman/agent-on-podman.podman-test.ps1); logs test/harness/.logs/podman-agent/agent-stack.<rootful\|rootless>.results.txt | harness podman node quay.io/podman/stable v6.2.1 (Podman 6.2.1, API 1.44, systemd PID 1), rootful service tcp://127.0.0.1:12388 and rootless service (user podman, uid 1000) tcp://127.0.0.1:12389; Windows 11 host, Terraform 1.14.9, Claude Code CLI 2.1.346 installed by the native installer | 9c1c776+dirty | 2026-12-12T15:59:37-07:00 | claude --version -> 2.1.346 (Claude Code), exit 0, as uid 10001. Both services. |
+| pass | Each uploaded config file exists at its path, is owned by the non-root user and matches its output hash | yes | unverified | Invoke-Build PodmanAgentTest + PodmanAgentTestRootless, check c (examples/guides/agent-on-podman/agent-on-podman.podman-test.ps1); logs test/harness/.logs/podman-agent/agent-stack.<rootful\|rootless>.results.txt | harness podman node quay.io/podman/stable v6.2.1 (Podman 6.2.1, API 1.44, systemd PID 1), rootful service tcp://127.0.0.1:12388 and rootless service (user podman, uid 1000) tcp://127.0.0.1:12389; Windows 11 host, Terraform 1.14.9, Claude Code CLI 2.1.346 installed by the native installer | 9c1c776+dirty | 2026-12-12T15:59:37-07:00 | settings.json, .mcp.json, skills/podman-probe/SKILL.md and CLAUDE.md: stat shows agent 10001 10001, sha256sum equals the config_sha256 output. Both services. |
+| pass | MCP initialize and tools/list sent to the router from the agent container return the test tool | yes | unverified | Invoke-Build PodmanAgentTest + PodmanAgentTestRootless, check d (examples/guides/agent-on-podman/agent-on-podman.podman-test.ps1); logs test/harness/.logs/podman-agent/agent-stack.<rootful\|rootless>.results.txt | harness podman node quay.io/podman/stable v6.2.1 (Podman 6.2.1, API 1.44, systemd PID 1), rootful service tcp://127.0.0.1:12388 and rootless service (user podman, uid 1000) tcp://127.0.0.1:12389; Windows 11 host, Terraform 1.14.9, Claude Code CLI 2.1.346 installed by the native installer | 9c1c776+dirty | 2026-12-12T15:59:38-07:00 | curl from the agent container to http://router:8080/mcp: initialize -> agent-on-podman-mcp (protocol 2025-06-18), tools/list -> echo. Both services. |
+| pass | From the agent container the MCP server and an outside address are not reachable | yes | unverified | Invoke-Build PodmanAgentTest + PodmanAgentTestRootless, check e (examples/guides/agent-on-podman/agent-on-podman.podman-test.ps1); logs test/harness/.logs/podman-agent/agent-stack.<rootful\|rootless>.results.txt | harness podman node quay.io/podman/stable v6.2.1 (Podman 6.2.1, API 1.44, systemd PID 1), rootful service tcp://127.0.0.1:12388 and rootless service (user podman, uid 1000) tcp://127.0.0.1:12389; Windows 11 host, Terraform 1.14.9, Claude Code CLI 2.1.346 installed by the native installer | 9c1c776+dirty | 2026-12-12T15:59:38-07:00 | From the agent container: mcp-server by alias and by container name (curl exit 6, no DNS), by its tools-net IP (exit 7, no route), 1.1.1.1, 8.8.8.8 (exit 7) and registry.npmjs.org (exit 6). Control: the router reaches the MCP server by name and IP. agent-net is internal. Both services. |
+| pass | The agent container has no credential-looking environment variables, no engine socket, and runs as non-root | yes | unverified | Invoke-Build PodmanAgentTest + PodmanAgentTestRootless, check f (examples/guides/agent-on-podman/agent-on-podman.podman-test.ps1); logs test/harness/.logs/podman-agent/agent-stack.<rootful\|rootless>.results.txt | harness podman node quay.io/podman/stable v6.2.1 (Podman 6.2.1, API 1.44, systemd PID 1), rootful service tcp://127.0.0.1:12388 and rootless service (user podman, uid 1000) tcp://127.0.0.1:12389; Windows 11 host, Terraform 1.14.9, Claude Code CLI 2.1.346 installed by the native installer | 9c1c776+dirty | 2026-12-12T15:59:38-07:00 | Container env names: PATH, container, DISABLE_AUTOUPDATER, HOME, HOSTNAME (none matches KEY/TOKEN/SECRET/PASSW/CREDENTIAL/AUTH/ANTHROPIC/COOKIE/SESSION); no mounts, no socket file; uid 10001, user agent, not privileged. cap_drop ALL and no-new-privileges set. Both services. |
+| pass | A CLI subcommand that lists configured MCP servers runs without a login | yes | unverified | Invoke-Build PodmanAgentTest + PodmanAgentTestRootless, check g (examples/guides/agent-on-podman/agent-on-podman.podman-test.ps1); logs test/harness/.logs/podman-agent/agent-stack.<rootful\|rootless>.results.txt | harness podman node quay.io/podman/stable v6.2.1 (Podman 6.2.1, API 1.44, systemd PID 1), rootful service tcp://127.0.0.1:12388 and rootless service (user podman, uid 1000) tcp://127.0.0.1:12389; Windows 11 host, Terraform 1.14.9, Claude Code CLI 2.1.346 installed by the native installer | 9c1c776+dirty | 2026-12-12T15:59:38-07:00 | claude mcp list exits 0 with no login and reports the server: 'tools: http://router:8080/mcp (HTTP) - Pending approval (run claude to approve)'. The project-scoped .mcp.json needs an interactive approval, so the CLI did not connect to the router and server health is NOT shown by this command. The CLI documents no non-interactive command that lists skills (/skills is in-session): skill listing UNVERIFIED, only the file's presence is checked in c. Both services. |
+| pass | A second apply is an empty plan and destroy leaves no containers, networks, volumes or images | yes | unverified | Invoke-Build PodmanAgentTest + PodmanAgentTestRootless, check h (examples/guides/agent-on-podman/agent-on-podman.podman-test.ps1); logs test/harness/.logs/podman-agent/agent-stack.<rootful\|rootless>.results.txt | harness podman node quay.io/podman/stable v6.2.1 (Podman 6.2.1, API 1.44, systemd PID 1), rootful service tcp://127.0.0.1:12388 and rootless service (user podman, uid 1000) tcp://127.0.0.1:12389; Windows 11 host, Terraform 1.14.9, Claude Code CLI 2.1.346 installed by the native installer | 9c1c776+dirty | 2026-12-12T15:59:38-07:00 | Second terraform plan exit 0 (empty); destroy leaves no container, network, volume or image of the configuration (checked by name, by label example=agent-on-podman and by diff against the pre-apply snapshot). Base images pulled by the FROM lines stay by design. Both services. |
 
 </details>
 

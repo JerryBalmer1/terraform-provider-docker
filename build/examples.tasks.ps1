@@ -54,7 +54,8 @@ function Test-ExampleCoverage {
     }
     if (Test-Path -LiteralPath $ExamplesDir) {
         foreach ($cat in Get-ChildItem -LiteralPath $ExamplesDir -Directory) {
-            if ($cat.Name -eq 'provider') { continue }
+            # provider/ is checked below; guides/ holds whole-configuration guides, not per-type examples.
+            if ($cat.Name -in 'provider', 'guides') { continue }
             foreach ($d in Get-ChildItem -LiteralPath $cat.FullName -Directory) {
                 if (-not $owned.ContainsKey("$($cat.Name)/$($d.Name)")) { $problems.Add("examples/$($cat.Name)/$($d.Name): no registered type of that name") }
             }

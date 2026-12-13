@@ -105,9 +105,18 @@ harness-up (the manager stays up for the registry and the Hub mirror) and refuse
 removes it. The node reaches `manager:12380` and `mirror:5000` over `swarmnet` as insecure registries, but not the
 manager's loopback `127.0.0.1:12380`, so tests that name the registry that way will not pull there.
 
+The node also serves its **rootless** Podman: the same image runs a second `podman system service` as the unprivileged
+user `podman` (uid 1000, `user@1000.service` for the user session bus aardvark-dns needs) on `127.0.0.1:12389`, exported as
+`TF_ACC_PODMAN_ROOTLESS_HOST`; `Invoke-E2E.ps1 -PodmanRootless` points `DOCKER_HOST` there. Its store is the volume
+`podman-rootless-data`, separate from the rootful one.
+
+`Invoke-Build PodmanAgentTest` / `PodmanAgentTestRootless` (build/podmanmatrix.tasks.ps1) apply
+`examples/guides/agent-on-podman` on the rootful / rootless service and run its eight named checks (cap 15 minutes through
+build/Invoke-Logged.ps1); one result line per check in `test/harness/.logs/podman-agent/agent-stack.<mode>.results.txt`.
+
 `Invoke-Build PodmanMatrix` (build/podmanmatrix.tasks.ps1; not in the default task, PreRelease or CI; cap 45 minutes,
 `PODMANMATRIX_LIMIT_MIN`, default 15) runs the EngineMatrix smoke set plus two probes (`TestAccSwarmInit_basic`,
-`TestAccImageBuildKit`) and writes one line per test to `test/harness/.logs/podmanmatrix/results.txt`:
+`TestAccImageBuildKit`), in two passes (rootful, then rootless: lines `podman-rootless test=...`), and writes one line per test to `test/harness/.logs/podmanmatrix/results.txt`:
 `podman test=<name> status=pass|fail|not-supported seconds=N note=...`, after a `podman header version=<v> api=<a>` line.
 The probes are listed as not-supported (no Swarm mode, no BuildKit daemon API) and never fail the task; a probe that
 passes is recorded as `pass` with a note.

@@ -894,6 +894,11 @@ func containerFromInspectOn(kind engineKind, insp container.InspectResponse, img
 	}
 	if importing || cfg.Image != "" {
 		out.Image = types.StringValue(cfg.Image)
+		// Podman reports the image's name in Config.Image even when the container was created from an image ID
+		// (image = docker_image.x.id). Docker echoes the ID back. Same image, so keep what the configuration says.
+		if !importing && containerImageIsIDOf(prior.Image, insp.Image) {
+			out.Image = prior.Image
+		}
 	}
 	out.Command = containerListRead(prior.Command, cfg.Cmd, img.Cmd)
 	out.Entrypoint = containerListRead(prior.Entrypoint, cfg.Entrypoint, img.Entrypoint)
@@ -1129,4 +1134,23 @@ func containerUpdateMemoryCapability(memoryLimit, swapLimit bool, r container.Re
 			"limit support.")
 	}
 	return nil
+}
+
+// containerImageIsIDOf reports whether ref (a configured image) is an image ID, with or without the "sha256:"
+// prefix and possibly abbreviated to at least 12 hex digits, of the image ID the daemon reports for the container.
+func containerImageIsIDOf(ref types.String, imageID string) bool {
+	if ref.IsNull() || ref.IsUnknown() || imageID == "" {
+		return false
+	}
+	r := strings.TrimPrefix(ref.ValueString(), "sha256:")
+	id := strings.TrimPrefix(imageID, "sha256:")
+	if len(r) < 12 || len(r) > 64 {
+		return false
+	}
+	for _, c := range r {
+		if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f') {
+			return false
+		}
+	}
+	return strings.HasPrefix(id, r)
 }

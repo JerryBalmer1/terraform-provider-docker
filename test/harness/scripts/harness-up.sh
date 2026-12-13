@@ -313,6 +313,7 @@ wait_http_status plainregistry "http://${PLAIN_REGISTRY:-127.0.0.1:12385}/v2/" 2
 wait_tcp buildkit 127.0.0.1 12386
 wait_tcp proxy 127.0.0.1 12387
 PODMAN_HOST=""
+PODMAN_ROOTLESS_HOST=""
 if [ "${HARNESS_PODMAN:-}" = "1" ]; then
   wait_http podman http://127.0.0.1:12388/_ping
   _pv="$(curl -fsS --max-time 15 http://127.0.0.1:12388/version | tr -d '\n')"
@@ -320,6 +321,8 @@ if [ "${HARNESS_PODMAN:-}" = "1" ]; then
   _papi="$(printf '%s' "${_pv}" | sed -n 's/.*"ApiVersion":"\([^"]*\)".*/\1/p')"
   echo "podman: Version ${_pver} API ${_papi}"
   PODMAN_HOST="tcp://127.0.0.1:12388"
+  wait_http podman-rootless http://127.0.0.1:12389/_ping
+  PODMAN_ROOTLESS_HOST="tcp://127.0.0.1:12389"
 fi
 
 # Stale swarm state: a harness that never reached harness-down keeps its manager-data / worker volumes, and the daemon
@@ -458,6 +461,7 @@ fi
   echo "export DOCKER_WORKER4_HOST=\"tcp://127.0.0.1:12381\""
   if [ -n "${CONTAINERD_HOST}" ]; then echo "export TF_ACC_CONTAINERD_HOST=\"${CONTAINERD_HOST}\""; fi
   if [ -n "${PODMAN_HOST}" ]; then echo "export TF_ACC_PODMAN_HOST=\"${PODMAN_HOST}\""; fi
+  if [ -n "${PODMAN_ROOTLESS_HOST}" ]; then echo "export TF_ACC_PODMAN_ROOTLESS_HOST=\"${PODMAN_ROOTLESS_HOST}\""; fi
   echo "export E2E_MANAGER_ADDR=\"manager:2377\""
   echo "export E2E_ADVERTISE_ADDR=\"eth0\""
   echo "export TF_ACC_REGISTRY=\"127.0.0.1:12380\""

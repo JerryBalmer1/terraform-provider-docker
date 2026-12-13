@@ -436,7 +436,7 @@ func ctrReadGap(insp container.InspectResponse, cfg *container.Config, hc *conta
 	out.UsernsMode = containerStringRead(prior.UsernsMode, string(hc.UsernsMode), "")
 	out.VolumesFrom = containerListRead(prior.VolumesFrom, hc.VolumesFrom, nil)
 	out.CapAdd = containerCapSet(prior.CapAdd, containerSetStrings(prior.CapAdd), hc.CapAdd)
-	out.CapDrop = containerCapSet(prior.CapDrop, containerSetStrings(prior.CapDrop), hc.CapDrop)
+	out.CapDrop = containerCapDropSet(prior.CapDrop, containerSetStrings(prior.CapDrop), hc.CapDrop)
 	out.BlkioDeviceReadBps = ctrFlattenThrottle(hc.BlkioDeviceReadBps, prior.BlkioDeviceReadBps)
 	out.BlkioDeviceWriteBps = ctrFlattenThrottle(hc.BlkioDeviceWriteBps, prior.BlkioDeviceWriteBps)
 	out.BlkioDeviceReadIOps = ctrFlattenThrottle(hc.BlkioDeviceReadIOps, prior.BlkioDeviceReadIOps)

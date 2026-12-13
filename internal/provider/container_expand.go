@@ -884,6 +884,39 @@ func containerCapNormalize(in []string) []string {
 	return out
 }
 
+// ctrDefaultCaps is the union of the capabilities Docker and Podman grant by default. Podman does not keep
+// `cap_drop = ["ALL"]` as written: HostConfig.CapDrop comes back as its default capability list (the capabilities it
+// would otherwise have granted), which drops the same set. containerCapDropSet treats that list as `ALL`.
+var ctrDefaultCaps = map[string]bool{
+	"AUDIT_WRITE": true, "CHOWN": true, "DAC_OVERRIDE": true, "FOWNER": true, "FSETID": true, "KILL": true, "MKNOD": true,
+	"NET_BIND_SERVICE": true, "NET_RAW": true, "SETFCAP": true, "SETGID": true, "SETPCAP": true, "SETUID": true, "SYS_CHROOT": true,
+}
+
+// containerCapDropSet is containerCapSet for cap_drop: a configured `ALL` matches a read-back list that is a
+// non-empty subset of the default capabilities (Podman's expansion of ALL).
+func containerCapDropSet(prior types.Set, priorVals, got []string) types.Set {
+	if containerKnown(prior) && len(got) > 0 {
+		hasAll := false
+		for _, v := range containerCapNormalize(priorVals) {
+			if v == "ALL" {
+				hasAll = true
+			}
+		}
+		if hasAll {
+			expanded := true
+			for _, v := range containerCapNormalize(got) {
+				if v != "ALL" && !ctrDefaultCaps[v] {
+					expanded = false
+				}
+			}
+			if expanded {
+				return prior
+			}
+		}
+	}
+	return containerCapSet(prior, priorVals, got)
+}
+
 func containerCapSet(prior types.Set, priorVals, got []string) types.Set {
 	if containerKnown(prior) && containerStringsEqual(containerCapNormalize(priorVals), containerCapNormalize(got)) {
 		return prior

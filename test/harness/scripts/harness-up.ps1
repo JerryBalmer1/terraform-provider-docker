@@ -422,6 +422,9 @@ if ($PodmanOn) {
     $pv = Invoke-RestMethod -Uri 'http://127.0.0.1:12388/version' -TimeoutSec 15
     Write-Host "podman: Version $($pv.Version) API $($pv.ApiVersion)"
     $HarnessEnv['TF_ACC_PODMAN_HOST'] = $podmanHost
+    # The rootless service of the same node (user `podman`, uid 1000), 127.0.0.1:12389.
+    Wait-HarnessHttp -Name podman-rootless -Url 'http://127.0.0.1:12389/_ping'
+    $HarnessEnv['TF_ACC_PODMAN_ROOTLESS_HOST'] = 'tcp://127.0.0.1:12389'
 }
 
 # Stale swarm state: a harness that never reached harness-down keeps its manager-data / worker volumes, and the daemon

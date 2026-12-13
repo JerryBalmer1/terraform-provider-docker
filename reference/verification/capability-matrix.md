@@ -13,14 +13,15 @@ A `yes` is a claim from docs until the verified column is filled.
 | types/ephemeral-resources | 4 | 4 | 0 | 0 | 0 |
 | types/list-resources | 8 | 8 | 0 | 0 | 0 |
 | types/functions | 4 | 4 | 0 | 0 | 0 |
-| connect | 20 | 3 | 0 | 7 | 0 |
+| connect | 21 | 4 | 0 | 7 | 0 |
 | auth | 6 | 2 | 0 | 1 | 0 |
 | container | 11 | 2 | 0 | 3 | 0 |
 | image | 5 | 1 | 0 | 4 | 0 |
 | swarm | 9 | 7 | 0 | 1 | 0 |
-| build | 9 | 2 | 0 | 5 | 0 |
+| build | 10 | 2 | 0 | 5 | 0 |
 | compose | 11 | 1 | 0 | 7 | 0 |
 | terraform | 10 | 4 | 2 | 6 | 0 |
+| agent-on-podman | 8 | 0 | 0 | 0 | 0 |
 | not-covered | 5 | 0 | 0 | 5 | 0 |
 | parity-4.7 | 5 | 0 | 0 | 0 | 0 |
 | project | 2 | 0 | 0 | 0 | 0 |
@@ -213,7 +214,7 @@ A `yes` is a claim from docs until the verified column is filled.
 </details>
 
 <details>
-<summary><b>connect</b> (20 rows)</summary>
+<summary><b>connect</b> (21 rows)</summary>
 
 | does it do this? | JerryBalmer1/docker | kreuzwerker/docker | evidence | how to verify | verified (date + how) |
 |---|---|---|---|---|---|
@@ -237,6 +238,7 @@ A `yes` is a claim from docs until the verified column is filled.
 | SELinux-enforcing host (bind mounts with :z/:Z) | unverified | unverified | both document relabel options, neither tests on an enforcing host | Fedora or Rocky VM |   |
 | Windows containers (process / hyperv isolation) | unverified | unverified | both document isolation; no Windows-container test in either | Docker Desktop switched to Windows containers |   |
 | Several daemons from one provider config (per-resource daemon) | no | no | kz: open PR #1033. mine: no such argument in docs; provider aliases only | - |   |
+| Rootless Podman (Docker-compatible API) | yes | no | mine: PodmanMatrix runs the smoke set and the image build on the harness node's rootless service (user podman, uid 1000) as well as the rootful one. kz: open PR #495 'Support podman' | Invoke-Build PodmanMatrix (second pass, Invoke-E2E -PodmanRootless) |   |
 
 </details>
 
@@ -304,7 +306,7 @@ A `yes` is a claim from docs until the verified column is filled.
 </details>
 
 <details>
-<summary><b>build</b> (9 rows)</summary>
+<summary><b>build</b> (10 rows)</summary>
 
 | does it do this? | JerryBalmer1/docker | kreuzwerker/docker | evidence | how to verify | verified (date + how) |
 |---|---|---|---|---|---|
@@ -317,6 +319,7 @@ A `yes` is a claim from docs until the verified column is filled.
 | SBOM and provenance attestations | yes | yes | both docs (kz v4.3.0) | inspect with imagetools |   |
 | Dockerfile parsed into structured data / generated from blocks | yes | no | mine: data.docker_dockerfile. kz: none | example |   |
 | Dockerfile labs-only flags (ENV --unset, FROM --reset, LABEL --unset, VOLUME --unset) | no | n/a | mine: deferred.json upstream_surface; builds still work, the data source rejects or drops them | - |   |
+| Build an image from a Dockerfile on Podman (classic builder) and run it | yes | unverified | mine: POST /build (the default builder) against Podman's Docker-compatible API; Podman has no BuildKit daemon API, so builder = classic is the path there. kz: not run on Podman | Invoke-Build PodmanMatrix, TestAccImageBuildRun |   |
 
 </details>
 
@@ -354,6 +357,22 @@ A `yes` is a claim from docs until the verified column is filled.
 | OpenTofu | no | yes | mine: decision, Terraform only. kz README shows registry.opentofu.org source | - |   |
 | terraform import for every resource | unverified | unverified | both document import on most resources | import each example |   |
 | Ownership labels on everything it creates | yes | no | mine: provider owner argument | inspect labels |   |
+
+</details>
+
+<details>
+<summary><b>agent-on-podman</b> (8 rows)</summary>
+
+| does it do this? | JerryBalmer1/docker | kreuzwerker/docker | evidence | how to verify | verified (date + how) |
+|---|---|---|---|---|---|
+| All three images build and all three containers reach running | yes | unverified | mine: examples/guides/agent-on-podman, check a of the PodmanAgentTest suite (no API key, login or token). kz: not run | Invoke-Build PodmanAgentTest, PodmanAgentTestRootless |   |
+| The Claude Code CLI's version command exits 0 inside the agent container | yes | unverified | mine: examples/guides/agent-on-podman, check b of the PodmanAgentTest suite (no API key, login or token). kz: not run | Invoke-Build PodmanAgentTest, PodmanAgentTestRootless |   |
+| Each uploaded config file exists at its path, is owned by the non-root user and matches its output hash | yes | unverified | mine: examples/guides/agent-on-podman, check c of the PodmanAgentTest suite (no API key, login or token). kz: not run | Invoke-Build PodmanAgentTest, PodmanAgentTestRootless |   |
+| MCP initialize and tools/list sent to the router from the agent container return the test tool | yes | unverified | mine: examples/guides/agent-on-podman, check d of the PodmanAgentTest suite (no API key, login or token). kz: not run | Invoke-Build PodmanAgentTest, PodmanAgentTestRootless |   |
+| From the agent container the MCP server and an outside address are not reachable | yes | unverified | mine: examples/guides/agent-on-podman, check e of the PodmanAgentTest suite (no API key, login or token). kz: not run | Invoke-Build PodmanAgentTest, PodmanAgentTestRootless |   |
+| The agent container has no credential-looking environment variables, no engine socket, and runs as non-root | yes | unverified | mine: examples/guides/agent-on-podman, check f of the PodmanAgentTest suite (no API key, login or token). kz: not run | Invoke-Build PodmanAgentTest, PodmanAgentTestRootless |   |
+| A CLI subcommand that lists configured MCP servers runs without a login | yes | unverified | mine: examples/guides/agent-on-podman, check g of the PodmanAgentTest suite (no API key, login or token). kz: not run | Invoke-Build PodmanAgentTest, PodmanAgentTestRootless |   |
+| A second apply is an empty plan and destroy leaves no containers, networks, volumes or images | yes | unverified | mine: examples/guides/agent-on-podman, check h of the PodmanAgentTest suite (no API key, login or token). kz: not run | Invoke-Build PodmanAgentTest, PodmanAgentTestRootless |   |
 
 </details>
 

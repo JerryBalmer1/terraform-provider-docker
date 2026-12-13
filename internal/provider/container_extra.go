@@ -201,8 +201,8 @@ func containerSysctlsRead(prior types.Map, got map[string]string, importing bool
 // when it holds the same entries.
 func containerSecurityOptRead(prior types.Set, got []string) types.Set {
 	if containerKnown(prior) {
-		p := append([]string(nil), containerSetStrings(prior)...)
-		g := append([]string(nil), got...)
+		p := containerSecurityOptNormalize(containerSetStrings(prior))
+		g := containerSecurityOptNormalize(got)
 		sort.Strings(p)
 		sort.Strings(g)
 		if containerStringsEqual(p, g) {
@@ -210,6 +210,21 @@ func containerSecurityOptRead(prior types.Set, got []string) types.Set {
 		}
 	}
 	return containerSetValue(prior, got)
+}
+
+// containerSecurityOptNormalize spells the boolean no-new-privileges option one way. The docker CLI and Docker keep
+// `no-new-privileges:true` (or `=true`) as given; Podman reports it as plain `no-new-privileges`.
+func containerSecurityOptNormalize(in []string) []string {
+	out := make([]string, 0, len(in))
+	for _, o := range in {
+		switch strings.ToLower(strings.TrimSpace(o)) {
+		case "no-new-privileges:true", "no-new-privileges=true", "no-new-privileges:1", "no-new-privileges=1":
+			o = "no-new-privileges"
+		}
+		out = append(out, o)
+	}
+	sort.Strings(out)
+	return out
 }
 
 // ctrSystemPathsUnconfined is the security_opt entry the docker CLI handles
